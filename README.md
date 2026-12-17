@@ -2,10 +2,12 @@
 
 Modelos para predecir partidos de fútbol (probabilidades 1X2 y marcadores exactos).
 
-| Carpeta | Qué es | Paquete | Datos |
-| --- | --- | --- | --- |
-| [`modelo_elite/`](modelo_elite) | Modelo de **selecciones nacionales** | `futbol/` | `data/results.csv` (resultados internacionales) + `data/valor_selecciones.csv` (valor de mercado) |
-| [`modelo_clubes/`](modelo_clubes) | Modelo de **clubes** (38 ligas) | `clubes/` | `data/Matches.csv` (Football-Data.co.uk + ClubElo, 2000–2026) |
+| Carpeta | Qué es | Paquete | Datos | Reporte |
+| --- | --- | --- | --- | --- |
+| [`modelo_elite/`](modelo_elite) | Modelo de **selecciones nacionales** | `futbol/` | `data/results.csv` (resultados internacionales) + `data/valor_selecciones.csv` (valor de mercado) | [`REPORTE.md`](modelo_elite/REPORTE.md) |
+| [`modelo_clubes/`](modelo_clubes) | Modelo de **clubes** (Europa y Suramérica) | `clubes/` | `data/Matches.csv` (Football-Data.co.uk + ClubElo, 2000–2026) | [`REPORTE.md`](modelo_clubes/REPORTE.md) |
+
+Cada `REPORTE.md` explica el diagnóstico, las metodologías probadas, el backtesting, la prueba final, la auditoría y las limitaciones del modelo.
 
 Las dos carpetas siguen la misma estructura:
 
@@ -15,6 +17,7 @@ Las dos carpetas siguen la misma estructura:
 - `scripts/`: scripts de cada fase (diagnóstico, ajuste, selección, prueba final, auditoría) y `entrenar_final.py`.
 - `results/`: métricas, logs y predicciones fuera de muestra (`oof/`) de cada fase.
 - `notebooks/`: notebook para Google Colab.
+- `REPORTE.md`: el reporte completo del modelo.
 
 ## Requisitos
 
@@ -41,7 +44,7 @@ imprimir(pr.predecir('Colombia', 'Brazil', pais_sede='Colombia',
                      torneo='FIFA World Cup qualification'))
 ```
 
-La sede se indica con `pais_sede='...'` o con `neutral=True/False` (`False` = el local juega en casa). `top_marcadores` controla cuántos marcadores exactos se devuelven.
+La sede se indica con `pais_sede='...'` o con `neutral=True/False` (`False` = el local juega en casa). `top_marcadores` controla cuántos marcadores exactos se devuelven. El resultado `r` también trae `matriz_marcadores` (11×11, suma 1), el Elo de cada equipo y `alerta_empate`.
 
 Si `Predictor.cargar` falla por una versión distinta de scikit-learn, se reentrena (unos 30 s):
 
@@ -63,10 +66,19 @@ Guarda `modelos/predictor.joblib` e imprime predicciones de ejemplo.
 Descarga el `results.csv` más reciente en `data/` y ejecuta:
 
 ```python
-n = pr.actualizar('data/results.csv')                  # solo actualiza Elo, forma, ratings...
+n = pr.actualizar('data/results.csv')                  # solo los partidos nuevos; actualiza Elo, forma, ratings...
 n = pr.actualizar('data/results.csv', reentrenar=True)  # reajusta los modelos (~1 vez al mes)
 pr.guardar('modelos/predictor.joblib')
 ```
+
+### Reproducir el reporte
+
+Semilla 42 en todos los modelos aleatorios. Orden de los scripts (desde `modelo_elite/`):
+
+1. v1: `scripts/fase1_diagnostico.py` → `fase4a_motor.py` → `fase4b_candidatos.py` → `fase4c_v4.py` → `fase4d_ajustes.py` → `fase4e_reducido.py` → `fase5_seleccion.py` → `entrenar_final.py` → `fase7_auditoria.py`.
+2. v2 (valor de mercado): `scripts/v2_valor_mercado.py` recalcula `data/valor_selecciones.csv`. Necesita los archivos de [Transfermarkt](https://github.com/dcaribou/transfermarkt-datasets), que no están en el repositorio. Para predecir no hacen falta, porque el modelo guardado ya trae la tabla.
+
+El modelo anterior se conserva como `modelos/predictor_v1.joblib`.
 
 ### Notebook
 
@@ -87,7 +99,7 @@ s.predecir('Real Madrid', 'Barcelona', liga='SP1')
 s.predecir('Arsenal', 'Chelsea', liga='E0', cuotas=(1.75, 3.9, 4.6))  # combina con el mercado
 ```
 
-`liga` es el código de división de Football-Data (`E0`, `SP1`, `D1`, `I1`, `ARG`, `BRA`...). El local juega en su estadio. Si se pasan `cuotas` decimales (local, empate, visitante), la probabilidad final sale del mercado y también se devuelve la del modelo para comparar.
+`liga` es el código de división de Football-Data (`E0`, `SP1`, `D1`, `I1`, `ARG`, `BRA`...). El local juega en su estadio. Devuelve `p_local`, `p_empate`, `p_visitante`, el resultado más probable, los goles esperados, los 5 marcadores más probables, `alerta_empate`, el Elo y avisos. Si un nombre no existe, sugiere los más parecidos (por ejemplo, "Flamengo" → "Flamengo RJ"). Si se pasan `cuotas` decimales (local, empate, visitante), la probabilidad final sale del mercado y también se devuelve la del modelo para comparar.
 
 ### Reentrenar el modelo final
 
@@ -103,9 +115,20 @@ Entrena con todo `data/Matches.csv` usando la configuración v2 (multinomial con
 Con CSVs descargados de [football-data.co.uk](https://www.football-data.co.uk/):
 
 ```python
-s.actualizar(['nuevos/E0.csv'])
+s.actualizar(['E0.csv', 'BRA.csv'])   # formato principal o "new" de football-data
 s.guardar('modelos/clubes.joblib')
 ```
+
+`actualizar` elimina duplicados, avisa de equipos sin historial (ascendidos o nombres mal escritos), reconstruye el motor (unos 30 s) y reentrena. Si un CSV viene sin cuotas, el rating de mercado se queda en el último valor conocido.
+
+### Reproducir el reporte
+
+Desde `modelo_clubes/`:
+
+1. v1: `scripts/fase1_diagnostico.py` → `fase3_tuning_motor.py` → `fase4_candidatos.py` → `fase5_seleccion.py` → `fase5b_empates_mercado.py` → `fase6_prueba_final.py` → `entrenar_final.py` → `fase7_auditoria.py`.
+2. v2: `scripts/v2_seleccion_y_prueba.py` → `entrenar_final.py` → `fase7_auditoria.py`.
+
+El modelo anterior se conserva como `modelos/clubes_v1.joblib`.
 
 ### Experimentos v2
 
