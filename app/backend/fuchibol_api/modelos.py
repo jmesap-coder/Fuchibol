@@ -91,6 +91,9 @@ class RegistroModelos:
         self.clubes = Sistema.cargar(str(self.ajustes.dir_clubes / "modelos" / "clubes.joblib"))
         self.segundos_carga["clubes"] = round(time.perf_counter() - t, 2)
 
+        from .prediccion import instalar_captura  # noqa: PLC0415
+
+        instalar_captura()
         self.ligas = dict(LIGAS)
         self.importancia = importancia
         self._construir_catalogo()

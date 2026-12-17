@@ -6,6 +6,8 @@ requires-python = ">=3.11"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# avisos de pandas 4 dentro del código de los modelos (que no se modifica); pandas está fijado a 3.x
+filterwarnings = ["ignore::pandas.errors.Pandas4Warning"]
 
 [tool.ruff]
 line-length = 110

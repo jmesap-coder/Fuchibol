@@ -16,7 +16,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 from .ajustes import VERSION, Ajustes
 from .modelos import RegistroModelos
-from .routers import catalogo
+from .routers import catalogo, prediccion
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
@@ -45,6 +45,7 @@ def crear_app(ajustes: Ajustes | None = None, registro: RegistroModelos | None =
     )
     app.add_middleware(GZipMiddleware, minimum_size=1000)
     app.include_router(catalogo.router)
+    app.include_router(prediccion.router)
     return app
 
 
