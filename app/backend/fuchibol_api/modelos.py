@@ -69,6 +69,7 @@ class RegistroModelos:
         self.segundos_carga: dict[str, float] = {}
         self.equipos: list[FichaEquipo] = []
         self._por_id: dict[tuple[str, str], FichaEquipo] = {}
+        self.historial: dict[str, Any] = {}
 
     # ------------------------------------------------------------------ carga
     def cargar(self) -> RegistroModelos:
@@ -97,6 +98,7 @@ class RegistroModelos:
         self.ligas = dict(LIGAS)
         self.importancia = importancia
         self._construir_catalogo()
+        self._cargar_historial()
         log.info("Modelos cargados en %s s", self.segundos_carga)
         return self
 
@@ -159,6 +161,25 @@ class RegistroModelos:
         equipos.sort(key=lambda f: (f.tipo, -f.elo))
         self.equipos = equipos
         self._por_id = {(f.tipo, f.id): f for f in equipos}
+
+    def _cargar_historial(self) -> None:
+        from .historial import Historial  # noqa: PLC0415
+
+        hasta = {"seleccion": self.datos_hasta()["selecciones"], "club": self.datos_hasta()["clubes"]}
+        for tipo in ("seleccion", "club"):
+            try:
+                h = Historial.cargar(tipo)
+            except FileNotFoundError as e:
+                log.warning("%s", e)
+                continue
+            if h.datos_hasta != str(hasta[tipo]):
+                log.warning(
+                    "El historial de %s llega hasta %s y el modelo hasta %s: vuelve a precalcularlo.",
+                    tipo,
+                    h.datos_hasta,
+                    hasta[tipo],
+                )
+            self.historial[tipo] = h
 
     # ------------------------------------------------------------- consultas
     @property

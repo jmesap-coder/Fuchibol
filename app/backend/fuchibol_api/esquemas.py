@@ -184,3 +184,80 @@ class Prediccion(BaseModel):
     p_modelo_sin_cuotas: Probabilidades | None = None
     avisos: list[str]
     datos_hasta: date
+
+
+# ------------------------------------------------------------------------------- historial
+Resultado = Literal["G", "E", "P"]
+
+
+class EquipoBreve(BaseModel):
+    id: str
+    nombre: str
+    bandera: str | None
+
+
+class Partido(BaseModel):
+    fecha: date
+    rival: EquipoBreve
+    condicion: Literal["local", "visitante", "neutral"]
+    goles_favor: int
+    goles_contra: int
+    resultado: Resultado = Field(description="G = ganó, E = empató, P = perdió")
+    competicion: str
+    elo_antes: float
+    elo_rival_antes: float
+
+
+class Resumen(BaseModel):
+    partidos: int
+    ganados: int
+    empatados: int
+    perdidos: int
+    goles_favor: int
+    goles_contra: int
+
+
+class PuntoElo(BaseModel):
+    fecha: date
+    elo: float
+
+
+class HistorialEquipo(BaseModel):
+    equipo: Equipo
+    elo_actual: float
+    mejor_elo: PuntoElo | None
+    forma: list[Resultado] = Field(description="Últimos 5 resultados, del más reciente al más antiguo")
+    resumen: Resumen = Field(description="Sobre los partidos devueltos")
+    partidos: list[Partido]
+    serie_elo: list[PuntoElo]
+    total_partidos: int
+
+
+class Comparacion(BaseModel):
+    clave: str
+    metrica: str
+    local: float
+    visitante: float
+    mejor: Literal["local", "visitante", "igual"]
+    formato: Literal["entero", "decimal", "porcentaje"]
+
+
+class ResumenH2H(BaseModel):
+    partidos: int
+    ganados_local: int
+    empates: int
+    ganados_visitante: int
+    goles_local: int
+    goles_visitante: int
+
+
+class CaraACara(BaseModel):
+    local: Equipo
+    visitante: Equipo
+    resumen: ResumenH2H
+    partidos: list[Partido] = Field(description="Desde el punto de vista del local")
+    comparacion: list[Comparacion]
+    forma_local: list[Resultado]
+    forma_visitante: list[Resultado]
+    serie_elo_local: list[PuntoElo]
+    serie_elo_visitante: list[PuntoElo]
