@@ -1,0 +1,18 @@
+{
+ "causal_2010-01-01": true,
+ "causal_2019-03-15": true,
+ "resultado_propio_no_influye": true,
+ "resultado_si_influye_despues": true,
+ "cuotas_propias_no_influyen": true,
+ "cuotas_si_influyen_despues": true,
+ "motor_reproducible": true,
+ "multinomial_reproducible": true,
+ "multinomial_suma_1": 2.220446049250313e-16,
+ "lgbm_reproducible": true,
+ "lgbm_suma_1": 2.220446049250313e-16,
+ "test_desde": "2023-07-01",
+ "test_hasta": "2026-09-03",
+ "test_n": 28679,
+ "sistema_suma_1": 1.0,
+ "sistema_determinista": true
+}

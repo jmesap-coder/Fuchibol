@@ -1,0 +1,45 @@
+{
+ "seleccionado": "multinomial_red",
+ "pool": [
+  "multinomial_red",
+  "dos_etapas_red",
+  "ordinal_red",
+  "poisson_dc_red",
+  "lgbm_red",
+  "extra_trees_red",
+  "mlp_red",
+  "elo_ordinal"
+ ],
+ "pesos": {
+  "multinomial_red": 0.2815657227233174,
+  "dos_etapas_red": 4.2425036886403545e-75,
+  "ordinal_red": 2.290524077363088e-12,
+  "poisson_dc_red": 0.17916053087578387,
+  "lgbm_red": 0.2221268805264156,
+  "extra_trees_red": 0.09140959691539574,
+  "mlp_red": 0.23732235295286205,
+  "elo_ordinal": 5.260082336841559e-28
+ },
+ "umbral_empate": 0.28,
+ "chequeo_anidado": {
+  "pesos_2014_2017": {
+   "multinomial_red": 9.405236005088263e-13,
+   "dos_etapas_red": 3.375901660175084e-36,
+   "ordinal_red": 0.19140523741363688,
+   "poisson_dc_red": 0.5273710367391984,
+   "lgbm_red": 0.29145629271896856,
+   "extra_trees_red": 0.0007357188791205511,
+   "mlp_red": 2.644459919606978e-16,
+   "elo_ordinal": 1.5515592685621013e-15
+  },
+  "mejor_individual_2014_2017": "multinomial_red",
+  "ll_V2_ensamble": 0.8473269501369812,
+  "ll_V2_mejor_individual": 0.846987178437923,
+  "comparacion_V2": {
+   "diff": 0.00033977169905816465,
+   "ic_inf": -0.002004240541717312,
+   "ic_sup": 0.002615805125918698,
+   "p_valor": 0.773814765948392
+  }
+ }
+}

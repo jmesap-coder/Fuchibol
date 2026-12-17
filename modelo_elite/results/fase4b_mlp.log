@@ -1,0 +1,6 @@
+/usr/local/lib/python3.13/site-packages/sklearn/metrics/_classification.py:2148: FutureWarning: The default value of `average` will change from None to 'binary' in 1.12.
+  warnings.warn(
+mlp_64_32              VAL logloss=0.8673 rps=0.1688 brier=0.5088 acc=0.606  (136s)
+/usr/local/lib/python3.13/site-packages/sklearn/metrics/_classification.py:2148: FutureWarning: The default value of `average` will change from None to 'binary' in 1.12.
+  warnings.warn(
+mlp_32                 VAL logloss=0.8661 rps=0.1684 brier=0.5084 acc=0.603  (106s)

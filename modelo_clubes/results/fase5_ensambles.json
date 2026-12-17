@@ -1,0 +1,24 @@
+{
+ "ens_mult_dc": {
+  "pesos": {
+   "multinomial_todas_C1": 0.4824,
+   "goles_dc": 0.5323
+  },
+  "T": 1.000420331019476
+ },
+ "ens_mult_dc_lgbm": {
+  "pesos": {
+   "multinomial_todas_C1": 0.2006,
+   "goles_dc": 0.4508,
+   "lgbm_l7_lento": 0.358
+  },
+  "T": 1.000247652439786
+ },
+ "ens_mult_lgbm": {
+  "pesos": {
+   "multinomial_todas_C1": 0.5764,
+   "lgbm_l7_lento": 0.3995
+  },
+  "T": 1.000330618562535
+ }
+}

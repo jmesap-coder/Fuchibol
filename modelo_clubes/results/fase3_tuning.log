@@ -1,0 +1,9 @@
+0.0 {'elo_k': 14, 'pois_eta': 0.02, 'pi_lam': 0.035, 'forma_alpha': 0.07, 'liga_alpha': 0.004, 'elo_reg': 0.1}
+-3e-05 {'elo_k': 10, 'pois_eta': 0.02, 'pi_lam': 0.035, 'forma_alpha': 0.07, 'liga_alpha': 0.004, 'elo_reg': 0.1}
+0.00025 {'elo_k': 14, 'pois_eta': 0.012, 'pi_lam': 0.035, 'forma_alpha': 0.07, 'liga_alpha': 0.004, 'elo_reg': 0.1}
+-8e-05 {'elo_k': 14, 'pois_eta': 0.02, 'pi_lam': 0.02, 'forma_alpha': 0.07, 'liga_alpha': 0.004, 'elo_reg': 0.1}
+-5e-05 {'elo_k': 14, 'pois_eta': 0.02, 'pi_lam': 0.035, 'forma_alpha': 0.035, 'liga_alpha': 0.004, 'elo_reg': 0.1}
+-6e-05 {'elo_k': 14, 'pois_eta': 0.02, 'pi_lam': 0.035, 'forma_alpha': 0.07, 'liga_alpha': 0.002, 'elo_reg': 0.1}
+-7e-05 {'elo_k': 14, 'pois_eta': 0.02, 'pi_lam': 0.035, 'forma_alpha': 0.07, 'liga_alpha': 0.004, 'elo_reg': 0.0}
+-0.00013 {'elo_k': 14, 'pois_eta': 0.02, 'pi_lam': 0.035, 'forma_alpha': 0.07, 'liga_alpha': 0.004, 'elo_reg': 0.1, 'sot_eta': 0.06}
+-1e-05 {'elo_k': 14, 'pois_eta': 0.02, 'pi_lam': 0.035, 'forma_alpha': 0.07, 'liga_alpha': 0.004, 'elo_reg': 0.1, 'elo_ha_eta': 0.1}

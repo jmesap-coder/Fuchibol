@@ -1,0 +1,13 @@
+OK   features previas a 2018-06-14 no dependen de partidos posteriores
+OK   features previas a 2022-11-20 no dependen de partidos posteriores
+OK   features previas a 2026-06-11 no dependen de partidos posteriores
+OK   el resultado de un partido no entra en sus propias features
+OK   ...pero sí en las de partidos posteriores (el estado se actualiza)
+OK   reproducibilidad: dos corridas idénticas dan las mismas probabilidades
+OK   las tres probabilidades suman 1
+OK   la matriz de marcadores suma 1
+     simetría en cancha neutral: |P(A gana | A,B) - P(A gana | B,A)| = 0.0001
+OK   invertir el orden de los equipos en neutral casi no cambia la predicción
+OK   la localía aumenta la probabilidad del equipo en casa
+OK   actualizar() con 317 partidos nuevos deja el mismo estado que reconstruir todo
+OK   volver a actualizar con el mismo archivo no duplica partidos

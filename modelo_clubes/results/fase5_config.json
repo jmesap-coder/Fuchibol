@@ -1,0 +1,17 @@
+{
+ "miembros": {
+  "multinomial": {
+   "tipo": "Multinomial",
+   "cols": "TODAS",
+   "kw": {
+    "C": 1.0
+   }
+  }
+ },
+ "pesos": {
+  "multinomial": 1.0
+ },
+ "T": 1.0,
+ "umbral_empate": 0.285,
+ "potencia_mercado": 1.068281934175756
+}
