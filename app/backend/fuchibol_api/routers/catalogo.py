@@ -52,9 +52,13 @@ def equipos(
     liga: Annotated[str | None, Query(description="Código de liga, p. ej. E0 (solo clubes)")] = None,
     q: Annotated[str | None, Query(max_length=60, description="Texto a buscar (sin importar tildes)")] = None,
     solo_activos: Annotated[bool, Query(description="Excluir equipos sin partidos recientes")] = True,
+    pais: Annotated[
+        str | None,
+        Query(max_length=3, description="Solo clubes: código del país (prefijo del id, p. ej. ENG)"),
+    ] = None,
     limite: Annotated[int, Query(ge=1, le=2000)] = 50,
 ) -> RespuestaEquipos:
-    res = reg.buscar(tipo=tipo, liga=liga, q=q, solo_activos=solo_activos)
+    res = reg.buscar(tipo=tipo, liga=liga, q=q, solo_activos=solo_activos, pais=pais)
     return RespuestaEquipos(total=len(res), equipos=[Equipo.model_validate(f) for f in res[:limite]])
 
 

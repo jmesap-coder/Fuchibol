@@ -88,3 +88,10 @@ def test_catalogo_todas_las_selecciones_fifa_activas_tienen_bandera(registro):
     # Zanzíbar juega torneos de la CAF pero no tiene código ISO de bandera
     assert sin_bandera == ["Zanzibar"]
     assert len([s for s in catalogo.SELECCIONES.values() if s.fifa]) >= 205
+
+
+def test_filtro_por_pais_para_clubes(cliente):
+    eqs = cliente.get("/equipos", params={"tipo": "club", "pais": "ESP", "q": "real", "limite": 50}).json()[
+        "equipos"
+    ]
+    assert eqs and all(e["id"].startswith("ESP|") for e in eqs)

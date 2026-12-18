@@ -195,6 +195,7 @@ class RegistroModelos:
         liga: str | None = None,
         q: str | None = None,
         solo_activos: bool = True,
+        pais: str | None = None,
     ) -> list[FichaEquipo]:
         """Filtra el catálogo. Con `q`, primero los que empiezan por el texto y luego por Elo."""
         res = [
@@ -203,6 +204,7 @@ class RegistroModelos:
             if (tipo is None or f.tipo == tipo)
             and (liga is None or f.liga == liga)
             and (not solo_activos or f.activo)
+            and (pais is None or f.id.startswith(f"{pais}|"))
         ]
         if q:
             nq = normalizar(q.strip())

@@ -1,0 +1,169 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/geist';
+@import 'flag-icons/css/flag-icons.min.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-local: var(--local);
+  --color-empate: var(--empate);
+  --color-visitante: var(--visitante);
+  --color-exito: var(--exito);
+  --color-alerta: var(--alerta);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Modo claro */
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.985 0.004 250);
+  --foreground: oklch(0.2 0.025 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.025 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.025 260);
+  --primary: oklch(0.52 0.16 145);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.008 250);
+  --secondary-foreground: oklch(0.25 0.025 260);
+  --muted: oklch(0.955 0.008 250);
+  --muted-foreground: oklch(0.47 0.025 260);
+  --accent: oklch(0.94 0.012 250);
+  --accent-foreground: oklch(0.22 0.025 260);
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.2 0.025 260 / 11%);
+  --input: oklch(0.2 0.025 260 / 16%);
+  --ring: oklch(0.52 0.16 145);
+  /* Colores de resultado: local / empate / visitante */
+  --local: oklch(0.53 0.16 145);
+  --empate: oklch(0.6 0.13 70);
+  --visitante: oklch(0.52 0.17 255);
+  --exito: oklch(0.53 0.16 145);
+  --alerta: oklch(0.6 0.15 65);
+  --chart-1: oklch(0.53 0.16 145);
+  --chart-2: oklch(0.52 0.17 255);
+  --chart-3: oklch(0.6 0.13 70);
+  --chart-4: oklch(0.55 0.2 330);
+  --chart-5: oklch(0.47 0.025 260);
+  --glow: oklch(0.53 0.16 145 / 9%);
+  --glow-2: oklch(0.52 0.17 255 / 7%);
+}
+
+/* Modo oscuro (por defecto) */
+.dark {
+  --background: oklch(0.155 0.02 260);
+  --foreground: oklch(0.97 0.005 250);
+  --card: oklch(0.2 0.022 260);
+  --card-foreground: oklch(0.97 0.005 250);
+  --popover: oklch(0.215 0.024 260);
+  --popover-foreground: oklch(0.97 0.005 250);
+  --primary: oklch(0.87 0.2 130);
+  --primary-foreground: oklch(0.2 0.04 140);
+  --secondary: oklch(0.25 0.024 260);
+  --secondary-foreground: oklch(0.97 0.005 250);
+  --muted: oklch(0.24 0.022 260);
+  --muted-foreground: oklch(0.73 0.02 255);
+  --accent: oklch(0.27 0.028 260);
+  --accent-foreground: oklch(0.97 0.005 250);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(0.87 0.2 130);
+  --local: oklch(0.87 0.2 130);
+  --empate: oklch(0.83 0.13 80);
+  --visitante: oklch(0.74 0.14 245);
+  --exito: oklch(0.82 0.19 140);
+  --alerta: oklch(0.83 0.14 75);
+  --chart-1: oklch(0.87 0.2 130);
+  --chart-2: oklch(0.74 0.14 245);
+  --chart-3: oklch(0.83 0.13 80);
+  --chart-4: oklch(0.72 0.18 330);
+  --chart-5: oklch(0.73 0.02 255);
+  --glow: oklch(0.87 0.2 130 / 7%);
+  --glow-2: oklch(0.74 0.14 245 / 8%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply min-h-dvh bg-background text-foreground;
+    background-image:
+      radial-gradient(60rem 30rem at 85% -10%, var(--glow), transparent 70%),
+      radial-gradient(50rem 28rem at -10% 10%, var(--glow-2), transparent 70%);
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight text-balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@layer utilities {
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Bandera circular de flag-icons */
+  .fi.redonda {
+    border-radius: 9999px;
+    background-size: cover;
+    width: 1em;
+    line-height: 1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
