@@ -1,0 +1,14 @@
+{
+ "selecciones": {
+  "partidos": 50093,
+  "datos_hasta": "2026-11-17",
+  "max_error_elo": 0.0,
+  "segundos": 26.8
+ },
+ "clubes": {
+  "partidos": 238854,
+  "datos_hasta": "2026-09-03",
+  "max_error_elo": 4.547473508864641e-13,
+  "segundos": 32.8
+ }
+}

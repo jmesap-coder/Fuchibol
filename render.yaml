@@ -1,0 +1,29 @@
+# Blueprint de Render para el backend (plan gratuito).
+# Render → New → Blueprint → elige este repositorio.
+# Ver app/README.md, sección «Desplegar gratis».
+services:
+  - type: web
+    name: fuchibol-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r app/backend/requirements.txt
+    startCommand: cd app/backend && uvicorn fuchibol_api.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /salud
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - app/backend/**
+        - modelo_elite/futbol/**
+        - modelo_elite/modelos/**
+        - modelo_clubes/clubes/**
+        - modelo_clubes/modelos/**
+        - render.yaml
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      # URL del frontend en Vercel, p. ej. https://fuchibol.vercel.app (separadas por comas)
+      - key: FUCHIBOL_CORS
+        sync: false
+      # Acepta también las vistas previas de Vercel de este proyecto
+      - key: FUCHIBOL_CORS_REGEX
+        value: https://fuchibol[a-z0-9-]*\.vercel\.app

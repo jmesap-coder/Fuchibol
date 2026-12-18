@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: depurar (FastAPI)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["fuchibol_api.main:app", "--port", "8000"],
+      "cwd": "${workspaceFolder}/app/backend",
+      "python": "${workspaceFolder}/app/backend/.venv/Scripts/python.exe",
+      "justMyCode": true
+    },
+    {
+      "name": "Backend: tests (pytest)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q"],
+      "cwd": "${workspaceFolder}/app/backend",
+      "python": "${workspaceFolder}/app/backend/.venv/Scripts/python.exe"
+    },
+    {
+      "name": "Frontend: abrir en Edge",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/app/frontend",
+      "preLaunchTask": "Frontend (Vite :5173)"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "FUCHIBOL completo (depurar)",
+      "configurations": ["Backend: depurar (FastAPI)", "Frontend: abrir en Edge"],
+      "stopAll": true
+    }
+  ]
+}

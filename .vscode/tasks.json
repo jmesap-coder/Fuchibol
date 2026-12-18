@@ -1,0 +1,51 @@
+{
+  // Terminal → Ejecutar tarea… → «FUCHIBOL: iniciar todo»
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "FUCHIBOL: instalar",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File app/scripts/instalar.ps1",
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend (FastAPI :8000)",
+      "type": "shell",
+      "command": "${workspaceFolder}/app/backend/.venv/Scripts/python.exe -m uvicorn fuchibol_api.main:app --reload --port 8000",
+      "options": { "cwd": "${workspaceFolder}/app/backend" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "uvicorn",
+        "pattern": { "regexp": "^__nunca__$" },
+        "background": { "beginsPattern": "Started reloader process", "endsPattern": "Application startup complete" }
+      },
+      "presentation": { "group": "fuchibol", "panel": "dedicated" }
+    },
+    {
+      "label": "Frontend (Vite :5173)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/app/frontend" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^__nunca__$" },
+        "background": { "beginsPattern": "> vite", "endsPattern": "ready in" }
+      },
+      "presentation": { "group": "fuchibol", "panel": "dedicated" }
+    },
+    {
+      "label": "FUCHIBOL: iniciar todo",
+      "dependsOn": ["Backend (FastAPI :8000)", "Frontend (Vite :5173)"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "FUCHIBOL: comprobar todo (lint, tests, build)",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File app/scripts/comprobar.ps1",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}
