@@ -11,7 +11,7 @@ import type {
 } from './tipos'
 
 /** En desarrollo, Vite redirige /api al backend; en producción se usa VITE_API_URL. */
-export const URL_API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '/api'
+export const URL_API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api'
 
 export class ErrorApi extends Error {
   readonly estado: number

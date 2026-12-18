@@ -2,6 +2,21 @@
 
 Modelos para predecir partidos de fútbol (probabilidades 1X2 y marcadores exactos).
 
+## App web
+
+La carpeta [`app/`](app) tiene una app web (FastAPI + React) sobre los dos modelos: predicción 1X2,
+mapa de calor de marcadores, explicación de cada predicción, historial de equipos, cara a cara, ligas y
+las métricas de los reportes. Instrucciones, despliegue gratuito y API en [`app/README.md`](app/README.md).
+
+![FUCHIBOL](app/docs/capturas/prediccion.png)
+
+En Windows: `app\instalar.bat` una vez y luego `app\iniciar.bat` → <http://localhost:5173>.
+Con Docker: `docker compose up --build` → <http://localhost:8080>.
+
+> Probabilidades estimadas por modelos estadísticos. **No es un consejo de apuestas.**
+
+## Modelos
+
 | Carpeta | Qué es | Paquete | Datos | Reporte |
 | --- | --- | --- | --- | --- |
 | [`modelo_elite/`](modelo_elite) | Modelo de **selecciones nacionales** | `futbol/` | `data/results.csv` (resultados internacionales) + `data/valor_selecciones.csv` (valor de mercado) | [`REPORTE.md`](modelo_elite/REPORTE.md) |

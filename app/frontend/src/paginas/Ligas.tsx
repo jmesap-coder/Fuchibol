@@ -115,8 +115,10 @@ function TablaLiga({ codigo }: { codigo: string }) {
   if (ligas && !liga)
     return <EstadoVacio encabezado="h1" titulo="Liga no encontrada" descripcion={`No existe la liga «${codigo}».`} />
   const equipos = data?.equipos ?? []
-  const max = Math.max(...equipos.map((e) => e.elo), 1)
-  const min = Math.min(...equipos.map((e) => e.elo), 0)
+  // escala de la barra: del más débil al más fuerte de la liga
+  const elos = equipos.map((e) => e.elo)
+  const max = elos.length ? Math.max(...elos) : 1
+  const min = elos.length ? Math.min(...elos) : 0
 
   return (
     <div className="space-y-6">

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "DOCKERFILE",
+    "dockerfilePath": "app/backend/Dockerfile",
+    "watchPatterns": ["app/backend/**", "modelo_elite/futbol/**", "modelo_elite/modelos/**", "modelo_clubes/clubes/**", "modelo_clubes/modelos/**"]
+  },
+  "deploy": {
+    "healthcheckPath": "/salud",
+    "healthcheckTimeout": 120,
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

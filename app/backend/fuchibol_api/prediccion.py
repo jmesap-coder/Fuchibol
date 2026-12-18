@@ -324,7 +324,10 @@ def predecir_club(
         M[i, j] = prob
     matriz, resto = _matriz(M)
     p = [r["p_local"], r["p_empate"], r["p_visitante"]]
-    avisos = [a[0].upper() + a[1:] + ("" if a.endswith(".") else ".") for a in r["avisos"]]
+    # El modelo nombra la liga por su código (E0); para el usuario, mejor su nombre
+    nombre_liga = reg.ligas[liga][2] if liga in reg.ligas else liga
+    avisos = [a.replace(f"de {liga} ", f"de {nombre_liga} ") for a in r["avisos"]]
+    avisos = [a[0].upper() + a[1:] + ("" if a.endswith(".") else ".") for a in avisos]
     return {
         "probabilidades": {"local": p[0], "empate": p[1], "visitante": p[2]},
         "goles_esperados": {"local": r["goles_esperados"][0], "visitante": r["goles_esperados"][1]},

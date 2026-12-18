@@ -1,0 +1,4 @@
+@echo off
+rem Instala las dependencias de FUCHIBOL (Python y Node).
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\instalar.ps1"
+pause

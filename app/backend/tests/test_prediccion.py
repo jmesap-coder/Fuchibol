@@ -56,6 +56,8 @@ def test_club_igual_que_el_sistema(cliente, registro):
     assert d["top_marcadores"][0]["marcador"] == r["marcadores"][0][0]
     assert d["contexto"] == "Premier League (Inglaterra)"
     assert d["avisos"]  # los datos de la liga terminan hace más de 30 días
+    assert all("E0" not in x for x in d["avisos"]), "los avisos deben usar el nombre de la liga"
+    assert any("Premier League" in x for x in d["avisos"])
     _coherente(d)
 
 

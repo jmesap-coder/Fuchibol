@@ -1,0 +1,23 @@
+# Levanta FUCHIBOL completo con un comando:
+#   docker compose up --build
+# y abre http://localhost:8080   (la API queda también en http://localhost:8000/docs)
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: app/backend/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      FUCHIBOL_CORS: http://localhost:8080
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: app/frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

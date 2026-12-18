@@ -2,7 +2,8 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
-@import 'flag-icons/css/flag-icons.min.css';
+/* En la capa base: si no, su «.fi { position: relative }» sin capa ganaría a utilidades como «absolute» */
+@import 'flag-icons/css/flag-icons.min.css' layer(base);
 
 @custom-variant dark (&:is(.dark *));
 
