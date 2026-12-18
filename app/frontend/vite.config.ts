@@ -8,6 +8,9 @@ import { defineConfig } from 'vite'
 // En desarrollo, /api se redirige al backend (FastAPI en el puerto 8000)
 const backend = process.env.VITE_PROXY_BACKEND ?? 'http://127.0.0.1:8000'
 
+// Permite compartir la app con un túnel rápido de Cloudflare (https://<algo>.trycloudflare.com)
+const allowedHosts = ['.trycloudflare.com']
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -15,12 +18,14 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    allowedHosts,
     proxy: {
       '/api': { target: backend, changeOrigin: true, rewrite: (p) => p.replace(/^\/api/, '') },
     },
   },
   preview: {
     port: 4173,
+    allowedHosts,
     proxy: {
       '/api': { target: backend, changeOrigin: true, rewrite: (p) => p.replace(/^\/api/, '') },
     },
