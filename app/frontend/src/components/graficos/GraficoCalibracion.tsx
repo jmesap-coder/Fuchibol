@@ -19,7 +19,7 @@ export function GraficoCalibracion({ puntos }: { puntos: PuntoCalibracion[] }) {
     <figure>
       <div className="h-72" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={puntos} margin={{ top: 8, right: 12, bottom: 20, left: 0 }}>
+          <ComposedChart accessibilityLayer={false} data={puntos} margin={{ top: 8, right: 12, bottom: 20, left: 0 }}>
             <CartesianGrid stroke="var(--border)" />
             <XAxis
               dataKey="predicha"

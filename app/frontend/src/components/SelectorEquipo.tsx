@@ -30,6 +30,9 @@ export function SelectorEquipo({ tipo, etiqueta, valor, onCambio, pais, excluir,
   const { data, isFetching, isError } = useBuscarEquipos(tipo, qDeb, pais, abierto)
   const idEtiqueta = useId()
   const equipos = (data?.equipos ?? []).filter((e) => e.id !== excluir)
+  // cmdk no vuelve a resaltar nada cuando cambian los resultados del servidor: sin esto, Enter no elegiría.
+  const [resaltado, setResaltado] = useState('')
+  const valorResaltado = equipos.some((e) => e.id === resaltado) ? resaltado : (equipos[0]?.id ?? '')
   const placeholder =
     tipo === 'seleccion' ? 'Busca una selección' : pais ? 'Busca un club del mismo país' : 'Busca un club'
 
@@ -73,7 +76,12 @@ export function SelectorEquipo({ tipo, etiqueta, valor, onCambio, pais, excluir,
           <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-(--anchor-width) min-w-72 p-0">
-          <Command shouldFilter={false} label={`Buscar ${etiqueta.toLowerCase()}`}>
+          <Command
+            shouldFilter={false}
+            label={`Buscar ${etiqueta.toLowerCase()}`}
+            value={valorResaltado}
+            onValueChange={setResaltado}
+          >
             <CommandInput
               placeholder={placeholder}
               value={q}

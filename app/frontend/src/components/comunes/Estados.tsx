@@ -9,11 +9,14 @@ export function EstadoError({
   error,
   reintentar,
   className,
+  encabezado: Titulo = 'p',
 }: {
   titulo?: string
   error?: unknown
   reintentar?: () => void
   className?: string
+  /** Úsalo como título de la página cuando el estado ocupa la pantalla entera. */
+  encabezado?: 'h1' | 'h2' | 'p'
 }) {
   const mensaje = error instanceof Error ? error.message : 'Error inesperado.'
   return (
@@ -28,7 +31,7 @@ export function EstadoError({
         <AlertTriangle aria-hidden className="size-5" />
       </span>
       <div className="space-y-1">
-        <p className="font-semibold">{titulo}</p>
+        <Titulo className="font-semibold">{titulo}</Titulo>
         <p className="max-w-md text-sm text-muted-foreground">{mensaje}</p>
       </div>
       {reintentar && (
@@ -46,12 +49,15 @@ export function EstadoVacio({
   icono,
   accion,
   className,
+  encabezado: Titulo = 'p',
 }: {
   titulo: string
   descripcion?: string
   icono?: ReactNode
   accion?: ReactNode
   className?: string
+  /** Úsalo como título de la página cuando el estado ocupa la pantalla entera. */
+  encabezado?: 'h1' | 'h2' | 'p'
 }) {
   return (
     <div
@@ -64,7 +70,7 @@ export function EstadoVacio({
         {icono ?? <SearchX aria-hidden className="size-5" />}
       </span>
       <div className="space-y-1">
-        <p className="font-semibold">{titulo}</p>
+        <Titulo className="font-semibold">{titulo}</Titulo>
         {descripcion && <p className="max-w-md text-sm text-muted-foreground">{descripcion}</p>}
       </div>
       {accion}

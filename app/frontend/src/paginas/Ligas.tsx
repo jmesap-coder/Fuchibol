@@ -3,10 +3,10 @@ import { ArrowLeft, CalendarClock, ChevronRight, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
+import { EnlaceBoton } from '@/components/comunes/EnlaceBoton'
 import { EstadoError, EstadoVacio } from '@/components/comunes/Estados'
 import { Insignia } from '@/components/comunes/Insignia'
 import { Seccion } from '@/components/comunes/Seccion'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEquiposLiga, useLigas, useSalud } from '@/hooks/consultas'
@@ -112,16 +112,17 @@ function TablaLiga({ codigo }: { codigo: string }) {
   const { data: ligas } = useLigas()
   const { data, error, isPending, refetch } = useEquiposLiga(codigo)
   const liga = ligas?.find((l) => l.codigo === codigo)
-  if (ligas && !liga) return <EstadoVacio titulo="Liga no encontrada" descripcion={`No existe la liga «${codigo}».`} />
+  if (ligas && !liga)
+    return <EstadoVacio encabezado="h1" titulo="Liga no encontrada" descripcion={`No existe la liga «${codigo}».`} />
   const equipos = data?.equipos ?? []
   const max = Math.max(...equipos.map((e) => e.elo), 1)
   const min = Math.min(...equipos.map((e) => e.elo), 0)
 
   return (
     <div className="space-y-6">
-      <Button nativeButton={false} variant="ghost" className="-ml-2 rounded-full" render={<Link to="/ligas" />}>
+      <EnlaceBoton to="/ligas" variant="ghost" className="-ml-2 rounded-full">
         <ArrowLeft aria-hidden /> Todas las ligas
-      </Button>
+      </EnlaceBoton>
       <div className="flex items-center gap-4">
         {liga && <Insignia nombre={liga.pais} bandera={liga.bandera} tamano={52} />}
         <div>

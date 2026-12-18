@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion'
 import { Globe2, Shield, Sparkles, Swords } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 
+import { EnlaceBoton } from '@/components/comunes/EnlaceBoton'
 import { EstadoError, EstadoVacio } from '@/components/comunes/Estados'
 import { Insignia } from '@/components/comunes/Insignia'
 import { Seccion } from '@/components/comunes/Seccion'
@@ -10,7 +11,6 @@ import { FormaReciente } from '@/components/FormaReciente'
 import { GraficoElo } from '@/components/graficos/GraficoElo'
 import { ListaPartidos } from '@/components/ListaPartidos'
 import { SelectorEquipo } from '@/components/SelectorEquipo'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCaraACara } from '@/hooks/consultas'
 import { formato } from '@/lib/formato'
@@ -57,9 +57,9 @@ function Contenido({ d }: { d: TCaraACara }) {
   return (
     <div className="space-y-6">
       <Seccion>
-        <h1 className="sr-only">
+        <h2 className="sr-only">
           {L} contra {V}: cara a cara
-        </h1>
+        </h2>
         <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-center sm:gap-3">
           {[d.local, d.visitante].map((e, i) => (
             <div key={e.id} className={cn('flex min-w-0 flex-col items-center gap-2', i === 1 && 'col-start-3')}>
@@ -109,23 +109,18 @@ function Contenido({ d }: { d: TCaraACara }) {
           </div>
         )}
         <div className="mt-5 flex justify-center">
-          <Button
-            nativeButton={false}
+          <EnlaceBoton
+            to={urlPrediccion({
+              tipo: d.local.tipo,
+              local: d.local.id,
+              visitante: d.visitante.id,
+              sede: d.local.tipo === 'seleccion' ? 'neutral' : 'local',
+              liga: d.local.liga,
+            })}
             className="rounded-full"
-            render={
-              <Link
-                to={urlPrediccion({
-                  tipo: d.local.tipo,
-                  local: d.local.id,
-                  visitante: d.visitante.id,
-                  sede: d.local.tipo === 'seleccion' ? 'neutral' : 'local',
-                  liga: d.local.liga,
-                })}
-              />
-            }
           >
             <Sparkles aria-hidden /> Predecir este partido
-          </Button>
+          </EnlaceBoton>
         </div>
       </Seccion>
 
@@ -202,7 +197,7 @@ export default function CaraACara() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h2 className="text-3xl font-extrabold sm:text-4xl">Cara a cara</h2>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">Cara a cara</h1>
         <p className="text-muted-foreground">
           Compara dos equipos: su historial directo, su forma y la evolución de su fuerza.
         </p>

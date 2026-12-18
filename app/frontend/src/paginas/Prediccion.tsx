@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowLeft, Link2, MapPin, Scale, Swords } from 'lucide-r
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
+import { EnlaceBoton } from '@/components/comunes/EnlaceBoton'
 import { EstadoError, EstadoVacio } from '@/components/comunes/Estados'
 import { Insignia } from '@/components/comunes/Insignia'
 import { Seccion } from '@/components/comunes/Seccion'
@@ -206,17 +207,12 @@ function Contenido({ d }: { d: TPrediccion }) {
       </Seccion>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <Button nativeButton={false} variant="outline" className="rounded-full" render={<Link to="/" />}>
+        <EnlaceBoton to="/" variant="outline" className="rounded-full">
           <ArrowLeft aria-hidden /> Otro partido
-        </Button>
-        <Button
-          nativeButton={false}
-          variant="outline"
-          className="rounded-full"
-          render={<Link to={urlCaraACara(d.tipo, d.local.id, d.visitante.id)} />}
-        >
+        </EnlaceBoton>
+        <EnlaceBoton to={urlCaraACara(d.tipo, d.local.id, d.visitante.id)} variant="outline" className="rounded-full">
           <Swords aria-hidden /> Cara a cara
-        </Button>
+        </EnlaceBoton>
         <CompartirEnlace />
       </div>
     </div>
@@ -232,13 +228,10 @@ export default function Prediccion() {
     return (
       <EstadoVacio
         className="mx-auto mt-6 max-w-lg"
+        encabezado="h1"
         titulo="Falta elegir el partido"
         descripcion="Elige el local y el visitante en el inicio para ver la predicción."
-        accion={
-          <Button nativeButton={false} render={<Link to="/" />}>
-            Ir al inicio
-          </Button>
-        }
+        accion={<EnlaceBoton to="/">Ir al inicio</EnlaceBoton>}
       />
     )
   }
@@ -247,6 +240,7 @@ export default function Prediccion() {
     return (
       <EstadoError
         className="mx-auto mt-6 max-w-xl"
+        encabezado="h1"
         titulo="No se pudo calcular la predicción"
         error={error}
         reintentar={() => void refetch()}

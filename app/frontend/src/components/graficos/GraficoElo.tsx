@@ -30,7 +30,7 @@ export function GraficoElo({ series, alto = 280 }: { series: SerieElo[]; alto?: 
     <figure>
       <div style={{ height: alto }} aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
+          <LineChart accessibilityLayer={false} margin={{ top: 8, right: 8, bottom: 0, left: -8 }}>
             <CartesianGrid stroke="var(--border)" vertical={false} />
             <XAxis
               dataKey="t"

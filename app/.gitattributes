@@ -1,0 +1,9 @@
+# Finales de línea LF en el código de la app (evita diferencias entre Windows y Linux/Docker)
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.gz binary
+*.joblib binary

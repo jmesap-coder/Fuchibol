@@ -1,14 +1,14 @@
 import { ArrowLeft, Medal, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 
+import { EnlaceBoton } from '@/components/comunes/EnlaceBoton'
 import { EstadoError, EstadoVacio } from '@/components/comunes/Estados'
 import { Insignia } from '@/components/comunes/Insignia'
 import { Seccion } from '@/components/comunes/Seccion'
 import { FormaReciente } from '@/components/FormaReciente'
 import { GraficoElo } from '@/components/graficos/GraficoElo'
 import { ListaPartidos } from '@/components/ListaPartidos'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useHistorial } from '@/hooks/consultas'
 import { subtitulo } from '@/lib/equipos'
@@ -39,7 +39,7 @@ export default function PaginaEquipo() {
   const valido = tipo === 'seleccion' || tipo === 'club'
   const { data, error, isPending, isFetching, refetch } = useHistorial(valido ? id : undefined, tipo, anios)
 
-  if (!valido) return <EstadoVacio titulo="Equipo no válido" descripcion="El enlace está incompleto." />
+  if (!valido) return <EstadoVacio encabezado="h1" titulo="Equipo no válido" descripcion="El enlace está incompleto." />
   if (isPending)
     return (
       <div className="space-y-6" aria-busy="true" aria-label="Cargando equipo">
@@ -48,7 +48,15 @@ export default function PaginaEquipo() {
         <Skeleton className="h-96 rounded-3xl" />
       </div>
     )
-  if (error) return <EstadoError titulo="No se pudo cargar el equipo" error={error} reintentar={() => void refetch()} />
+  if (error)
+    return (
+      <EstadoError
+        encabezado="h1"
+        titulo="No se pudo cargar el equipo"
+        error={error}
+        reintentar={() => void refetch()}
+      />
+    )
 
   const e = data.equipo
   const r = data.resumen
@@ -129,9 +137,9 @@ export default function PaginaEquipo() {
         )}
       </Seccion>
 
-      <Button nativeButton={false} variant="outline" className="rounded-full" render={<Link to="/" />}>
+      <EnlaceBoton to="/" variant="outline" className="rounded-full">
         <ArrowLeft aria-hidden /> Volver al inicio
-      </Button>
+      </EnlaceBoton>
     </div>
   )
 }

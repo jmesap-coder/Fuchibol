@@ -1,0 +1,104 @@
+{
+  "tipo": "seleccion",
+  "local": {
+    "id": "Colombia",
+    "tipo": "seleccion",
+    "nombre": "Colombia",
+    "nombre_modelo": "Colombia",
+    "pais": "Colombia",
+    "bandera": "co",
+    "confederacion": "CONMEBOL",
+    "liga": null,
+    "liga_nombre": null,
+    "elo": 2073.1,
+    "ultimo_partido": "2026-11-17",
+    "activo": true,
+    "fifa": true
+  },
+  "visitante": {
+    "id": "Argentina",
+    "tipo": "seleccion",
+    "nombre": "Argentina",
+    "nombre_modelo": "Argentina",
+    "pais": "Argentina",
+    "bandera": "ar",
+    "confederacion": "CONMEBOL",
+    "liga": null,
+    "liga_nombre": null,
+    "elo": 2237.0,
+    "ultimo_partido": "2026-11-17",
+    "activo": true,
+    "fifa": true
+  },
+  "sede": "neutral",
+  "contexto": "Copa Mundial de la FIFA",
+  "probabilidades": { "local": 0.1770518812537036, "empate": 0.28562156944852835, "visitante": 0.537326549297768 },
+  "resultado_mas_probable": "visitante",
+  "resumen": "Argentina es favorito: gana en el 54 % de los escenarios. Ojo: el empate (29 %) es más probable de lo habitual.",
+  "goles_esperados": { "local": 0.8549283992193772, "visitante": 1.5938119943231872 },
+  "matriz_marcadores": [
+    [0.10062, 0.12747, 0.10866, 0.05622, 0.02181, 0.00677],
+    [0.05643, 0.13511, 0.09734, 0.05036, 0.01954, 0.00607],
+    [0.02992, 0.04644, 0.0427, 0.02256, 0.00875, 0.00272],
+    [0.00893, 0.01387, 0.01076, 0.0066, 0.00261, 0.00081],
+    [0.002, 0.00311, 0.00241, 0.00125, 0.00057, 0.00018],
+    [0.00036, 0.00056, 0.00043, 0.00022, 0.00009, 0.00003]
+  ],
+  "prob_fuera_matriz": 0.00575,
+  "top_marcadores": [
+    { "marcador": "1-1", "local": 1, "visitante": 1, "probabilidad": 0.1351 },
+    { "marcador": "0-1", "local": 0, "visitante": 1, "probabilidad": 0.1275 },
+    { "marcador": "0-2", "local": 0, "visitante": 2, "probabilidad": 0.1087 },
+    { "marcador": "0-0", "local": 0, "visitante": 0, "probabilidad": 0.1006 },
+    { "marcador": "1-2", "local": 1, "visitante": 2, "probabilidad": 0.0973 }
+  ],
+  "alerta_empate": true,
+  "umbral_empate": 0.28,
+  "confianza": {
+    "nivel": "media",
+    "puntuacion": 0.091,
+    "margen": 0.2517,
+    "descripcion": "Hay un favorito, pero la sorpresa es bastante posible."
+  },
+  "factores": [
+    {
+      "clave": "forma",
+      "titulo": "Forma reciente",
+      "texto": "Últimos 5 partidos: Colombia suma 1,6 puntos por partido y +0,4 goles de diferencia; Argentina, 2,4 puntos por partido y +4,0 goles de diferencia.",
+      "favorece": "visitante",
+      "intensidad": 1.0
+    },
+    {
+      "clave": "valor",
+      "titulo": "Valor de mercado",
+      "texto": "Las 23 figuras más valiosas de Colombia suman 368 millones de €; las de Argentina, 997 millones de € (Transfermarkt).",
+      "favorece": "visitante",
+      "intensidad": 0.664
+    },
+    {
+      "clave": "elo",
+      "titulo": "Fuerza (Elo)",
+      "texto": "Argentina tiene 164 puntos de Elo más que Colombia. El Elo resume todos sus resultados, ponderando la fuerza de cada rival.",
+      "favorece": "visitante",
+      "intensidad": 0.547
+    },
+    {
+      "clave": "h2h",
+      "titulo": "Cara a cara",
+      "texto": "En sus últimos 5 enfrentamientos, Colombia promedia -0,2 goles de diferencia.",
+      "favorece": "ninguno",
+      "intensidad": 0.067
+    },
+    {
+      "clave": "localia",
+      "titulo": "Localía",
+      "texto": "Se juega en cancha neutral: ninguno tiene ventaja de localía.",
+      "favorece": "ninguno",
+      "intensidad": 0.0
+    }
+  ],
+  "elo": { "local": 2073.1, "visitante": 2237.0 },
+  "p_modelo_sin_cuotas": null,
+  "avisos": [],
+  "datos_hasta": "2026-11-17"
+}
