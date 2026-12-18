@@ -423,7 +423,7 @@ def _factores_club(x: dict, local: FichaEquipo, visitante: FichaEquipo, con_cuot
                 "clave": "cuotas",
                 "titulo": "Cuotas del partido",
                 "texto": "Diste cuotas: las probabilidades finales salen del mercado, afinado como en el "
-                "reporte. Abajo puedes compararlas con las del modelo solo.",
+                "reporte. En «Mercado frente al modelo» puedes compararlas con las del modelo solo.",
                 "favorece": "ninguno",
                 "intensidad": 0.0,
             }

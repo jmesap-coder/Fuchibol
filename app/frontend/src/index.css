@@ -150,9 +150,12 @@
   }
   /* Bandera circular de flag-icons */
   .fi.redonda {
+    display: inline-block;
     border-radius: 9999px;
     background-size: cover;
+    background-position: center;
     width: 1em;
+    height: 1em;
     line-height: 1em;
   }
 }

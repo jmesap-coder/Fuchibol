@@ -24,3 +24,6 @@ export const formato = {
 }
 
 export const TEXTO_RESULTADO = { G: 'Ganó', E: 'Empató', P: 'Perdió' } as const
+
+/** Sustituye las fechas ISO (2026-08-31) de un texto por fechas legibles en español. */
+export const fechasLegibles = (texto: string) => texto.replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (iso) => formato.fecha(iso))
