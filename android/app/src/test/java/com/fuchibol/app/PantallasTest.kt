@@ -54,6 +54,23 @@ class PantallasTest {
     @Test fun elegir() { val m = modelo(); m.pestana = 1; m.liga = "COL"; m.ir(Ruta.Elegir(0)); ver("4_elegir", m) }
     @Test fun tablas() { val m = modelo(); m.pestana = 2; ver("5_tablas", m) }
     @Test fun proyeccion() { val m = modelo(); m.pestana = 2; m.vista = 1; ver("5b_proyeccion", m) { Thread.sleep(4000) } }
+    private fun copa(n: String, cod: String, vista: Int, tema: Int = 1, ed: Int? = null) { val m = modelo(); m.pestana = 2; m.liga = cod; m.vista = vista; if (ed != null) m.edicion = cod to ed; ver(n, m, tema) { Thread.sleep(2500) } }
+    @Test fun champions() = copa("c1_ucl", "UCL", 0)
+    @Test fun championsChances() = copa("c2_ucl_chances", "UCL", 1)
+    @Test fun libertadores() = copa("c3_lib", "LIB", 0, ed = 2026)
+    @Test fun libertadoresLlaves() = copa("c4_lib_llaves", "LIB", 1, 2, 2026)
+    @Test fun libertadoresNueva() = copa("c5_lib27", "LIB", 0, ed = 2027)
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1450dp-xhdpi") fun betplay() = copa("c6_col", "COL", 0)
+    @Test fun betplayAnual() = copa("c7_col_anual", "COL", 1)
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1450dp-xhdpi") fun premier() = copa("c8_premier", "E0", 0, 2)
+    @Test fun mls() = copa("c9_mls", "USA", 0)
+    @Test fun diaDeCopa() { val m = modelo(); m.dia = LocalDate.of(2027, 1, 20); ver("d1_dia_ucl", m) }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1900dp-xhdpi") fun partidoDeCopa() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(e.partidos.first { it.div == "UCL" && !it.jugado }.cruce(e))); ver("d2_partido_ucl", m) }
+    @Test fun finalConPenales() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(e.partidos.last { it.div == "UCL" && it.copa!!.penales != null }.cruce(e))); ver("d3_penales", m) }
+    @Test fun predecirMixto() { val m = modelo(); m.pestana = 1; m.local = "BRA|Flamengo RJ"; m.visita = "ENG|Arsenal"; ver("d4_mixto", m) }
+    @Test fun amistoso() { val m = modelo(); m.ir(Ruta.Partido(Cruce("BRA|Flamengo RJ", "ENG|Arsenal", com.fuchibol.app.motor.Torneo.AMISTOSO, sede = 0))); ver("d5_amistoso", m) }
+    @Test fun clubDeCopas() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Equipo(e.soloCopas.first { "Olimpia" in it })); ver("d6_club", m) }
+    @Test fun elegirDeCopas() { val m = modelo(); m.pestana = 1; m.ir(Ruta.Elegir(0)); ver("d7_elegir", m) { regla.onNodeWithText("Otros de copas").performClick(); Thread.sleep(500) } }
     @Test fun mundo() { val m = modelo(); m.pestana = 2; m.liga = "MUNDO"; ver("5c_mundo", m) }
     @Test @Config(sdk = [35], qualifiers = "w400dp-h1500dp-xhdpi") fun equipo() { val m = modelo(); m.ir(Ruta.Equipo("ESP|Real Madrid")); ver("6_equipo", m) }
     @Test fun copa() { val m = modelo(); m.pestana = 3; ver("7_copa", m) }

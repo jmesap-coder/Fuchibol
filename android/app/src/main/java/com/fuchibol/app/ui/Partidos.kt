@@ -62,14 +62,14 @@ fun Partidos(vm: Modelo) {
                 if (l == null) return@LazyColumn
                 if (l.isEmpty()) item { Vacio("No hay partidos en el calendario", "Mientras tanto, arma tú un partido en Predecir.") }
                 val mios = l.filter { it.p.local in fav || it.p.visita in fav }
-                val estelar = (mios.ifEmpty { l }).filter { !it.p.jugado && !it.p.aplazado }.minWithOrNull(compareBy({ Estado.orden(it.p.div) }, { -((e.motor.clubes[it.p.local]?.elo ?: 0.0) + (e.motor.clubes[it.p.visita]?.elo ?: 0.0)) }))
+                val estelar = (mios.ifEmpty { l }).filter { !it.p.jugado && !it.p.aplazado }.minWithOrNull(compareBy({ Estado.orden(it.p.div) }, { -(e.copas.fuerza(it.p.local) + e.copas.fuerza(it.p.visita)) }))
                 if (estelar != null) item(key = "estelar") { Estelar(estelar, mios.isNotEmpty()) { vm.ir(Ruta.Partido(estelar.p.cruce(e))) } }
                 val resto = l.filter { it !== estelar }
                 val m2 = resto.filter { it in mios }
                 if (m2.isNotEmpty()) { item { CabezaLiga(null, "Tus equipos", "") }; filas(m2, vm, e) }
                 for ((div, ps) in (resto - m2.toSet()).groupBy { it.p.div }.toSortedMap(compareBy({ Estado.orden(it) }, { it }))) {
-                    val g = e.ligas.getValue(div)
-                    item(key = "liga$div") { CabezaLiga(e.paisDe(g).first, g.nombre, e.paisDe(g).second) }
+                    val g = e.ligas[div]
+                    item(key = "liga$div") { if (g != null) CabezaLiga(e.paisDe(g).first, g.nombre, e.paisDe(g).second) else CabezaLiga(null, e.competencia(div), ps.map { nombreEtapa(it.p.copa!!.etapa) }.distinct().singleOrNull().orEmpty()) }
                     filas(ps, vm, e)
                 }
                 item { Procedencia(l, hoy) }
@@ -113,10 +113,10 @@ private fun TiraDias(dias: List<LocalDate>, elegido: LocalDate, hoy: LocalDate, 
 
 @Composable
 private fun Estelar(r: Renglon, mio: Boolean, alTocar: () -> Unit) {
-    val e = LocalEstado.current; val p = r.p; val l = e.ligas.getValue(p.div); val q = pct3(r.pred!!); val vivo = enVivo(p)
+    val e = LocalEstado.current; val p = r.p; val q = pct3(r.pred!!); val vivo = enVivo(p)
     Column(Modifier.fillMaxWidth().background(C.hoja).tocar(alTocar = alTocar).padding(bottom = 14.dp)) {
         Column(Modifier.fillMaxWidth().cancha(true).padding(16.dp, 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("${if (mio) "Tu equipo" else "Partido destacado"} · ${l.nombre}", style = T.chico, color = C.cal)
+            Text("${if (mio) "Tu equipo" else "Partido destacado"} · ${e.competencia(p.div)}", style = T.chico, color = C.cal)
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Lado(p.local, Modifier.weight(1f))
@@ -162,7 +162,7 @@ fun FilaPartido(r: Renglon, alTocar: () -> Unit) {
     val pasado = !p.jugado && (p.inicio ?: (p.dia * 86400L + 86400)) < System.currentTimeMillis() / 1000 - 7200
     Row(Modifier.fillMaxWidth().background(C.hoja).tocar(alTocar = alTocar).padding(start = 0.dp, end = 14.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(60.dp), Alignment.Center) {
-            if (p.jugado) Text("Final", style = T.chico, color = C.suave)
+            if (p.jugado) Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Final", style = T.chico, color = C.suave); if (p.copa?.alargue != null) Text(p.copa.penales?.let { (a, b) -> "pen. $a-$b" } ?: "alarg. ${p.copa.alargue.first}-${p.copa.alargue.second}", style = T.chico, color = C.suave) }
             else if (vivo != null) Minuto(vivo, if (vivo.terminado) C.suave else C.local, if (vivo.minuto.length > 6) 15 else 18)
             else Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(p.hora(ZONA) ?: "–", style = T.dorsal(18, FontWeight.Bold)); if (p.aplazado) Text("Aplazado", style = T.chico, color = C.suave) else if (pasado) Text("sin dato", style = T.chico, color = C.suave) }
         }

@@ -3,6 +3,7 @@ package com.fuchibol.app.juego
 import com.fuchibol.app.datos.Estado
 import com.fuchibol.app.datos.Partido
 import com.fuchibol.app.motor.Prediccion
+import com.fuchibol.app.motor.Torneo
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlin.math.exp
@@ -10,13 +11,16 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Un partido que se quiere predecir, venga del calendario o lo haya armado el usuario. */
-data class Cruce(val local: String, val visita: String, val div: String? = null, val dia: Int? = null, val sede: Int = 1, val torneo: String = "FIFA World Cup", val partido: String? = null)
+data class Cruce(val local: String, val visita: String, val div: String? = null, val dia: Int? = null, val sede: Int = 1, val torneo: String = "FIFA World Cup", val partido: String? = null) {
+    fun deCopa(e: Estado) = div == Torneo.AMISTOSO || div in e.torneos
+}
 
-fun Partido.cruce(e: Estado) = Cruce(local, visita, div, dia, partido = e.clave(this))
+fun Partido.cruce(e: Estado) = Cruce(local, visita, div, dia, sede = if (copa != null && Torneo.neutral(div, copa.etapa)) 0 else 1, partido = e.clave(this))
 
 fun predecir(e: Estado, c: Cruce, hoy: LocalDate = LocalDate.now()): Prediccion {
     val h = hoy.toEpochDay().toInt()
-    return if (c.div != null) e.motor.predecir(c.dia ?: maxOf(h, (e.ligas.getValue(c.div).ultima ?: h) + 1), c.div, c.local, c.visita)
+    return if (c.deCopa(e)) e.copas.predecir(e.torneos[c.div]?.conf ?: e.copas.conf(c.local, c.visita), c.local, c.visita, c.sede == 0)
+    else if (c.div != null) e.motor.predecir(c.dia ?: maxOf(h, (e.ligas.getValue(c.div).ultima ?: h) + 1), c.div, c.local, c.visita)
     else e.selecciones.predecir(c.local, c.visita, c.sede, c.torneo, c.dia ?: maxOf(h, e.selecciones.ultima + 1))
 }
 
@@ -53,6 +57,16 @@ fun factores(e: Estado, c: Cruce, r: Prediccion): List<Factor> {
     fun lado(d: Double, esc: Double) = (d / esc).coerceIn(-1.0, 1.0)
     fun f(k: String) = x[k] ?: 0.0
     val club = c.div != null
+    if (c.deCopa(e)) {
+        val d = r.eloLocal - r.eloVisita; val (mejor, peor) = if (d >= 0) l to v else v to l
+        out += Factor("Nivel internacional", if (abs(d) < 15) "Llegan casi iguales, contando su liga y sus copas." else "$mejor está ${abs(d).roundToInt()} puntos por encima de $peor, contando su liga y sus copas.", lado(d, 500.0))
+        out += Factor("Sede", if (c.sede == 0) "Cancha neutral: nadie juega en casa." else "$l juega en casa.", c.sede * 0.35)
+        fun ult(t: String) = e.jugados(t).sortedBy { it.dia }.takeLast(5).map { val g = it.gl - it.gv; if (it.local == t) g else -g }
+        val a = ult(r.local); val b = ult(r.visita)
+        // la forma se muestra como dato: el modelo de copas ya la cuenta dentro del nivel
+        if (a.size == 5 && b.size == 5) out += Factor("Forma", "Diferencia de gol por partido en los últimos 5: $l ${signo(a.average())} y $v ${signo(b.average())}. Ya cuenta dentro del nivel.", 0.0)
+        return out
+    }
     val d = r.eloLocal - r.eloVisita; val (mejor, peor) = if (d >= 0) l to v else v to l
     out += Factor("Nivel", if (abs(d) < 15) "Llegan casi iguales en fuerza." else "$mejor está ${abs(d).roundToInt()} puntos por encima de $peor en el ranking de fuerza.", lado(d, if (club) 250.0 else 300.0))
     if (club) {
@@ -79,6 +93,10 @@ private fun euros(ln: Double): String { val v = exp(ln) / 1e6; return if (v >= 1
 fun aviso(e: Estado, c: Cruce, r: Prediccion, hoy: LocalDate = LocalDate.now()): String? {
     val h = hoy.toEpochDay().toInt()
     if ((r.variables["previos"] ?: 99.0) < 10) return "Uno de los dos tiene muy pocos partidos registrados. Tómalo con cautela."
+    if (c.deCopa(e)) {
+        val nuevo = listOf(c.local, c.visita).firstOrNull { !e.copas.conoce(it) } ?: return if (c.div == Torneo.AMISTOSO && e.copas.conf(c.local, c.visita) == "FI") "Clubes de continentes distintos se enfrentan muy poco. La comparación entre ellos es menos segura." else null
+        return "No hay partidos anteriores de ${e.nombre(nuevo)}. Tómalo con cautela."
+    }
     if (c.div != null) {
         val u = e.ligas.getValue(c.div).ultima ?: return null
         if (h - u > 30) return "Los últimos resultados de esta liga son del ${fechaLarga(u)}. Lo que pasó después no está contado."

@@ -32,20 +32,22 @@ private const val MUNDO = "MUNDO"
 fun Tablas(vm: Modelo) {
     val e = LocalEstado.current; val fav by vm.repo.gustos.favoritos.collectAsStateWithLifecycle()
     val ligas = remember(e) { e.ligas.values.filter { it.ultima != null }.sortedWith(compareBy({ Estado.orden(it.codigo) }, { it.pais }, { it.nivel })) }
-    val mundo = vm.liga == MUNDO
-    val t by produceState<Tabla?>(null, e, vm.liga) { value = null; if (!mundo) value = withContext(Dispatchers.Default) { tabla(e, vm.liga) } }
+    val codigos = remember(e) { (ligas.map { it.codigo } + e.torneos.keys.filter { k -> e.partidos.any { it.div == k } }).sortedBy { Estado.orden(it) } }
+    val mundo = vm.liga == MUNDO; val esCopa = vm.liga in e.torneos
+    val t by produceState<Tabla?>(null, e, vm.liga) { value = null; if (!mundo && !esCopa) value = withContext(Dispatchers.Default) { tabla(e, vm.liga) } }
     val proy by produceState<List<Proyeccion>?>(null, t) { value = null; t?.takeIf { it.completa }?.let { x -> value = withContext(Dispatchers.Default) { proyectar(e, vm.liga, x) } } }
-    val opciones = if (t?.completa == true) listOf("Posiciones", "Proyección", "Fuerza") else listOf("Posiciones", "Fuerza")
+    val opciones = if (t?.completa == true) listOf("Posiciones", "Proyección", "Fuerza") else if (vm.liga == "COL") listOf("Posiciones", "Todo el año", "Fuerza") else listOf("Posiciones", "Fuerza")
     val vista = opciones.getOrElse(vm.vista) { opciones[0] }
     Column(Modifier.fillMaxSize()) {
         Cabecera("Tablas", vm) {
-            val pos = rememberLazyListState((ligas.indexOfFirst { it.codigo == vm.liga } + 1).coerceAtLeast(0).let { if (mundo) 0 else (it - 1).coerceAtLeast(0) })
+            val pos = rememberLazyListState((codigos.indexOf(vm.liga) + 1).coerceAtLeast(0).let { if (mundo) 0 else (it - 1).coerceAtLeast(0) })
             LazyRow(state = pos, contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { Opcion("Selecciones", mundo) { vm.liga = MUNDO } }
-                items(ligas, key = { it.codigo }) { l -> Opcion(l.nombre, l.codigo == vm.liga, e.paisDe(l).first) { vm.liga = l.codigo } }
+                items(codigos, key = { it }) { k -> Opcion(e.competencia(k), k == vm.liga, e.ligas[k]?.let { e.paisDe(it).first }) { vm.liga = k } }
             }
         }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) {
+        if (esCopa) TablasCopa(vm, vm.liga, fav)
+        else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) {
             if (mundo) {
                 val r = e.selecciones.equipos.values.filter { it.fifa && e.selecciones.ultima - it.ultimo < 700 }.sortedByDescending { it.elo }
                 item { Nota("Ranking de fuerza de las ${r.size} selecciones. Sube quien gana, y más si el rival era fuerte. Resultados hasta el ${fechaLarga(e.selecciones.ultima)}.") }
@@ -57,11 +59,15 @@ fun Tablas(vm: Modelo) {
             val viejo = x.hasta?.takeIf { LocalDate.now().toEpochDay() - it > 14 }
             when (vista) {
                 "Posiciones" -> {
-                    if (viejo != null) item { Nota("Resultados hasta el ${fechaLarga(viejo)}.") }
-                    item { FilaTabla("", null, listOf("PJ", "G", "E", "P", "DG", "Pts"), titulo = true) }
-                    itemsIndexed(x.filas, key = { _, f -> f.clave }) { i, f ->
-                        FilaTabla("${i + 1}", f.clave, listOf("${f.pj}", "${f.g}", "${f.e}", "${f.p}", if (f.dif > 0) "+${f.dif}" else "${f.dif}", "${f.pts}"), f.clave in fav) { vm.ir(Ruta.Equipo(f.clave)) }
-                    }
+                    if (x.soloRegular) item { Nota("Así terminó la fase regular. La fase final no suma en esta tabla.") }
+                    else if (viejo != null) item { Nota("Resultados hasta el ${fechaLarga(viejo)}.") }
+                    val z = Puestos.liga(vm.liga, x.hasta); val grupos = x.filas.groupBy { Puestos.zonaDe(vm.liga, it.clave) }.toSortedMap()
+                    for ((g, fs) in grupos) posiciones(g, fs, z, fav, vm)
+                    if (z != null) item { Leyenda(z) }
+                }
+                "Todo el año" -> reclasificacion(e)?.let { (anio, filas) ->
+                    item { Nota("Reclasificación $anio: suma todos los partidos de liga del año, con sus fases finales. Sirve para repartir los cupos a la Libertadores y la Sudamericana entre quienes no salieron campeones.") }
+                    posiciones("", filas, null, fav, vm)
                 }
                 "Proyección" -> {
                     val (n, _, _) = cupos(vm.liga); val ps = proy
@@ -85,16 +91,16 @@ fun Tablas(vm: Modelo) {
     }
 }
 
-private fun raya(p: Double) = if (p == 0.0) "–" else pct(p)
+internal fun raya(p: Double) = if (p == 0.0) "–" else pct(p)
 
 @Composable
-private fun Nota(t: String) = Text(t, style = T.nota, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp))
+internal fun Nota(t: String) = Text(t, style = T.nota, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp))
 
 @Composable
-private fun FilaTabla(n: String, clave: String?, celdas: List<String>, mio: Boolean = false, titulo: Boolean = false, ancho: Dp? = null, corto: Boolean = false, alTocar: () -> Unit = {}) {
+internal fun FilaTabla(n: String, clave: String?, celdas: List<String>, mio: Boolean = false, titulo: Boolean = false, ancho: Dp? = null, corto: Boolean = false, tramo: Tramo? = null, alTocar: () -> Unit = {}) {
     val e = LocalEstado.current
-    Row(Modifier.fillMaxWidth().background(if (titulo) C.fondo else C.hoja).then(if (titulo) Modifier else Modifier.tocar(alTocar = alTocar)).padding(end = 12.dp).heightIn(min = if (titulo) 30.dp else 46.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(4.dp).height(if (titulo) 1.dp else 46.dp).background(if (mio) C.amarilla else androidx.compose.ui.graphics.Color.Transparent))
+    Row(Modifier.fillMaxWidth().background(if (titulo) C.fondo else C.hoja).background(if (mio) C.amarilla.copy(alpha = .20f) else androidx.compose.ui.graphics.Color.Transparent).then(if (titulo) Modifier else Modifier.tocar(alTocar = alTocar)).padding(end = 12.dp).heightIn(min = if (titulo) 30.dp else 46.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(6.dp).height(if (titulo) 1.dp else 46.dp).background(tramo?.color() ?: androidx.compose.ui.graphics.Color.Transparent))
         Text(n, style = T.dorsal(18, FontWeight.Bold), color = C.suave, textAlign = TextAlign.Center, modifier = Modifier.width(32.dp))
         if (clave != null) { Escudo(clave, 26.dp); Spacer(Modifier.width(8.dp)); Text(if (corto) e.equipo(clave).let { if (it.c1.isEmpty()) it.nombre else it.nombre } else e.nombre(clave), style = if (mio) T.fuerte else T.medio, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)) } else Spacer(Modifier.weight(1f))
         celdas.forEachIndexed { i, c ->
@@ -107,7 +113,7 @@ private fun FilaTabla(n: String, clave: String?, celdas: List<String>, mio: Bool
 }
 
 @Composable
-private fun FilaFuerza(n: Int, clave: String, elo: Double, max: Double, min: Double, alTocar: () -> Unit) {
+internal fun FilaFuerza(n: Int, clave: String, elo: Double, max: Double, min: Double, alTocar: () -> Unit) {
     val e = LocalEstado.current; val f = ((elo - min) / (max - min).coerceAtLeast(1.0)).toFloat() * .92f + .08f
     Row(Modifier.fillMaxWidth().background(C.hoja).tocar(alTocar = alTocar).padding(12.dp, 8.dp, 16.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("$n", style = T.dorsal(18, FontWeight.Bold), color = C.suave, textAlign = TextAlign.Center, modifier = Modifier.width(30.dp)); Escudo(clave, 28.dp); Spacer(Modifier.width(10.dp))
@@ -121,7 +127,7 @@ private fun FilaFuerza(n: Int, clave: String, elo: Double, max: Double, min: Dou
 fun PantallaEquipo(vm: Modelo, clave: String) {
     val e = LocalEstado.current; val fav by vm.repo.gustos.favoritos.collectAsStateWithLifecycle()
     val js = remember(e, clave) { e.jugados(clave).sortedBy { it.dia } }; val sel = e.selecciones.equipos[clave]; val club = e.motor.clubes[clave]; val liga = e.ligaDe(clave)
-    val elo = sel?.elo ?: club?.elo
+    val elo = sel?.elo ?: club?.elo ?: if (e.copas.conoce(clave)) e.copas.indice(clave) else null
     val puesto = remember(e, clave) {
         if (sel != null) 1 + e.selecciones.equipos.values.count { it.fifa && e.selecciones.ultima - it.ultimo < 700 && it.elo > sel.elo }
         else if (club != null && liga != null) 1 + e.plantel(liga.codigo).count { e.motor.clubes.getValue(it).elo > club.elo } else null
@@ -131,7 +137,7 @@ fun PantallaEquipo(vm: Modelo, clave: String) {
     LazyColumn(Modifier.fillMaxSize().background(C.fondo), contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
         item {
             Column(Modifier.fillMaxWidth().cancha(true).statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-                BarraArriba(liga?.let { e.nombreLiga(it) } ?: "Selección", vm::volver) {
+                BarraArriba(if (sel != null) "Selección" else e.lugar(clave), vm::volver) {
                     val si = clave in fav
                     BotonIcono(if (si) R.drawable.ic_estrella_llena else R.drawable.ic_estrella, if (si) "Quitar de tus equipos" else "Agregar a tus equipos", if (si) C.amarilla else C.cal) { vm.repo.gustos.alternar(clave) }
                 }
@@ -139,16 +145,16 @@ fun PantallaEquipo(vm: Modelo, clave: String) {
             }
         }
         if (elo != null) item {
-            Seccion("Fuerza", puesto?.let { "$it.º ${if (sel != null) "del mundo" else "de su liga"}" }) {
+            Seccion("Fuerza", puesto?.let { "$it.º ${if (sel != null) "del mundo" else "de su liga"}" } ?: "Escala internacional") {
                 Text("${elo.roundToInt()}", style = T.dorsal(48)); val s = js.takeLast(if (sel != null) 60 else 90).map { if (it.local == clave) it.eloL else it.eloV } + elo.roundToInt()
-                if (s.size > 4) { Curva(s); Row { Text(fechaCorta(js[maxOf(0, js.size - s.size + 1)].dia), style = T.chico, color = C.suave, modifier = Modifier.weight(1f)); Text(fechaCorta(js.last().dia), style = T.chico, color = C.suave) } }
+                if (s.size > 4 && (sel != null || club != null)) { Curva(s); Row { Text(fechaCorta(js[maxOf(0, js.size - s.size + 1)].dia), style = T.chico, color = C.suave, modifier = Modifier.weight(1f)); Text(fechaCorta(js.last().dia), style = T.chico, color = C.suave) } }
             }
         }
         if (js.isNotEmpty()) item {
             val u = js.takeLast(10); val gf = u.sumOf { if (it.local == clave) it.gl else it.gv }; val gc = u.sumOf { if (it.local == clave) it.gv else it.gl }
             Seccion("Últimos ${u.size}") {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { for (j in u) Ficha(letra(j, clave), 26.dp) }
-                Spacer(Modifier.height(10.dp)); Text("$gf goles a favor y $gc en contra.", color = C.suave)
+                Spacer(Modifier.height(10.dp)); Text("$gf ${if (gf == 1) "gol" else "goles"} a favor y $gc en contra.", color = C.suave)
             }
         }
         if (prox.isNotEmpty()) { item { Spacer(Modifier.height(8.dp)); Column(Modifier.fillMaxWidth().background(C.hoja).padding(16.dp, 14.dp, 16.dp, 4.dp)) { Text("Lo que viene", style = T.seccion) } }

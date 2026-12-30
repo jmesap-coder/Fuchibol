@@ -112,7 +112,7 @@ private fun Examen(e: Estado) {
         Text("Partidos jugados después de entrenarlo, así que no los conocía.", style = T.nota, color = C.suave); Spacer(Modifier.height(10.dp))
         Row { Cifra(pct(r.count { it.acierto }.toDouble() / r.size), "acierta quién gana o el empate", Modifier.weight(1f)); Cifra(pct(r.count { it.exacto }.toDouble() / r.size), "acierta el marcador exacto", Modifier.weight(1f)); Cifra("${r.size}", "partidos", Modifier.weight(.7f)) }
         Spacer(Modifier.height(8.dp)); val vivas = r.groupBy { it.partido.div }.filter { it.value.size >= 30 }.toSortedMap(compareBy({ Estado.orden(it) }, { it }))
-        for ((d, x) in vivas) { Linea(); Row(Modifier.padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { val g = e.ligas.getValue(d); Bandera(e.paisDe(g).first, 22.dp); Spacer(Modifier.width(10.dp)); Text(g.nombre, modifier = Modifier.weight(1f)); Text("${x.size} partidos", style = T.chico, color = C.suave); Text(pct(x.count { it.acierto }.toDouble() / x.size), style = T.dorsal(21), textAlign = TextAlign.End, modifier = Modifier.width(56.dp)) } }
+        for ((d, x) in vivas) { Linea(); Row(Modifier.padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { val g = e.ligas[d]; if (g != null) { Bandera(e.paisDe(g).first, 22.dp); Spacer(Modifier.width(10.dp)) }; Text(e.competencia(d), modifier = Modifier.weight(1f)); Text("${x.size} partidos", style = T.chico, color = C.suave); Text(pct(x.count { it.acierto }.toDouble() / x.size), style = T.dorsal(21), textAlign = TextAlign.End, modifier = Modifier.width(56.dp)) } }
     }
 }
 
@@ -194,7 +194,7 @@ fun Ajustes(vm: Modelo) {
                 Spacer(Modifier.height(10.dp)); Text("En pruebas con partidos que no conocía acertó el resultado en 61% de los partidos de selecciones y en 50% de los de clubes. Cuando dice 70%, pasa cerca de 7 de cada 10 veces.")
                 Spacer(Modifier.height(10.dp)); Text("No sabe de lesiones, alineaciones ni fichajes recientes. Son estimaciones, no consejos para apostar.")
                 Spacer(Modifier.height(14.dp)); Text("Datos: football-data.co.uk, ESPN (marcadores en vivo y Liga BetPlay), datahub.io, openfootball, martj42/international_results y Transfermarkt. Banderas: flag-icons. Letra: Saira, de Omnibus-Type. Fuchibol no tiene relación con ningún club ni liga.", style = T.nota, color = C.suave)
-                Spacer(Modifier.height(8.dp)); Text("Fuchibol 1.1", style = T.nota, color = C.suave)
+                Spacer(Modifier.height(8.dp)); Text("Fuchibol 1.2", style = T.nota, color = C.suave)
             }
             Spacer(Modifier.height(24.dp))
         }

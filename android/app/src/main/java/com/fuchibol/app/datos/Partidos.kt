@@ -3,7 +3,7 @@ package com.fuchibol.app.datos
 import kotlinx.serialization.json.*
 import java.text.Normalizer
 import java.time.*
-import com.fuchibol.app.vivo.LectorVivo
+import com.fuchibol.app.vivo.*
 import java.time.format.DateTimeFormatter
 
 /** Un partido de clubes: jugado (con marcador) o por jugar. */
@@ -20,10 +20,12 @@ data class Partido(
     val tirosV: Int? = null,
     val mercado: DoubleArray? = null,
     val aplazado: Boolean = false,
+    /** Solo en copas internacionales. Los goles de [gl] y [gv] son los de los 90 minutos. */
+    val copa: DeCopa? = null,
 ) {
     val jugado get() = gl != null && gv != null
     /** Identifica el cruce aunque lo reprogramen: liga, equipos y temporada (o fecha, en torneos cortos). */
-    fun clave(temporada: Int) = "$div|$local|$visita|${if (temporada == -1) dia else temporada}"
+    fun clave(temporada: Int) = if (copa != null) "$div|$local|$visita|#${copa.id}" else "$div|$local|$visita|${if (temporada == -1) dia else temporada}"
     fun fechaLocal(zona: ZoneId): LocalDate =
         if (inicio != null) Instant.ofEpochSecond(inicio).atZone(zona).toLocalDate() else LocalDate.ofEpochDay(dia.toLong())
     fun hora(zona: ZoneId): String? = inicio?.let { Instant.ofEpochSecond(it).atZone(zona).format(HORA) }
@@ -31,6 +33,12 @@ data class Partido(
     override fun hashCode() = (div + dia + local + visita).hashCode()
 
     companion object { private val HORA = DateTimeFormatter.ofPattern("HH:mm") }
+}
+
+/** Lo propio de un partido de copa: su id en la fuente, la edición, la ronda, el grupo y cómo terminó si hubo alargue. */
+class DeCopa(val id: String, val edicion: Int, val etapa: String, val grupo: String, val alargue: Pair<Int, Int>? = null, val penales: Pair<Int, Int>? = null) {
+    /** 0 pasa el local, 2 el visitante, null si no se definió ahí. */
+    val gana: Int? get() = (penales ?: alargue)?.let { (a, b) -> if (a > b) 0 else if (a < b) 2 else null }
 }
 
 /** Partido ya jugado, para fichas y cara a cara. comp: división o torneo. */
@@ -125,9 +133,39 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
         Partido(div, dia, x.inicio, a, b, x.local.goles.takeIf { x.terminado }, x.visita.goles.takeIf { x.terminado })
     }
 
+    /** Un mes de una copa. El marcador que cuenta para el modelo es el de los 90 minutos. */
+    fun copa(texto: String, copa: String, ids: Map<String, String>): List<Partido> {
+        val datos = Json.parseToJsonElement(texto).jsonObject["events"]?.jsonArray.orEmpty().associate { e ->
+            val o = e.jsonObject; val s = o["season"]?.jsonObject
+            val nota = (o["competitions"]?.jsonArray?.firstOrNull()?.jsonObject?.get("altGameNote") as? JsonPrimitive)?.contentOrNull.orEmpty()
+            o["id"]!!.jsonPrimitive.content to Triple(s?.get("year")?.jsonPrimitive?.intOrNull ?: 0, s?.get("slug")?.jsonPrimitive?.contentOrNull.orEmpty(), GRUPO.find(nota)?.value ?: nota.substringAfterLast(", ", ""))
+        }
+        return LectorVivo.lista(texto).mapNotNull { x ->
+            if ("TBD" in x.local.nombre || "TBD" in x.visita.nombre || (x.estado == "post" && !x.terminado)) return@mapNotNull null
+            val (edicion, etapa, grupo) = datos[x.id] ?: return@mapNotNull null
+            fun clave(b: Bando) = ids[b.id] ?: "x${b.id}|${b.nombre}"
+            var a = x.local.goles; var b = x.visita.goles; val largo = x.detalle == "STATUS_FINAL_AET" || x.detalle == "STATUS_FINAL_PEN"
+            if (largo) for (s in x.sucesos) if (s.seg > 5400 && s.tipo in GOLES) { if (s.lado == 0) a-- else if (s.lado == 1) b-- }
+            val penales = if (x.detalle == "STATUS_FINAL_PEN") (x.local.penales ?: 0) to (x.visita.penales ?: 0) else null
+            val c = DeCopa(x.id, edicion, etapa, grupo, if (largo) x.local.goles to x.visita.goles else null, penales)
+            Partido(copa, Math.floorDiv(x.inicio, 86400L).toInt(), x.inicio, clave(x.local), clave(x.visita), a.takeIf { x.terminado }?.coerceAtLeast(0), b.takeIf { x.terminado }?.coerceAtLeast(0), copa = c)
+        }
+    }
+
+    /** copas.tsv: id, copa, edición, etapa, grupo, inicio, local, visita, goles a los 90, marcador final si hubo alargue o penales, fuerzas. */
+    fun copasSemilla(texto: String): List<Pair<Partido, Pair<Int?, Int?>>> = texto.lineSequence().filter { it.isNotEmpty() }.map { l ->
+        val c = l.split('\t'); val t = c[5].toLong()
+        fun par(s: String) = s.split('-').let { it[0].toInt() to it[1].toInt() }
+        val final = c[10].takeIf { it.isNotEmpty() }?.split(':')
+        Partido(c[1], Math.floorDiv(t, 86400L).toInt(), t, c[6], c[7], c[8].toIntOrNull(), c[9].toIntOrNull(),
+            copa = DeCopa(c[0], c[2].toInt(), c[3], c[4], final?.get(0)?.let(::par), final?.getOrNull(1)?.let(::par))) to (c[11].toIntOrNull() to c[12].toIntOrNull())
+    }.toList()
+
     private fun club(p: String, n: String) = "$p|$n".let { RENOMBRADOS[it] ?: it }
 
     companion object {
+        private val GRUPO = Regex("Group [A-L]$")
+        private val GOLES = setOf(Tipo.GOL, Tipo.GOL_PENAL, Tipo.AUTOGOL)
         /** Equipos que football-data.co.uk cambió de nombre después de entrenar el modelo. */
         private val RENOMBRADOS = mapOf("MEX|Tigres UANL" to "MEX|U.A.N.L.- Tigres", "MEX|UNAM Pumas" to "MEX|U.N.A.M.- Pumas", "ROU|Dinamo Bucuresti" to "ROU|Din. Bucuresti")
         val EXTRA = mapOf("Argentina" to "ARG", "Brazil" to "BRA", "Austria" to "AUT", "China" to "CHN", "Denmark" to "DEN", "Finland" to "FIN",

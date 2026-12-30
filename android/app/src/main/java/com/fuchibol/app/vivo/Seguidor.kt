@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.fuchibol.app.*
 import com.fuchibol.app.R
+import com.fuchibol.app.datos.Estado
 import com.fuchibol.app.datos.Fuentes
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,13 +38,12 @@ class Seguido(val id: String, val inicio: Long, val local: String, val visita: S
 }
 
 /** Relación entre los equipos de la fuente en vivo y los de la app. */
-class Equivalencias(json: String) {
+class Equivalencias(json: String, val equipos: Map<String, String>, copas: Set<String>) {
     private val o = Json.parseToJsonElement(json).jsonObject
-    val equipos = o.getValue("equipos").jsonObject.mapValues { it.value.jsonPrimitive.content }
     private val nombres = o.getValue("nombres").jsonObject.mapValues { it.value.jsonPrimitive.content }
     fun nombre(b: Bando) = equipos[b.id]?.let { nombres[it] ?: it.substringAfter('|') } ?: b.nombre
     /** Divisiones de la app con marcador en vivo. */
-    val divisiones = o.getValue("ligas").jsonObject.values.map { it.jsonArray[1].jsonPrimitive.content }.toSet()
+    val divisiones = o.getValue("ligas").jsonObject.values.map { it.jsonArray[1].jsonPrimitive.content }.toSet() + copas
 }
 
 /** Marcadores en vivo: qué se sigue, cuándo despertar y lo último que se supo. */
@@ -54,7 +54,10 @@ object Vivos {
     /** Lo último de cada partido del día, por "local>visita" con las claves de la app. */
     val ahora = MutableStateFlow<Map<String, EnVivo>>(emptyMap())
     @Volatile private var eq: Equivalencias? = null
-    fun equivalencias(c: Context) = eq ?: Equivalencias(c.assets.open("datos/espn.json").use { it.reader().readText() }).also { eq = it }
+    fun equivalencias(c: Context) = eq ?: run {
+        fun leer(n: String) = c.assets.open("datos/$n").use { it.reader().readText() }
+        Equivalencias(leer("espn.json"), Estado.equivalencias(::leer), Fuentes.COPAS.map { it.second }.toSet()).also { eq = it }
+    }
     fun memoria(c: Context): SharedPreferences = c.getSharedPreferences("vivo", Context.MODE_PRIVATE)
     fun plan(c: Context) = Seguido.deTexto(memoria(c).getString("plan", null))
 

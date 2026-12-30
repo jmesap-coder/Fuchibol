@@ -36,6 +36,8 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     // Tablas
     var liga by mutableStateOf("E0")
     var vista by mutableIntStateOf(0)
+    /** Edición elegida de una copa: código y año. */
+    var edicion by mutableStateOf<Pair<String, Int>?>(null)
     // Copa
     var copa by mutableStateOf<Copa?>(null)
 
@@ -62,10 +64,10 @@ class Modelo(a: Application) : AndroidViewModel(a) {
         }
     }
 
-    /** Solo se comparan clubes de la misma liga: cada país tiene su propia escala de fuerza. */
+    /** Un club no puede enfrentar a una selección. */
     private fun compatibles(a: String, b: String?): Boolean {
         if (b == null) return true
         val e = repo.estado.value ?: return true
-        return e.esSeleccion(a) == e.esSeleccion(b) && (e.esSeleccion(a) || e.ligaDe(a) == e.ligaDe(b))
+        return e.esSeleccion(a) == e.esSeleccion(b)
     }
 }

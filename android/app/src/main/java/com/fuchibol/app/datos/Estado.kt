@@ -5,7 +5,7 @@ import kotlinx.serialization.json.*
 import java.time.LocalDate
 import java.time.ZoneId
 
-class Equipo(val clave: String, val nombre: String, val abr: String, val patron: Char, val c1: String, val c2: String)
+class Equipo(val clave: String, val nombre: String, val abr: String, val patron: Char, val c1: String, val c2: String, val pais: String = "")
 
 /** Predicción hecha antes de incorporar el resultado, para medir al modelo con partidos que no conocía. */
 class Registro(val partido: Partido, val p: DoubleArray, val marcador: Marcador) {
@@ -23,9 +23,12 @@ class Estado(
     val registros: List<Registro>,
     private val fichas: Map<String, Equipo>,
     val paises: Map<String, Pair<String, String>>,
+    val copas: MotorCopas,
+    private val jugadosCopa: List<Jugado>,
 ) {
+    val torneos get() = copas.torneos
     val ligas get() = motor.ligas
-    private val porEquipo: Map<String, List<Jugado>> by lazy { indexar(jugadosClubes) }
+    private val porEquipo: Map<String, List<Jugado>> by lazy { indexar(jugadosClubes + jugadosCopa) }
     private val porSeleccion: Map<String, List<Jugado>> by lazy { indexar(jugadosSel) }
     private val porClave: Map<String, Partido> by lazy { partidos.associateBy { clave(it) } }
 
@@ -33,7 +36,7 @@ class Estado(
         for (j in l) { m.getOrPut(j.local) { ArrayList() } += j; m.getOrPut(j.visita) { ArrayList() } += j }
     }
 
-    fun clave(p: Partido) = p.clave(ligas.getValue(p.div).temporadaUnica(p.dia))
+    fun clave(p: Partido) = p.clave(ligas[p.div]?.temporadaUnica(p.dia) ?: -1)
     fun buscar(clave: String) = porClave[clave]
     fun esSeleccion(clave: String) = '|' !in clave
     fun jugados(clave: String): List<Jugado> = (if (esSeleccion(clave)) porSeleccion else porEquipo)[clave].orEmpty()
@@ -47,6 +50,11 @@ class Estado(
     }
 
     fun ligaDe(clave: String): Liga? = motor.clubes[clave]?.div?.let { ligas[it] }
+    /** Clubes que han jugado copas y cuya liga no sigue la app. */
+    val soloCopas: List<String> by lazy { jugadosCopa.takeLast(6000).flatMap { listOf(it.local, it.visita) }.toSet().filter { it !in motor.clubes }.sortedBy { nombre(it) } }
+    fun lugar(clave: String): String = ligaDe(clave)?.let { nombreLiga(it) } ?: equipo(clave).pais
+    /** Nombre de una liga o de una copa. */
+    fun competencia(div: String): String = torneos[div]?.nombre ?: ligas.getValue(div).nombre
     fun paisDe(l: Liga) = paises.getValue(l.pais)
     fun nombreLiga(l: Liga) = "${l.nombre} · ${paisDe(l).second}"
 
@@ -60,10 +68,10 @@ class Estado(
         return claves.filter { it in motor.clubes }.sortedBy { nombre(it) }
     }
 
-    fun predecir(p: Partido): Prediccion = motor.predecir(p.dia, p.div, p.local, p.visita)
+    fun predecir(p: Partido): Prediccion = if (p.copa != null) copas.predecir(torneos.getValue(p.div).conf, p.local, p.visita, Torneo.neutral(p.div, p.copa.etapa)) else motor.predecir(p.dia, p.div, p.local, p.visita)
 
     companion object {
-        val ORDEN = listOf("COL", "E0", "SP1", "I1", "D1", "F1", "BRA", "ARG", "P1", "N1", "E1", "MEX", "USA", "B1", "T1", "SC0", "G1", "SP2", "I2", "D2", "F2")
+        val ORDEN = listOf("UCL", "LIB", "COL", "UEL", "SUD", "E0", "SP1", "I1", "D1", "F1", "BRA", "ARG", "P1", "N1", "E1", "UECL", "MEX", "USA", "B1", "T1", "SC0", "G1", "SP2", "I2", "D2", "F2")
         fun orden(div: String) = ORDEN.indexOf(div).let { if (it < 0) 99 else it }
 
         /** Construye el estado: modelo entrenado + todo resultado posterior, en orden. */
@@ -77,6 +85,16 @@ class Estado(
                 fichas[k] = Equipo(k, f[1].jsonPrimitive.content, f[2].jsonPrimitive.content, f[3].jsonPrimitive.content[0], f[4].jsonPrimitive.content, f[5].jsonPrimitive.content)
                 for (a in f[6].jsonArray) alias[k.substringBefore('|') + "|" + a.jsonPrimitive.content] = k
             }
+            val copas = MotorCopas(Json.parseToJsonElement(leer("copas.json")).jsonObject.also { o ->
+                for ((k, v) in o.getValue("colores").jsonObject) v.jsonArray.let { a ->
+                    fun s(i: Int) = a[i].jsonPrimitive.content
+                    fichas[k] = Equipo(k, k.substringAfter('|'), s(0), if (s(2).isEmpty()) 'S' else 'L', s(1), s(2))
+                }
+                for ((_, v) in o.getValue("equipos").jsonObject) v.jsonArray.let { a ->
+                    fun s(i: Int) = a[i].jsonPrimitive.content
+                    fichas[s(0)] = Equipo(s(0), s(0).substringAfter('|'), s(1), if (s(2).isEmpty()) 'N' else if (s(3).isEmpty()) 'S' else 'L', s(2), s(3), s(4))
+                }
+            }, motor)
             val paises = Json.parseToJsonElement(leer("paises.json")).jsonObject.mapValues { it.value.jsonArray.let { a -> a[0].jsonPrimitive.content to a[1].jsonPrimitive.content } }
             val porPais = motor.clubes.keys.groupBy { it.substringBefore('|') }
             val lector = Lector({ motor.ligas.getValue(it).pais }, { porPais[it].orEmpty() + fichas.keys.filter { k -> k.startsWith("$it|") } }, alias)
@@ -85,16 +103,35 @@ class Estado(
             val fd = bajados.footballData.flatMap { t -> intentar { lector.footballData(t) } }.filter { it.div in motor.ligas }
             val dh = bajados.datahub.flatMap { (div, t) -> intentar { lector.footballData(t, div) } }
             val of = bajados.openfootball.flatMap { (div, t) -> intentar { lector.openfootball(t, div) } }
-            val ids = Json.parseToJsonElement(leer("espn.json")).jsonObject.getValue("equipos").jsonObject.mapValues { it.value.jsonPrimitive.content }
+            val ids = equivalencias(leer)
+            val copa = LinkedHashMap<String, Partido>()
+            val semillaCopas = lector.copasSemilla(leer("copas.tsv")); val eloAntes = semillaCopas.associate { it.first.copa!!.id to it.second }
+            for ((p, _) in semillaCopas) copa[p.copa!!.id] = p
+            for (p in bajados.copas.flatMap { (c, t) -> intentar { lector.copa(t, c, ids) } }) if (copa[p.copa!!.id]?.jugado != true) copa[p.copa.id] = p
+            val hoy = LocalDate.now().toEpochDay().toInt()
+            for (p in copa.values) torneoDe(copas, p).let { copas.anotarRegion(p.local, it); copas.anotarRegion(p.visita, it) }
             val esp = bajados.espn.flatMap { t -> intentar { lector.espn(t, "COL", ids) } }
             val semillas = Fuentes.SEMILLAS.flatMap { (f, div) -> lector.openfootball(leer("semilla/$f"), div) }
             val copia = Fuentes.DATAHUB.values.flatMap { lector.footballData(leer("semilla/dh_$it.csv"), it) }
             val fijo = lector.semilla(leer("semilla/historico.tsv"))
-            val partidos = unir(listOf(fd, dh, esp, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
+            val deLiga = unir(listOf(fd, dh, esp, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
 
             val jugados = ArrayList<Jugado>(60000); val registros = ArrayList<Registro>()
             leerHistorial(leer("historial_clubes.tsv"), jugados)
+            val partidos = (deLiga + copa.values.filter { it.jugado || it.dia >= hoy - 3 }).sortedWith(compareBy({ it.dia }, { it.inicio ?: 0L }, { it.div }))
+            val deCopa = ArrayList<Jugado>(7000)
             for (p in partidos) {
+                if (p.copa != null) {
+                    if (!p.jugado) continue
+                    val conf = torneoDe(copas, p); val neutral = Torneo.neutral(p.div, p.copa.etapa)
+                    if (p.dia > copas.cierre) { val pr = copas.predecir(conf, p.local, p.visita, neutral); registros += Registro(p, pr.p, pr.marcador) }
+                    // la fuerza que se guarda es la de su liga, o la internacional si no tiene
+                    fun fuerza(t: String, antes: Int?) = antes ?: motor.clubes[t]?.elo?.toInt() ?: copas.indice(t).toInt()
+                    val e = eloAntes[p.copa.id]
+                    deCopa += Jugado(p.div, p.dia, p.local, p.visita, p.gl!!, p.gv!!, fuerza(p.local, e?.first), fuerza(p.visita, e?.second))
+                    if (p.dia > copas.cierre) copas.registrar(conf, p.local, p.visita, neutral, p.gl, p.gv)
+                    continue
+                }
                 val l = motor.ligas.getValue(p.div)
                 if (!p.jugado || (l.cierre != null && p.dia <= l.cierre)) continue
                 val x = motor.variables(p.dia, p.div, p.local, p.visita); val pr = motor.armar(p.div, p.local, p.visita, x)
@@ -105,8 +142,15 @@ class Estado(
             }
             val js = ArrayList<Jugado>(16000); leerHistorial(leer("historial_selecciones.tsv"), js)
             bajados.selecciones?.let { incorporarSelecciones(it, sel, js) }
-            return Estado(motor, sel, partidos, jugados, js, registros, fichas, paises)
+            return Estado(motor, sel, partidos, jugados, js, registros, fichas, paises, copas, deCopa)
         }
+
+        private fun torneoDe(m: MotorCopas, p: Partido) = m.torneos.getValue(p.div).conf
+
+        /** Id de la fuente -> equipo de la app, contando los clubes que solo aparecen en copas. */
+        fun equivalencias(leer: (String) -> String): Map<String, String> =
+            Json.parseToJsonElement(leer("copas.json")).jsonObject.getValue("equipos").jsonObject.mapValues { it.value.jsonArray[0].jsonPrimitive.content } +
+                Json.parseToJsonElement(leer("espn.json")).jsonObject.getValue("equipos").jsonObject.mapValues { it.value.jsonPrimitive.content }
 
         private val COLOMBIA_AJUSTE = LocalDate.of(2025, 5, 31).toEpochDay().toInt()
 
@@ -133,5 +177,5 @@ class Estado(
     }
 }
 
-class Bajados(val footballData: List<String> = emptyList(), val openfootball: List<Pair<String, String>> = emptyList(), val selecciones: String? = null, val datahub: List<Pair<String, String>> = emptyList(), val espn: List<String> = emptyList())
+class Bajados(val footballData: List<String> = emptyList(), val openfootball: List<Pair<String, String>> = emptyList(), val selecciones: String? = null, val datahub: List<Pair<String, String>> = emptyList(), val espn: List<String> = emptyList(), val copas: List<Pair<String, String>> = emptyList())
 val ZONA: ZoneId get() = ZoneId.systemDefault()

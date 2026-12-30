@@ -38,7 +38,7 @@ private val TELAS = mapOf(
     "ro" to 0xFFCF2230, "bl" to 0xFFFAFAF7, "az" to 0xFF1D55B0, "am" to 0xFF14234B, "ce" to 0xFF79B7E6, "ne" to 0xFF1B1B1D, "ve" to 0xFF0C8A45,
     "ye" to 0xFFFFD021, "na" to 0xFFF27A1A, "gr" to 0xFF7A1733, "mo" to 0xFF5B2C8C, "rs" to 0xFFF2A3BC, "gi" to 0xFF9AA0A4, "mr" to 0xFF6B3F24, "ma" to 0xFF5A3522,
 )
-private fun tela(k: String) = Color(TELAS[k] ?: 0xFFB9C4BC)
+private fun tela(k: String) = if (k.startsWith('#')) Color(0xFF000000 or (k.drop(1).toLongOrNull(16) ?: 0xB9C4BC)) else Color(TELAS[k] ?: 0xFFB9C4BC)
 
 private fun DrawScope.siluetaCamiseta(): Path {
     val w = size.width; val h = size.height

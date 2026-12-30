@@ -24,6 +24,9 @@ import com.fuchibol.app.R
 import com.fuchibol.app.datos.Estado
 import com.fuchibol.app.datos.normal
 import com.fuchibol.app.juego.Cruce
+import com.fuchibol.app.motor.Torneo
+
+private const val COPAS = "COPAS"
 
 @Composable
 fun Predecir(vm: Modelo) {
@@ -41,20 +44,24 @@ fun Predecir(vm: Modelo) {
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Pestanas(listOf("Clubes", "Selecciones"), if (vm.modoSeleccion) 1 else 0) { if ((it == 1) != vm.modoSeleccion) { vm.modoSeleccion = it == 1; vm.local = null; vm.visita = null; vm.sede = 0 } }
-            val a = vm.local; val b = vm.visita
+            val a = vm.local; val b = vm.visita; val mismaLiga = a != null && b != null && !vm.modoSeleccion && e.ligaDe(a) != null && e.ligaDe(a) == e.ligaDe(b)
             if (vm.modoSeleccion) {
                 Text("¿Dónde se juega?", style = T.fuerte)
                 Pestanas(listOf(a?.let { e.nombre(it) } ?: "Local", "Neutral", b?.let { e.nombre(it) } ?: "Visitante"), 1 - vm.sede) { vm.sede = 1 - it }
                 Text("¿Qué se juega?", style = T.fuerte)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(e.selecciones.torneos.take(9)) { (k, n) -> Opcion(n, k == vm.torneo) { vm.torneo = k } } }
-            } else Text(if (a != null || b != null) "Los dos equipos deben ser de la misma liga: el modelo mide la fuerza dentro de cada una." else "Elige dos equipos de la misma liga. Hay ${e.ligas.size} ligas, incluida la colombiana.", style = T.nota, color = C.suave)
+            } else if (a != null && b != null && !mismaLiga) {
+                Text("¿Dónde se juega?", style = T.fuerte)
+                Pestanas(listOf("En casa de ${e.nombre(a)}", "Neutral"), if (vm.sede == 0) 1 else 0) { vm.sede = 1 - it }
+                Text("Son de ligas distintas. Se comparan por lo que han hecho los clubes de cada país en copas internacionales.", style = T.nota, color = C.suave)
+            } else Text("Elige dos clubes cualesquiera: de la misma liga, de países distintos o de los que juegan copas.", style = T.nota, color = C.suave)
             Boton("Predecir", Modifier.fillMaxWidth(), a != null && b != null) {
-                if (vm.modoSeleccion) vm.ir(Ruta.Partido(Cruce(a!!, b!!, sede = vm.sede, torneo = vm.torneo))) else e.ligaDe(a!!)?.let { vm.ir(Ruta.Partido(Cruce(a, b!!, it.codigo))) }
+                if (vm.modoSeleccion) vm.ir(Ruta.Partido(Cruce(a!!, b!!, sede = vm.sede, torneo = vm.torneo))) else vm.ir(Ruta.Partido(if (mismaLiga) Cruce(a!!, b!!, e.ligaDe(a)!!.codigo) else Cruce(a!!, b!!, Torneo.AMISTOSO, sede = if (vm.sede == 0) 0 else 1)))
             }
             if (a == null && b == null) {
                 Text("Para empezar", style = T.seccion)
                 val ideas = if (vm.modoSeleccion) listOf("Colombia" to "Argentina", "Brazil" to "France", "Spain" to "England", "Mexico" to "United States")
-                else listOf("COL|Millonarios" to "COL|Atletico Nacional", "ESP|Real Madrid" to "ESP|Barcelona", "ARG|Boca Juniors" to "ARG|River Plate", "ENG|Arsenal" to "ENG|Man City")
+                else listOf("COL|Millonarios" to "COL|Atletico Nacional", "ESP|Real Madrid" to "ESP|Barcelona", "ENG|Arsenal" to "BRA|Flamengo RJ", "ARG|Boca Juniors" to "ARG|River Plate")
                 Column(Modifier.background(C.hoja)) {
                     ideas.forEachIndexed { i, (x, y) ->
                         if (i > 0) Linea()
@@ -95,13 +102,13 @@ fun Elegir(vm: Modelo, lado: Int) {
     val sel = lado >= 100 || (lado < 2 && vm.modoSeleccion)
     // si el rival ya está puesto, se ofrece directamente su liga
     val otro = if (lado == 0) vm.visita else if (lado == 1) vm.local else null
-    var liga by rememberSaveable { mutableStateOf(otro?.let { e.ligaDe(it)?.codigo } ?: if (lado < 2) vm.liga else "COL") }
+    var liga by rememberSaveable { mutableStateOf(otro?.let { e.ligaDe(it)?.codigo } ?: if (lado < 2) vm.liga.takeIf { it in e.ligas } ?: "COL" else "COL") }
     val ligas = remember(e) { e.ligas.values.filter { it.ultima != null }.sortedWith(compareBy({ Estado.orden(it.codigo) }, { it.pais }, { it.nivel })) }
     val selecciones = remember(e) { e.selecciones.equipos.values.filter { e.selecciones.ultima - it.ultimo < 900 }.sortedBy { normal(it.nombre) }.map { it.clave } }
-    val todos = remember(e) { ligas.flatMap { l -> e.plantel(l.codigo) } }
+    val todos = remember(e) { ligas.flatMap { l -> e.plantel(l.codigo) } + e.soloCopas }
     val lista = remember(q, liga, e) {
         val n = normal(q.trim())
-        when { sel && n.isEmpty() -> selecciones; sel -> selecciones.filter { n in normal(e.nombre(it)) || n in normal(it) }; n.isEmpty() -> e.plantel(liga); else -> todos.filter { n in normal(e.nombre(it)) || n in normal(it.substringAfter('|')) } }
+        when { sel && n.isEmpty() -> selecciones; sel -> selecciones.filter { n in normal(e.nombre(it)) || n in normal(it) }; n.isEmpty() -> if (liga == COPAS) e.soloCopas else e.plantel(liga); else -> todos.filter { n in normal(e.nombre(it)) || n in normal(it.substringAfter('|')) } }
     }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().cancha().statusBarsPadding()) {
@@ -114,13 +121,13 @@ fun Elegir(vm: Modelo, lado: Int) {
                 }
             }
         }
-        if (!sel && q.isBlank()) LazyRow(contentPadding = PaddingValues(16.dp, 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(ligas, key = { it.codigo }) { l -> Opcion(l.nombre, l.codigo == liga, e.paisDe(l).first) { liga = l.codigo } } }
+        if (!sel && q.isBlank()) LazyRow(contentPadding = PaddingValues(16.dp, 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { item { Opcion("Otros de copas", liga == COPAS) { liga = COPAS } }; items(ligas, key = { it.codigo }) { l -> Opcion(l.nombre, l.codigo == liga, e.paisDe(l).first) { liga = l.codigo } } }
         LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
             if (lista.isEmpty()) item { Vacio("Nadie con ese nombre", "Prueba con menos letras.") }
             items(lista, key = { it }) { k ->
                 Row(Modifier.fillMaxWidth().background(C.hoja).tocar { vm.elegir(lado, k); if (lado != 2) vm.volver() }.padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Escudo(k, 34.dp); Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) { Text(e.nombre(k), style = T.medio, maxLines = 1, overflow = TextOverflow.Ellipsis); if (!sel && q.isNotBlank()) e.ligaDe(k)?.let { Text(e.nombreLiga(it), style = T.chico, color = C.suave) } }
+                    Column(Modifier.weight(1f)) { Text(e.nombre(k), style = T.medio, maxLines = 1, overflow = TextOverflow.Ellipsis); if (!sel && (q.isNotBlank() || liga == COPAS)) Text(e.lugar(k), style = T.chico, color = C.suave) }
                     if (lado == 2) Icono(if (k in fav) R.drawable.ic_estrella_llena else R.drawable.ic_estrella, if (k in fav) "Elegido" else "Sin elegir", color = if (k in fav) C.local else C.suave)
                 }
                 Linea()

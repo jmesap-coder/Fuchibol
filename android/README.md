@@ -16,9 +16,21 @@ trae los dos modelos del repositorio y descarga los resultados nuevos por su cue
 | datasets/football-datasets | Copia diaria de las 5 ligas grandes |
 | openfootball/football.json | Calendarios de temporada |
 | martj42/international_results | Selecciones |
-| ESPN (marcadores públicos, sin documentar) | Marcadores en vivo y Liga BetPlay |
+| ESPN (marcadores públicos, sin documentar) | Marcadores en vivo, Liga BetPlay y copas internacionales |
 
 La Liga BetPlay tiene su propia regresión, entrenada con openfootball/south-america hasta mayo de 2025. De ahí en adelante los resultados vienen de ESPN.
+
+## Copas internacionales
+
+`motor/MotorCopas.kt` pone en una misma escala a clubes de ligas distintas: la fuerza en su liga, el nivel de su país y un ajuste propio por sus
+resultados en copas. `herramientas/copas.py` lo entrena con 15.200 partidos desde 2016 y exporta `copas.json` y `copas.tsv`. En 2.900 partidos posteriores al
+ajuste (julio de 2025 a diciembre de 2026) acertó el 55% y tuvo log-loss de 0,960, frente a 1,049 de repetir las frecuencias históricas.
+`juego/Torneos.kt` arma grupos, llaves y chances; `juego/Puestos.kt` guarda a qué lleva cada puesto de cada liga, y hay que revisarlo cuando cambien los reglamentos.
+
+```
+FUCHIBOL_VOLCAR=/tmp/elo.tsv FUCHIBOL_BAJADO=<descargas> gradle :app:testDebugUnitTest --tests '*VolcarTest*'
+python3 -I herramientas/copas.py --espn <marcadores de copas> --ligas <marcadores de ligas> --elo /tmp/elo.tsv
+```
 
 ## Avisos en vivo
 

@@ -34,7 +34,7 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
     val vivo = enVivo(p); SeguirMarcadores(p != null && !jugado && p.inicio != null && kotlin.math.abs(p.inicio - System.currentTimeMillis() / 1000) < 4 * 3600)
     // De un partido ya jugado se muestra lo que el modelo decía antes de empezar, no lo que diría hoy.
     val pred = if (jugado) registro?.p else r.p
-    val titulo = if (c.div != null) e.nombreLiga(e.ligas.getValue(c.div)) else e.selecciones.torneos.firstOrNull { it.first == c.torneo }?.second ?: c.torneo
+    val titulo = if (c.deCopa(e)) e.torneos[c.div]?.let { t -> t.nombre + (p?.copa?.let { " · " + nombreEtapa(it.etapa) } ?: "") } ?: "Partido amistoso" else if (c.div != null) e.nombreLiga(e.ligas.getValue(c.div)) else e.selecciones.torneos.firstOrNull { it.first == c.torneo }?.second ?: c.torneo
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().cancha(true).statusBarsPadding()) {
             BarraArriba(titulo, vm::volver) {
@@ -54,12 +54,15 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
                     Text(if (vivo != null) vivo.minuto else if (jugado) "Final" else "Pronóstico", style = T.dorsal(18, FontWeight.Bold), color = C.cal)
                     val f = p?.let { fechaCorta(it.fechaLocal(ZONA).toEpochDay().toInt()) + (it.hora(ZONA)?.takeIf { !jugado }?.let { h -> ", $h" } ?: "") }
                     if (vivo != null) Text("Pronóstico ${m.local}-${m.visita}", style = T.chico, color = C.cal)
-                    else Text(f ?: if (c.div == null && c.sede == 0) "Cancha neutral" else "En casa de ${if (c.div == null && c.sede == -1) e.nombre(c.visita) else e.nombre(c.local)}", style = T.chico, color = C.cal, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 124.dp))
+                    else Text(f ?: if ((c.div == null || c.deCopa(e)) && c.sede == 0) "Cancha neutral" else "En casa de ${if (c.div == null && c.sede == -1) e.nombre(c.visita) else e.nombre(c.local)}", style = T.chico, color = C.cal, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 124.dp))
                 }
                 Lado(c.visita, Modifier.weight(1f).tocar { vm.ir(Ruta.Equipo(c.visita)) }, 84)
             }
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+            p?.copa?.takeIf { jugado && it.alargue != null }?.let { k ->
+                val (x, y) = k.alargue!!; Hoja { Text(k.penales?.let { (a, b) -> "Terminó $x-$y y ganó ${e.nombre(if (a > b) c.local else c.visita)} en los penales, ${maxOf(a, b)}-${minOf(a, b)}." } ?: "Terminó $x-$y en el alargue.", style = T.fuerte); Text("El marcador de arriba es el de los 90 minutos, que es lo que se pronostica.", style = T.nota, color = C.suave) }
+            }
             if (pred != null) {
                 BarraTres(pred, 12.dp)
                 Hoja {
@@ -69,7 +72,7 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
                     }
                     Spacer(Modifier.height(12.dp))
                     if (jugado) Text(if (registro!!.exacto) "El modelo acertó el marcador exacto." else if (registro.acierto) "El modelo acertó el resultado. Decía ${registro.marcador.local}-${registro.marcador.visita}." else "El modelo falló. Decía ${registro.marcador.local}-${registro.marcador.visita}.", style = T.fuerte)
-                    else {
+                    if (!jugado) {
                         Text(titular(e, r), style = T.fuerte.copy(fontSize = T.seccion.fontSize * .78f, lineHeight = T.seccion.fontSize * 1.08f))
                         aviso(e, c, r)?.let { Spacer(Modifier.height(8.dp)); Row { Box(Modifier.padding(top = 3.dp).size(9.dp, 13.dp).background(C.amarilla, RoundedCornerShape(1.5.dp))); Spacer(Modifier.width(9.dp)); Text(it, style = T.nota, color = C.suave) } }
                         Spacer(Modifier.height(14.dp))

@@ -72,12 +72,13 @@ private fun poisson(l: Double) = DoubleArray(11).also { p ->
     for (k in 1..10) p[k] = p[k - 1] * l / k
 }
 
-/** Poisson con corrección de Dixon-Coles, reescalada para que cada resultado sume lo que dice el modelo 1X2. */
-fun matrizMarcadores(lh: Double, la: Double, rho: Double, p: DoubleArray): Array<DoubleArray> {
+/** Poisson con corrección de Dixon-Coles, reescalada para que cada resultado sume lo que dice el modelo 1X2, si lo hay. */
+fun matrizMarcadores(lh: Double, la: Double, rho: Double, p: DoubleArray?): Array<DoubleArray> {
     val ph = poisson(lh); val pa = poisson(la)
     val m = Array(11) { i -> DoubleArray(11) { j -> ph[i] * pa[j] } }
     m[0][0] *= max(1 - lh * la * rho, 1e-6); m[0][1] *= 1 + lh * rho
     m[1][0] *= 1 + la * rho; m[1][1] *= max(1 - rho, 1e-6)
+    if (p == null) return m
     val s = DoubleArray(3)
     for (i in 0..10) for (j in 0..10) s[signoDe(i, j)] += m[i][j]
     for (i in 0..10) for (j in 0..10) m[i][j] *= p[signoDe(i, j)] / s[signoDe(i, j)]
