@@ -33,7 +33,7 @@ class Estado(
         for (j in l) { m.getOrPut(j.local) { ArrayList() } += j; m.getOrPut(j.visita) { ArrayList() } += j }
     }
 
-    fun clave(p: Partido) = p.clave(ligas.getValue(p.div).temporada(p.dia))
+    fun clave(p: Partido) = p.clave(ligas.getValue(p.div).temporadaUnica(p.dia))
     fun buscar(clave: String) = porClave[clave]
     fun esSeleccion(clave: String) = '|' !in clave
     fun jugados(clave: String): List<Jugado> = (if (esSeleccion(clave)) porSeleccion else porEquipo)[clave].orEmpty()
@@ -86,7 +86,7 @@ class Estado(
             val semillas = Fuentes.SEMILLAS.flatMap { (f, div) -> lector.openfootball(leer("semilla/$f"), div) }
             val copia = Fuentes.DATAHUB.values.flatMap { lector.footballData(leer("semilla/dh_$it.csv"), it) }
             val fijo = lector.semilla(leer("semilla/historico.tsv"))
-            val partidos = unir(listOf(fd, dh, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporada(it.dia) }
+            val partidos = unir(listOf(fd, dh, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
 
             val jugados = ArrayList<Jugado>(60000); val registros = ArrayList<Registro>()
             leerHistorial(leer("historial_clubes.tsv"), jugados)

@@ -37,6 +37,14 @@ Mexico,Liga MX,2023/2024,10/01/2024,02:00,Club America,Cruz Azul,0,1,A,1.9,3.5,4
         assertTrue(tabla(b, "E0").completa)
     }
 
+    @Test fun ligasConVariasVueltas() {
+        val csv = "Country,League,Season,Date,Time,Home,Away,HG,AG\nIreland,Premier Division,2026,01/03/2026,19:45,Galway,Bohemians,1,0\nIreland,Premier Division,2026,01/08/2026,19:45,Galway,Bohemians,0,2\n" +
+            "Mexico,Liga MX,2026/2027,01/08/2026,02:00,Tigres UANL,Cruz Azul,2,1\n"
+        val e = Estado.construir(::leerDato, Bajados(listOf(csv, csv)))
+        val p = e.partidos.filter { it.div == "IRL" }; assertEquals(listOf(1, 0), p.map { it.gl }); assertEquals(2, p.map { e.clave(it) }.toSet().size)
+        assertTrue(e.partidos.any { it.local == "MEX|U.A.N.L.- Tigres" && it.gl == 2 }); assertFalse("MEX|Tigres UANL" in e.motor.clubes)
+    }
+
     @Test fun incorporaSelecciones() {
         val csv = "date,home_team,away_team,home_score,away_score,tournament,city,country,neutral\n2026-11-17,Iraq,Iran,1,1,Friendly,Basra,Iraq,FALSE\n2027-03-25,Colombia,Brazil,2,1,Friendly,\"Bogotá, D.C.\",Colombia,FALSE\n2027-03-29,Colombia,Peru,NA,NA,Friendly,Lima,Peru,FALSE\n"
         val a = Estado.construir(::leerDato, Bajados()); val b = Estado.construir(::leerDato, Bajados(selecciones = csv))

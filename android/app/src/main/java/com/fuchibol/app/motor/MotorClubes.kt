@@ -20,10 +20,21 @@ class Liga(val codigo: String, o: JsonObject) {
     /** Torneos cortos: el cambio de temporada se detecta por la pausa, no por la fecha. */
     val torneosCortos = codigo == "ARG" || codigo == "MEX" || codigo == "COL"
 
+    /**
+     * Temporada con la que se identifica un partido, o -1 si hay que identificarlo por la fecha. En Escocia, Irlanda, Suiza y
+     * otras, dos equipos se enfrentan más de una vez en la misma cancha por temporada: no se puede dar por repetido el segundo.
+     */
+    fun temporadaUnica(dia: Int) = if (codigo in IDA_Y_VUELTA) temporada(dia) else -1
+
     fun temporada(dia: Int): Int {
         if (torneosCortos) return -1
         val f = LocalDate.ofEpochDay(dia.toLong())
         return if (calendario || f.monthValue >= 7) f.year else f.year - 1
+    }
+
+    private companion object {
+        /** Ligas de ida y vuelta con calendario completo de otra fuente, donde un partido puede cambiar de fecha. */
+        val IDA_Y_VUELTA = setOf("E0", "E1", "SP1", "I1", "D1", "F1", "N1", "P1", "BRA")
     }
 }
 

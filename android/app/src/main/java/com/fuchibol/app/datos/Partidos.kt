@@ -104,14 +104,18 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
                 val o = listOf(cuota("B365H", "B365CH", "AvgH", "AvgCH", "PSCH"), cuota("B365D", "B365CD", "AvgD", "AvgCD", "PSCD"),
                     cuota("B365A", "B365CA", "AvgA", "AvgCA", "PSCA"))
                 val mk = if (o.all { it != null }) { val inv = o.map { 1 / it!! }; val s = inv.sum(); DoubleArray(3) { inv[it] / s } } else null
-                out += Partido(div, f.toEpochDay().toInt(), instante(f, g("Time"), londres), "$p|${g("HomeTeam", "Home")!!}", "$p|${g("AwayTeam", "Away")!!}",
+                out += Partido(div, f.toEpochDay().toInt(), instante(f, g("Time"), londres), club(p, g("HomeTeam", "Home")!!), club(p, g("AwayTeam", "Away")!!),
                     g("FTHG", "HG")?.toDouble()?.toInt(), g("FTAG", "AG")?.toDouble()?.toInt(), g("HST")?.toDouble()?.toInt(), g("AST")?.toDouble()?.toInt(), mk)
             }
         }
         return out
     }
 
+    private fun club(p: String, n: String) = "$p|$n".let { RENOMBRADOS[it] ?: it }
+
     companion object {
+        /** Equipos que football-data.co.uk cambió de nombre después de entrenar el modelo. */
+        private val RENOMBRADOS = mapOf("MEX|Tigres UANL" to "MEX|U.A.N.L.- Tigres", "MEX|UNAM Pumas" to "MEX|U.N.A.M.- Pumas", "ROU|Dinamo Bucuresti" to "ROU|Din. Bucuresti")
         val EXTRA = mapOf("Argentina" to "ARG", "Brazil" to "BRA", "Austria" to "AUT", "China" to "CHN", "Denmark" to "DEN", "Finland" to "FIN",
             "Ireland" to "IRL", "Japan" to "JAP", "Mexico" to "MEX", "Norway" to "NOR", "Poland" to "POL", "Romania" to "ROM", "Russia" to "RUS",
             "Switzerland" to "SUI", "Sweden" to "SWE", "USA" to "USA")
