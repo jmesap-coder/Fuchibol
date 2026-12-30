@@ -32,6 +32,17 @@ FUCHIBOL_VOLCAR=/tmp/elo.tsv FUCHIBOL_BAJADO=<descargas> gradle :app:testDebugUn
 python3 -I herramientas/copas.py --espn <marcadores de copas> --ligas <marcadores de ligas> --elo /tmp/elo.tsv
 ```
 
+## Copas nacionales
+
+`MotorNacional` (en el mismo archivo) usa el Elo de liga de cada club, un nivel típico por país para los que vienen de más abajo y un ajuste por club.
+`herramientas/nacionales.py` lo entrena con 12.500 partidos y exporta `nacionales.json` y `nacionales.tsv`. En 2.259 partidos de julio de 2025 a
+diciembre de 2026 acertó el 56% y tuvo log-loss de 0,939, frente a 1,066. En la Copa de Portugal no mejora a las frecuencias históricas.
+Orden: `enlaces.py` (después de `espn.py`), `copas.py` y `nacionales.py`. ESPN no publica las copas de Bélgica, Turquía, Grecia, Japón ni Suiza, entre otras.
+
+```
+python3 -I herramientas/nacionales.py --espn <marcadores de copas nacionales> --elo /tmp/elo.tsv
+```
+
 ## Avisos en vivo
 
 `vivo/Seguidor.kt` busca los partidos de hoy y mañana de los equipos favoritos o marcados con la campana, y pone una alarma exacta un minuto

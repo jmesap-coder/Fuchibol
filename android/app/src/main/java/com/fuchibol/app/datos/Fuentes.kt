@@ -33,15 +33,20 @@ class Fuentes(private val carpeta: File) {
             if (mes >= este.minusMonths(1) || !File(carpeta, f).exists()) out += Fuente(f, "https://site.api.espn.com/apis/site/v2/sports/soccer/col.1/scoreboard?dates=%d%02d&limit=300".format(mes.year, mes.monthValue), "COL")
             mes = mes.plusMonths(1)
         }
-        // copas internacionales, igual por meses
+        // copas internacionales y nacionales, igual por meses
         mes = YearMonth.of(2026, 12)
         while (mes <= este.plusMonths(1)) {
-            for ((slug, cod) in COPAS) {
+            for ((slug, cod) in COPAS + NACIONALES) {
                 val f = "copa_%s_%s_%d%02d.tsv".format(cod, if (slug.endsWith("_qual")) "q" else "p", mes.year, mes.monthValue)
                 if (mes >= este || (mes == este.minusMonths(1) && hoy.dayOfMonth <= 5) || !File(carpeta, f).exists())
                     out += Fuente(f, "https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=%d%02d&limit=500".format(mes.year, mes.monthValue), cod)
             }
             mes = mes.plusMonths(1)
+        }
+        // las supercopas son tan pocos partidos que basta un archivo por año
+        for (y in 2026..hoy.plusDays(31).year) for ((slug, cod) in SUPERCOPAS) {
+            val f = "copa_${cod}_p_$y.tsv"
+            if (y >= hoy.minusDays(5).year || !File(carpeta, f).exists()) out += Fuente(f, "https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=$y&limit=50", cod)
         }
         out += Fuente("fd_proximos.csv", "$fd/fixtures.csv")
         out += Fuente("fd_proximos_extra.csv", "$fd/new_league_fixtures.csv")
@@ -98,10 +103,14 @@ class Fuentes(private val carpeta: File) {
     }
 
     companion object {
-        const val AGENTE = "Fuchibol/1.2"
+        const val AGENTE = "Fuchibol/1.3"
         val COPAS = listOf("uefa.champions" to "UCL", "uefa.champions_qual" to "UCL", "uefa.europa" to "UEL", "uefa.europa_qual" to "UEL", "uefa.europa.conf" to "UECL",
             "uefa.europa.conf_qual" to "UECL", "uefa.super_cup" to "USC", "conmebol.libertadores" to "LIB", "conmebol.sudamericana" to "SUD", "conmebol.recopa" to "REC",
             "concacaf.champions" to "CCC", "concacaf.leagues.cup" to "LGC", "afc.champions" to "ACL", "afc.cup" to "AC2", "caf.champions" to "CAF", "fifa.cwc" to "CWC", "fifa.intercontinental_cup" to "INT")
+        val NACIONALES = listOf("eng.fa" to "FAC", "eng.league_cup" to "EFL", "esp.copa_del_rey" to "CDR", "ger.dfb_pokal" to "DFB", "ita.coppa_italia" to "CIT", "fra.coupe_de_france" to "CDF",
+            "ned.cup" to "KNV", "por.taca.portugal" to "TDP", "sco.tennents" to "SCC", "sco.cis" to "SLC", "usa.open" to "USO", "bra.copa_do_brazil" to "CDB", "arg.copa" to "CAR", "col.copa" to "CCO")
+        val SUPERCOPAS = listOf("eng.charity" to "ECS", "esp.super_cup" to "SES", "ger.super_cup" to "SAL", "ita.super_cup" to "SIT", "fra.super_cup" to "SFR", "ned.supercup" to "SNE", "bra.supercopa_do_brazil" to "SBR",
+            "arg.supercopa" to "SAR", "arg.trofeo_de_la_campeones" to "TCA", "arg.supercopa.internacional" to "SIN", "col.superliga" to "SLG", "mex.campeon" to "CMX")
         const val SELECCIONES = "selecciones.csv"
         val EUROPA = mapOf("en.1" to "E0", "en.2" to "E1", "es.1" to "SP1", "it.1" to "I1", "de.1" to "D1", "fr.1" to "F1", "nl.1" to "N1", "pt.1" to "P1")
         /** Copia diaria de football-data.co.uk para las cinco ligas grandes (dominio público). */

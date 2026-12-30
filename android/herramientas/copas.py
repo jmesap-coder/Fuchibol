@@ -68,6 +68,9 @@ class Elos:
         for l in open(volcado):
             c = l.rstrip('\n').split('\t'); d = int(c[1])
             s[c[2]].append((d, float(c[6]))); s[c[3]].append((d, float(c[7])))
+        for k in list(s):   # clubes que los dos archivos escriben distinto
+            v = {"ESP|Cultural Leonesa": "ESP|Leonesa", "GER|M'gladbach": "GER|MGladbach"}.get(k, k.replace("'", ""))
+            if v != k and v in s: s[k] = s.pop(v) + s[k]
         self.s = {k: sorted(set(v)) for k, v in s.items()}; self.d = {k: [x[0] for x in v] for k, v in self.s.items()}
 
     def en(self, k, dia):
@@ -139,6 +142,11 @@ class Modelo:
 
 
 def y(m): return 0 if m['gh'] > m['ga'] else 1 if m['gh'] == m['ga'] else 2
+
+
+def tres(lh, la):
+    k = np.arange(11); fac = np.cumprod(np.r_[1, k[1:]]); M = np.outer(lh ** k / fac, la ** k / fac); M /= M.sum()
+    return np.array([np.tril(M, -1).sum(), np.trace(M), np.triu(M, 1).sum()])
 
 
 def rasgos(d): return np.array([d, abs(d), d * abs(d) / 4])
@@ -214,11 +222,20 @@ def exportar(a):
             clubes[clave(t)] = [paises[t], ajuste]; c = colores[t]; p = paises[t][1:]
             if p != '?' and p not in PAISES: faltan.add(p)
             equipos[t] = [clave(t), c.get('abbreviation') or '', *telas(c), PAISES.get(p, '')]
-    print('países sin traducir', faltan)
+    print('países sin traducir', faltan); clubes_con_id = [t for t in set(mo.t) | partidos.futuros if t in ids]   # los que ya no juegan en una liga seguida entran sin Elo
     o = dict(a=round(float(mo.A), 5), aprende=APRENDE, cierre=int(hoy - 1), otro=-0.8,
              base={c: round(float(mo.B[i]), 5) for c, i in mo.c.items()}, casa={c: round(float(mo.H[i]), 5) for c, i in mo.c.items()},
              paises={p: round(float(mo.P[i]), 4) for p, i in mo.p.items()}, clubes=clubes, equipos=equipos, colores=colores_de_ligas(a, ids),
+             viejos=sorted(ids[t] for t in clubes_con_id if elos.en(ids[t], hoy) is None),
              copas={v[0]: [v[1], v[2], CONF[k.split('.')[0]], k] for k, v in COPAS.items()})
+    if a.ref:
+        import random; random.seed(4); casos = []; el = {k: v[0] for k, v in json.load(open(DATOS + '/clubes.json'))['equipos'].items()}
+        for m in random.sample([m for m in ms if m['dia'] > hoy - 500 and clave(m['h']) in clubes and clave(m['a']) in clubes], 128):
+            x = dict(m, neutral=False, eh=None, ea=None)
+            for l in 'ha':
+                e = el.get(ids[m[l]]) if m[l] in ids and ids[m[l]] not in o['viejos'] else None; x['e' + l] = None if e is None else (e - 1500) / 400
+            lh, la = mo.lams(x); casos.append([m['conf'], clave(m['h']), clave(m['a'])] + [round(float(v), 5) for v in tres(lh, la)])
+        json.dump(casos, open(a.ref, 'w'), ensure_ascii=False)
     json.dump(o, open(a.salida + '/copas.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     vistos, filas = set(), []
     porid = {m['id']: m for m in ms}
@@ -244,5 +261,5 @@ def exportar(a):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('--espn', required=True); p.add_argument('--elo', required=True); p.add_argument('--ligas', help='marcadores de las ligas, para los colores'); p.add_argument('--salida', default=DATOS)
+    p = argparse.ArgumentParser(); p.add_argument('--espn', required=True); p.add_argument('--elo', required=True); p.add_argument('--ligas', help='marcadores de las ligas, para los colores'); p.add_argument('--salida', default=DATOS); p.add_argument('--ref', help='dónde guardar los casos para la prueba de paridad')
     exportar(p.parse_args())

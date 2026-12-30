@@ -5,8 +5,13 @@ import com.fuchibol.app.datos.Partido
 import com.fuchibol.app.motor.Torneo
 import kotlin.random.Random
 
-private val DE_TABLA = setOf("league-phase", "group-stage", "league-stage")
-private val PARTIDAS = setOf("UCL", "UEL", "UECL", "ACL", "AC2", "CAF")
+private val DE_TABLA = setOf("league-phase", "group-stage", "league-stage", "group-stage1a")
+/** La Copa Colombia de 2025 rotuló sus grupos como primera ronda. */
+private fun deTabla(p: Partido) = p.copa!!.etapa in DE_TABLA || (p.div == "CCO" && p.copa.grupo.isNotEmpty())
+private val PARTIDAS = setOf("UCL", "UEL", "UECL", "ACL", "AC2", "CAF", "FAC", "EFL", "CDR", "DFB", "CIT", "CDF", "KNV", "TDP", "SCC", "SLC")
+private val SUPER = Regex("recopa|super|shield|trofeo|campe[oó]n")
+private val NUMERADA = Regex("^(1st|3rd|4th|5th|fourth|fifth|sixth|seventh|eighth)(?=-round)")
+private val ORDINALES = mapOf("1st" to "Primera", "3rd" to "Tercera", "4th" to "Cuarta", "5th" to "Quinta", "fourth" to "Cuarta", "fifth" to "Quinta", "sixth" to "Sexta", "seventh" to "Séptima", "eighth" to "Octava")
 private val SEGUNDA = Regex("^(2nd|second)")
 
 /** "2026-27" en las copas que cruzan el año, "2026" en las demás. */
@@ -17,6 +22,10 @@ fun nombreEtapa(slug: String): String {
     return when {
         s == "league-phase" || s == "league-stage" -> "Fase de liga"
         s.startsWith("group-stage") -> "Fase de grupos"
+        s == "round-of-64" -> "Treintaidosavos"
+        s == "round-2" -> "Octavos de final"
+        s == "stage-1b" || s == "first-round---second-stage" -> "Fase previa a octavos"
+        s == "qualifying-round" -> "Ronda previa"
         s == "knockout-round-playoffs" -> "Repechaje"
         s == "playoff-round" -> "Última ronda previa"
         s.startsWith("round-of-32") -> "Dieciseisavos"
@@ -26,13 +35,14 @@ fun nombreEtapa(slug: String): String {
         s.startsWith("3rd-place") || s == "third-place" -> "Tercer puesto"
         s == "final" || s.startsWith("finals") -> "Final"
         "preliminary" in s -> if (s.startsWith("second")) "Segunda ronda preliminar" else if (s.startsWith("first")) "Primera ronda preliminar" else "Ronda preliminar"
+        NUMERADA.find(s) != null -> ORDINALES.getValue(NUMERADA.find(s)!!.value) + " ronda"
         s.startsWith("first") || s == "round-one" -> "Primera ronda"
         SEGUNDA.containsMatchIn(s) -> "Segunda ronda"
         s.startsWith("third") -> "Tercera ronda"
         "play-in" in s || s == "playoff" || s == "playoffs" -> "Repechaje"
         s == "zonal-semifinals" -> "Semifinales de zona"; s == "zonal-finals" -> "Finales de zona"
         s == "interzone-semifinals" -> "Semifinales entre zonas"; s == "interzone-final" -> "Final entre zonas"
-        "recopa" in s || "super-cup" in s -> "Final"
+        s.endsWith("final") || SUPER.containsMatchIn(s) -> "Final"
         else -> s.replace('-', ' ').replaceFirstChar { it.uppercase() }
     }
 }
@@ -63,7 +73,7 @@ fun edicionActual(e: Estado, cod: String, hoy: Int): Int? {
 
 fun campana(e: Estado, cod: String, edicion: Int): EnCurso {
     val t = e.torneos.getValue(cod); val ps = e.partidos.filter { it.div == cod && it.copa!!.edicion == edicion }
-    val (tabla, resto) = ps.partition { it.copa!!.etapa in DE_TABLA }
+    val (tabla, resto) = ps.partition(::deTabla)
     // en la Leagues Cup se cruzan las dos ligas, pero cada una tiene su tabla
     val grupoDe = agrupar(tabla)
     val porGrupo = LinkedHashMap<String, MutableList<Partido>>()
@@ -75,12 +85,12 @@ fun campana(e: Estado, cod: String, edicion: Int): EnCurso {
             val f = m.getOrPut(yo) { Fila(yo) }; if (!p.jugado) continue
             if (lado == 0) f.sumar(p.gl!!, p.gv!!) else f.sumar(p.gv!!, p.gl!!)
             // empate con penales: el que gana la tanda suma un punto más
-            if (cod == "LGC" && p.copa!!.gana == lado * 2) f.extra++
+            if ((cod == "LGC" || cod == "SLC") && p.copa!!.gana == lado * 2) f.extra++
         }
         val base = m.values.sortedWith(compareBy({ -it.pts }, { -it.dif }, { -it.gf }, { e.nombre(it.clave) }))
         Grupo(nombreGrupo(g), if (t.conf == "SA") entreSi(base, l) else base, l.filter { !it.jugado })
     }.sortedBy { it.nombre }
-    val rondas = resto.groupBy { it.copa!!.etapa }.map { (et, l) -> Ronda(et, nombreEtapa(et), l.groupBy { setOf(it.local, it.visita) }.values.map { llave(e, t, et, it.sortedBy { p -> p.inicio ?: 0L }) }) }
+    val rondas = resto.groupBy { it.copa!!.etapa }.map { (et, l) -> Ronda(et, nombreEtapa(et), l.groupBy { setOf(it.local, it.visita) }.values.map { x -> llave(e, t, et, x.sortedBy { p -> p.inicio ?: 0L }) { k -> resto.any { p -> p.copa!!.etapa != et && p.dia > x.maxOf { q -> q.dia } && (p.local == k || p.visita == k) } } }) }
         .sortedByDescending { r -> r.llaves.maxOf { it.partidos.last().inicio ?: 0L } }
     return EnCurso(cod, edicion, grupos, rondas, Puestos.copa(cod))
 }
@@ -93,7 +103,7 @@ private fun agrupar(ps: List<Partido>): Map<String, String> {
     val rotulos = HashMap<String, MutableList<String>>()
     for (p in ps) for (t in listOf(p.local, p.visita)) rotulos.getOrPut(t) { ArrayList() } += p.copa!!.grupo
     val m = rotulos.mapValues { (_, l) -> l.groupingBy { it }.eachCount().maxBy { it.value }.key }
-    if (ps.none { it.copa!!.etapa == "group-stage" } || m.values.any { it.startsWith("Group ") }) return m
+    if (ps.none { it.copa!!.etapa.startsWith("group-stage") } || m.values.any { it.startsWith("Group ") }) return m
     val out = LinkedHashMap<String, String>(); var letra = 'A'
     for (p in ps) {
         if (p.local in out) continue
@@ -111,11 +121,13 @@ private fun entreSi(l: List<Fila>, ps: List<Partido>): List<Fila> = l.groupBy { 
     g.sortedWith(compareBy({ -m.getValue(it.clave).pts }, { -m.getValue(it.clave).dif }, { -m.getValue(it.clave).gf }, { -it.dif }, { -it.gf }))
 }
 
-private fun llave(e: Estado, t: Torneo, etapa: String, ps: List<Partido>): Eliminatoria {
+private fun llave(e: Estado, t: Torneo, etapa: String, ps: List<Partido>, sigue: (String) -> Boolean): Eliminatoria {
     val a = ps.first().local; val b = ps.first().visita; var ga = 0; var gb = 0
     for (p in ps) if (p.jugado) { val (x, y) = p.copa!!.alargue ?: (p.gl!! to p.gv!!); if (p.local == a) { ga += x; gb += y } else { ga += y; gb += x } }
     val u = ps.last(); val faltan = ps.filter { !it.jugado }
     val pasa = if (faltan.isNotEmpty()) null else if (ga != gb) (if (ga > gb) a else b) else u.copa!!.penales?.let { (x, y) -> if ((x > y) == (u.local == a)) a else b } ?: porGolesDeVisita(ps, a, b)
+        // a veces la fuente no trae la tanda: pasó el que aparece en la ronda siguiente
+        ?: listOf(a, b).filter(sigue).singleOrNull()
     return Eliminatoria(a, b, ps, ga, gb, pasa, if (pasa != null || faltan.isEmpty()) (if (pasa == b) 0.0 else 1.0) else probPasar(e, t.conf, a, b, ga - gb, faltan.map { if (Torneo.neutral(t.codigo, etapa)) 0 else if (it.local == a) 1 else -1 }))
 }
 

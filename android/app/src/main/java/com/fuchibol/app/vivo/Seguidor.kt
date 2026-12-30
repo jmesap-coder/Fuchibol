@@ -56,7 +56,7 @@ object Vivos {
     @Volatile private var eq: Equivalencias? = null
     fun equivalencias(c: Context) = eq ?: run {
         fun leer(n: String) = c.assets.open("datos/$n").use { it.reader().readText() }
-        Equivalencias(leer("espn.json"), Estado.equivalencias(::leer), Fuentes.COPAS.map { it.second }.toSet()).also { eq = it }
+        Equivalencias(leer("espn.json"), Estado.equivalencias(::leer), (Fuentes.COPAS + Fuentes.NACIONALES + Fuentes.SUPERCOPAS).map { it.second }.toSet()).also { eq = it }
     }
     fun memoria(c: Context): SharedPreferences = c.getSharedPreferences("vivo", Context.MODE_PRIVATE)
     fun plan(c: Context) = Seguido.deTexto(memoria(c).getString("plan", null))

@@ -81,8 +81,8 @@ fun TablasCopa(vm: Modelo, cod: String, fav: Set<String>) {
                 items(r.llaves, key = { "l" + it.partidos.first().copa!!.id }) { FilaLlave(it, fav) { p -> vm.ir(Ruta.Partido(p.cruce(e))) } }
             }
             else -> {
-                val equipos = e.partidos.filter { it.div == cod && it.copa!!.edicion == ed }.flatMap { listOf(it.local, it.visita) }.toSet().map { it to e.copas.indice(it) }.sortedByDescending { it.second }
-                item { Nota("Fuerza internacional: pone en la misma escala a clubes de países distintos, según sus resultados en copas y en su liga.") }
+                val equipos = e.partidos.filter { it.div == cod && it.copa!!.edicion == ed }.flatMap { listOf(it.local, it.visita) }.toSet().map { it to e.copas.indice(e.torneos.getValue(cod).conf, it) }.sortedByDescending { it.second }
+                item { Nota(if (e.torneos.getValue(cod).nacional) "Pone en la misma escala a clubes de todas las divisiones. Los que no juegan en una liga que siga la app parten del nivel típico de esos clubes." else "Fuerza internacional: pone en la misma escala a clubes de países distintos, según sus resultados en copas y en su liga.") }
                 itemsIndexed(equipos, key = { _, f -> f.first }) { i, f -> FilaFuerza(i + 1, f.first, f.second, equipos.first().second, equipos.last().second) { vm.ir(Ruta.Equipo(f.first)) } }
             }
         }

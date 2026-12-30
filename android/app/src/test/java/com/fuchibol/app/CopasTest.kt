@@ -15,7 +15,10 @@ class CopasTest {
     private val e by lazy { Estado.construir(::leerDato, Bajados()) }
 
     @Test fun mismoResultadoQuePython() {
-        val m = MotorCopas(Json.parseToJsonElement(leerDato("copas.json")).jsonObject, MotorClubes(Json.parseToJsonElement(leerDato("clubes.json")).jsonObject))
+        val m = MotorCopas(Json.parseToJsonElement(leerDato("copas.json")).jsonObject, MotorClubes(Json.parseToJsonElement(leerDato("clubes.json")).jsonObject), Json.parseToJsonElement(leerDato("nacionales.json")).jsonObject)
+        val nac = Json.parseToJsonElement(recurso("nacionales.json")).jsonArray.map { it.jsonArray }
+        for (r in nac) { val p = m.predecir(r[0].jsonPrimitive.content, r[1].jsonPrimitive.content, r[2].jsonPrimitive.content, r[3].jsonPrimitive.int == 1).p; for (k in 0..2) assertEquals("${r[1]} ${r[2]}", r[4 + k].jsonPrimitive.double, p[k], 2e-4) }
+        assertTrue(nac.size > 100)
         val ref = Json.parseToJsonElement(recurso("ref.json")).jsonArray.map { it.jsonArray }
         for (r in ref) { val p = m.predecir(r[0].jsonPrimitive.content, r[1].jsonPrimitive.content, r[2].jsonPrimitive.content, false).p; for (k in 0..2) assertEquals("${r[1]} ${r[2]}", r[3 + k].jsonPrimitive.double, p[k], 2e-4) }
         assertTrue(ref.size > 100)
@@ -31,13 +34,14 @@ class CopasTest {
         }
         return n
     }
-    private val semilla by lazy { Lector({ "" }, { emptyList() }, emptyMap()).copasSemilla(leerDato("copas.tsv")).associate { it.first.copa!!.id to it.first } }
+    private val semilla by lazy { Lector({ "" }, { emptyList() }, emptyMap()).run { copasSemilla(leerDato("copas.tsv")) + copasSemilla(leerDato("nacionales.tsv")) }.associate { it.first.copa!!.id to it.first } }
 
     @Test fun alargueYPenales() { assertEquals(11, comparar(recurso("muestra.json"), "", semilla)) }
 
     @Test fun todosLosArchivos() {
         val dir = File("/tmp/espn/cop"); assumeTrue(dir.exists()); var n = 0
         for ((slug, cod) in Fuentes.COPAS) for (a in 2023..2027) File(dir, "${slug}_$a.json").takeIf { it.exists() }?.let { n += comparar(it.readText(), cod, semilla) }
+        val nac = File("/tmp/espn/nac2"); for ((slug, cod) in Fuentes.NACIONALES + Fuentes.SUPERCOPAS) for (a in 2024..2027) File(nac, "${slug}_$a.json").takeIf { it.exists() }?.let { n += comparar(it.readText(), cod, semilla) }
         println("COPAS comparados $n de ${semilla.size}"); assertTrue(n > semilla.size * .98)
     }
 
@@ -61,6 +65,21 @@ class CopasTest {
         for (k in e.torneos.keys) for (a in ediciones(e, k)) for (r in campana(e, k, a).rondas) for (l in r.llaves) if (l.pasa == null && l.partidos.all { it.jugado }) { abiertas++; println("COPAS sin definir $k $a ${r.etapa} ${l.a} ${l.b} ${l.golesA}-${l.golesB}") }
         assertEquals(0, abiertas)
         println("COPAS etapas " + e.partidos.mapNotNull { it.copa?.etapa }.distinct().associateWith(::nombreEtapa)); println("COPAS grupos " + e.torneos.keys.flatMap { k -> ediciones(e, k).take(1).flatMap { a -> campana(e, k, a).grupos.map { "$k ${it.nombre} ${it.filas.size}" } } })
+    }
+
+    @Test fun copasNacionales() {
+        for (t in e.torneos.values.filter { it.nacional && !it.supercopa }) {
+            assertTrue(t.codigo, t.codigo in Estado.ORDEN); val eds = ediciones(e, t.codigo); val c = campana(e, t.codigo, eds.first { a -> e.partidos.any { it.div == t.codigo && it.copa!!.edicion == a && it.jugado } })
+            println("NAC ${t.nombre} ${nombreEdicion(t.codigo, c.edicion)} de $eds grupos=${c.grupos.map { it.nombre + it.filas.size }} " + c.rondas.joinToString { "${it.nombre}:${it.llaves.size}/${it.llaves.count { l -> l.pasa == null }}" })
+            for (a in eds) { val r = campana(e, t.codigo, a).rondas; for (k in listOf("round-of-16" to 8, "quarterfinals" to 4, "semifinals" to 2, "final" to 1)) r.firstOrNull { it.etapa == k.first && it.llaves.all { l -> l.pasa != null } }?.let { assertEquals("${t.codigo} $a ${k.first}", k.second, it.llaves.size) }
+                // quien pasa una ronda aparece en la siguiente
+                for ((x, y) in listOf("quarterfinals" to "semifinals", "semifinals" to "final")) { val p = r.firstOrNull { it.etapa == x }; val q = r.firstOrNull { it.etapa == y || (y == "final" && it.etapa == "finals") }; if (p != null && q != null && q.llaves.all { it.pasa != null }) assertEquals("${t.codigo} $a", p.llaves.map { it.pasa }.toSet(), q.llaves.flatMap { listOf(it.a, it.b) }.toSet()) } }
+        }
+        println("NAC etapas " + e.partidos.filter { e.torneos[it.div]?.nacional == true }.map { it.copa!!.etapa }.distinct().associateWith(::nombreEtapa))
+        fun ver(a: String, b: String) = predecir(e, Cruce(a, b, Torneo.AMISTOSO)).also { println("NAC $a - $b ${pct3(it.p)} ${it.marcador.local}-${it.marcador.visita}") }
+        assertTrue(ver("ENG|Arsenal", "ENG|Barrow").p[0] > .8); assertTrue(ver("ENG|Arsenal", "ENG|Leeds").p[0] in .3..0.8); ver("COL|Millonarios", "COL|Real Cartagena"); ver("ESP|Alcorcon", "ESP|Real Madrid")
+        for (p in e.partidos.filter { !it.jugado && e.torneos[it.div]?.nacional == true }.take(60)) { val r = e.predecir(p); println("NAC ${p.div} ${e.nombre(p.local)} - ${e.nombre(p.visita)} ${pct3(r.p)}") }
+        println("NAC aficionado en escala internacional " + e.soloCopas.map { it to e.copas.indice(it) }.sortedByDescending { it.second }.let { it.take(12) + it.takeLast(4) }.map { "${e.nombre(it.first)} ${it.second.toInt()}" })
     }
 
     @Test fun clubesDeDistintasLigas() {

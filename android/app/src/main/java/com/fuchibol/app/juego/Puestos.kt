@@ -62,7 +62,8 @@ class Puestos(val tramos: List<Tramo>, val nota: String? = null, private val rig
         private val UEFA = p(pasa(1, 8, "Octavos"), Tramo(9, 24, Zona.SUBE, "Repechaje", false))
         private val COPAS = mapOf("UCL" to UEFA, "UEL" to UEFA, "UECL" to UEFA,
             "LIB" to p(pasa(1, 2, "Octavos"), Tramo(3, 3, Zona.PLATA, "Repechaje de la Sudamericana", false)), "SUD" to p(pasa(1, 1, "Octavos"), Tramo(2, 2, Zona.SUBE, "Repechaje", false)),
-            "ACL" to p(pasa(1, 8, "Octavos")), "AC2" to p(pasa(1, 2, "Octavos")), "CAF" to p(pasa(1, 2, "Cuartos")), "LGC" to p(pasa(1, 4, "Cuartos")), "CWC" to p(pasa(1, 2, "Octavos")))
+            "ACL" to p(pasa(1, 8, "Octavos")), "AC2" to p(pasa(1, 2, "Octavos")), "CAF" to p(pasa(1, 2, "Cuartos")), "LGC" to p(pasa(1, 4, "Cuartos")), "CWC" to p(pasa(1, 2, "Octavos")),
+            "SLC" to p(pasa(1, 1, "Octavos"), Tramo(2, 2, Zona.SUBE, "Pasan los tres mejores", false), nota = "Si empatan hay penales, y quien los gana suma un punto más. Los clubes que juegan copas europeas entran en octavos."))
 
         /** Hasta 2026 la MLS clasificaba a nueve por conferencia. */
         private val MLS_2026 = p(pasa(1, 7, "Playoffs"), Tramo(8, 9, Zona.SIGUE, "Repechaje", false), nota = "Clasifican nueve por conferencia.")

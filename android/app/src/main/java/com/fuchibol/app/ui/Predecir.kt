@@ -53,7 +53,7 @@ fun Predecir(vm: Modelo) {
             } else if (a != null && b != null && !mismaLiga) {
                 Text("¿Dónde se juega?", style = T.fuerte)
                 Pestanas(listOf("En casa de ${e.nombre(a)}", "Neutral"), if (vm.sede == 0) 1 else 0) { vm.sede = 1 - it }
-                Text("Son de ligas distintas. Se comparan por lo que han hecho los clubes de cada país en copas internacionales.", style = T.nota, color = C.suave)
+                Text(if (e.copas.conf(a, b) in e.copas.nacional) "Son del mismo país pero de divisiones distintas. Se predice como un partido de copa." else "Son de ligas distintas. Se comparan por lo que han hecho los clubes de cada país en copas internacionales.", style = T.nota, color = C.suave)
             } else Text("Elige dos clubes cualesquiera: de la misma liga, de países distintos o de los que juegan copas.", style = T.nota, color = C.suave)
             Boton("Predecir", Modifier.fillMaxWidth(), a != null && b != null) {
                 if (vm.modoSeleccion) vm.ir(Ruta.Partido(Cruce(a!!, b!!, sede = vm.sede, torneo = vm.torneo))) else vm.ir(Ruta.Partido(if (mismaLiga) Cruce(a!!, b!!, e.ligaDe(a)!!.codigo) else Cruce(a!!, b!!, Torneo.AMISTOSO, sede = if (vm.sede == 0) 0 else 1)))

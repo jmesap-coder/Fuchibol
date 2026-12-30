@@ -32,7 +32,7 @@ private const val MUNDO = "MUNDO"
 fun Tablas(vm: Modelo) {
     val e = LocalEstado.current; val fav by vm.repo.gustos.favoritos.collectAsStateWithLifecycle()
     val ligas = remember(e) { e.ligas.values.filter { it.ultima != null }.sortedWith(compareBy({ Estado.orden(it.codigo) }, { it.pais }, { it.nivel })) }
-    val codigos = remember(e) { (ligas.map { it.codigo } + e.torneos.keys.filter { k -> e.partidos.any { it.div == k } }).sortedBy { Estado.orden(it) } }
+    val codigos = remember(e) { (ligas.map { it.codigo } + e.torneos.values.filter { t -> !t.supercopa && e.partidos.any { it.div == t.codigo } }.map { it.codigo }).sortedBy { Estado.orden(it) } }
     val mundo = vm.liga == MUNDO; val esCopa = vm.liga in e.torneos
     val t by produceState<Tabla?>(null, e, vm.liga) { value = null; if (!mundo && !esCopa) value = withContext(Dispatchers.Default) { tabla(e, vm.liga) } }
     val proy by produceState<List<Proyeccion>?>(null, t) { value = null; t?.takeIf { it.completa }?.let { x -> value = withContext(Dispatchers.Default) { proyectar(e, vm.liga, x) } } }
@@ -43,7 +43,7 @@ fun Tablas(vm: Modelo) {
             val pos = rememberLazyListState((codigos.indexOf(vm.liga) + 1).coerceAtLeast(0).let { if (mundo) 0 else (it - 1).coerceAtLeast(0) })
             LazyRow(state = pos, contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { Opcion("Selecciones", mundo) { vm.liga = MUNDO } }
-                items(codigos, key = { it }) { k -> Opcion(e.competencia(k), k == vm.liga, e.ligas[k]?.let { e.paisDe(it).first }) { vm.liga = k } }
+                items(codigos, key = { it }) { k -> Opcion(e.competencia(k), k == vm.liga, e.banderaDe(k)) { vm.liga = k } }
             }
         }
         if (esCopa) TablasCopa(vm, vm.liga, fav)

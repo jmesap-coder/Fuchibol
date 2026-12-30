@@ -3,6 +3,7 @@ package com.fuchibol.app.datos
 import kotlinx.serialization.json.*
 import java.text.Normalizer
 import java.time.*
+import com.fuchibol.app.motor.Torneo
 import com.fuchibol.app.vivo.*
 import java.time.format.DateTimeFormatter
 
@@ -137,7 +138,10 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
     fun copa(resumen: String, copa: String, ids: Map<String, String>): List<Partido> = resumen.lineSequence().filter { it.isNotEmpty() }.mapNotNull { l ->
         runCatching {
             val c = l.split('\t'); val t = c[4].toLong(); val final = c[11].takeIf { it.isNotEmpty() }?.split(':')
-            Partido(copa, Math.floorDiv(t, 86400L).toInt(), t, ids[c[5]] ?: "x${c[5]}|${c[6]}", ids[c[7]] ?: "x${c[7]}|${c[8]}", c[9].toIntOrNull(), c[10].toIntOrNull(),
+            // a partido único, si hubo alargue los 90 minutos terminaron iguales aunque la fuente no traiga los minutos de los goles
+            var gl = c[9].toIntOrNull(); var gv = c[10].toIntOrNull()
+            if (final != null && gl != null && gv != null && copa in NACIONALES && !Torneo.idaYVuelta(copa, c[2])) { gl = minOf(gl, gv); gv = gl }
+            Partido(copa, Math.floorDiv(t, 86400L).toInt(), t, ids[c[5]] ?: "x${c[5]}|${c[6]}", ids[c[7]] ?: "x${c[7]}|${c[8]}", gl, gv,
                 copa = DeCopa(c[0], c[1].toInt(), c[2], c[3], final?.get(0)?.let(::par), final?.getOrNull(1)?.let(::par)))
         }.getOrNull()
     }.toList()
@@ -174,6 +178,7 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
                 (listOf(x.id) + (datos[x.id] ?: return@mapNotNull null) + listOf(x.inicio, x.local.id, x.local.nombre, x.visita.id, x.visita.nombre, if (x.terminado) maxOf(a, 0) else "", if (x.terminado) maxOf(b, 0) else "", final)).joinToString("\t")
             }.joinToString("\n")
         }
+        private val NACIONALES = Fuentes.NACIONALES.map { it.second }.toSet() + Fuentes.SUPERCOPAS.map { it.second }
         private val GRUPO = Regex("Group [A-L]$")
         private val GOLES = setOf(Tipo.GOL, Tipo.GOL_PENAL, Tipo.AUTOGOL)
         /** Equipos que football-data.co.uk cambió de nombre después de entrenar el modelo. */

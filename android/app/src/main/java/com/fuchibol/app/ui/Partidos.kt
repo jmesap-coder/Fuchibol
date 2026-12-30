@@ -69,7 +69,7 @@ fun Partidos(vm: Modelo) {
                 if (m2.isNotEmpty()) { item { CabezaLiga(null, "Tus equipos", "") }; filas(m2, vm, e) }
                 for ((div, ps) in (resto - m2.toSet()).groupBy { it.p.div }.toSortedMap(compareBy({ Estado.orden(it) }, { it }))) {
                     val g = e.ligas[div]
-                    item(key = "liga$div") { if (g != null) CabezaLiga(e.paisDe(g).first, g.nombre, e.paisDe(g).second) else CabezaLiga(null, e.competencia(div), ps.map { nombreEtapa(it.p.copa!!.etapa) }.distinct().singleOrNull().orEmpty()) }
+                    item(key = "liga$div") { if (g != null) CabezaLiga(e.paisDe(g).first, g.nombre, e.paisDe(g).second) else CabezaLiga(e.banderaDe(div), e.competencia(div), ps.map { nombreEtapa(it.p.copa!!.etapa) }.distinct().singleOrNull().orEmpty()) }
                     filas(ps, vm, e)
                 }
                 item { Procedencia(l, hoy) }

@@ -57,6 +57,13 @@ class PantallasTest {
     private fun copa(n: String, cod: String, vista: Int, tema: Int = 1, ed: Int? = null) { val m = modelo(); m.pestana = 2; m.liga = cod; m.vista = vista; if (ed != null) m.edicion = cod to ed; ver(n, m, tema) { Thread.sleep(2500) } }
     @Test fun champions() = copa("c1_ucl", "UCL", 0)
     @Test fun championsChances() = copa("c2_ucl_chances", "UCL", 1)
+    @Test fun faCup() = copa("n1_facup", "FAC", 0)
+    @Test fun copaDelRey() = copa("n2_rey", "CDR", 0, 2)
+    @Test fun copaDeColombia() = copa("n3_colombia", "CCO", 0)
+    @Test fun copaEscocia() = copa("n4_escocia", "SLC", 0)
+    @Test fun copaFuerza() = copa("n5_fuerza", "CDR", 1)
+    @Test fun partidoCopaNacional() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(e.partidos.first { !it.jugado && it.div == "CDR" && it.local[0] == 'x' }.cruce(e))); ver("n6_partido", m) }
+    @Test fun diaCopaNacional() { val m = modelo(); val e = m.repo.estado.value!!; m.dia = e.partidos.first { !it.jugado && it.div == "CDR" }.fechaLocal(ZONA); ver("n7_dia", m) }
     @Test fun libertadores() = copa("c3_lib", "LIB", 0, ed = 2026)
     @Test fun libertadoresLlaves() = copa("c4_lib_llaves", "LIB", 1, 2, 2026)
     @Test fun libertadoresNueva() = copa("c5_lib27", "LIB", 0, ed = 2027)

@@ -8,7 +8,7 @@
 672096	UCL	2023	first-round	First Round	1689101100	x2547|KI Klaksvik	x622|Ferencvaros	0	0			
 672099	UCL	2023	first-round	First Round	1689101100	x2551|Partizani Tirana	x497|BATE Borisov	1	1			
 672102	UCL	2023	first-round	First Round	1689101100	IRL|Shamrock Rovers	x8250|Breidablik	0	1		1688	
-678953	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689112800	x2688|Colo Colo	x6154|América Mineiro	2	1			
+678953	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689112800	x2688|Colo Colo	BRA|America MG	2	1			1264
 678947	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689120000	x2686|Barcelona SC	ARG|Estudiantes L.P.	2	1			1336
 678952	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689121800	BRA|Corinthians	x2685|Universitario	1	0		1389	
 672104	UCL	2023	first-round	First Round	1689170400	x12124|FC Astana	x498|Dinamo Tbilisi	1	1			
@@ -18,7 +18,7 @@
 672040	UECL	2023	first-round	First Round	1689183000	x2512|F91 Dudelange	IRL|St. Patricks	2	1			1560
 672036	UECL	2023	first-round	First Round	1689184800	x2510|B36 Torshavn	x20718|Paide Linnameeskond	0	0			
 672101	UCL	2023	first-round	First Round	1689186600	x521|Slovan Bratislava	x21002|Swift Hesperange	1	1			
-678961	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689199200	x10374|Patronato	BRA|Botafogo RJ	0	2			1386
+678961	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689199200	ARG|Patronato	BRA|Botafogo RJ	0	2		1263	1386
 678951	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689206400	COL|Medellin	ARG|San Lorenzo	0	1		1298	1352
 678949	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689206400	x2673|Sporting Cristal	x2668|Emelec	0	1			
 672055	UECL	2023	first-round	First Round	1689256800	x6748|Tobol Kostanay	x4495|FC Honka	2	1			
@@ -61,7 +61,7 @@
 672121	UCL	2023	first-round	First Round	1689703200	x576|The New Saints	SWE|Hacken	0	2			1575
 672124	UCL	2023	first-round	First Round	1689703200	x5239|Zrinjski Mostar	x2719|FC Urartu	1	2	2-3:4-3		
 672120	UCL	2023	first-round	First Round	1689707700	x8250|Breidablik	IRL|Shamrock Rovers	2	1			1684
-678959	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689717600	x6154|América Mineiro	x2688|Colo Colo	5	1			
+678959	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689717600	BRA|America MG	x2688|Colo Colo	5	1		1264	
 678956	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689724800	ARG|Estudiantes L.P.	x2686|Barcelona SC	4	0		1329	
 678960	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689726600	x2685|Universitario	BRA|Corinthians	1	2			1389
 672123	UCL	2023	first-round	First Round	1689778800	x20719|Valmiera	x500|Olimpija Ljubljana	1	2			
@@ -71,7 +71,7 @@
 672122	UCL	2023	first-round	First Round	1689789600	x13018|Ludogorets Razgrad	x21526|Ballkani	4	0			
 672119	UCL	2023	first-round	First Round	1689789600	x21002|Swift Hesperange	x521|Slovan Bratislava	0	2			
 672116	UCL	2023	first-round	First Round	1689791400	x20039|Larne	x502|HJK Helsinki	2	1	2-2		
-678962	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689804000	BRA|Botafogo RJ	x10374|Patronato	1	1		1398	
+678962	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689804000	BRA|Botafogo RJ	ARG|Patronato	1	1		1398	1263
 678957	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689811200	x2668|Emelec	x2673|Sporting Cristal	0	0			
 678955	SUD	2023	knockout-round-playoffs	Knockout Round Playoffs	1689811200	ARG|San Lorenzo	COL|Medellin	2	0		1363	1297
 672082	UECL	2023	first-round	First Round	1689865200	x506|Birkirkara	x619|NK Maribor	1	2			
@@ -243,7 +243,7 @@
 672134	UCL	2023	second-round	Second Round	1690999200	DEN|FC Copenhagen	x8250|Breidablik	6	3		1627	
 672135	UCL	2023	second-round	Second Round	1691001000	TUR|Galatasaray	x523|Zalgiris Vilnius	1	0		1570	
 683824	SUD	2023	round-of-16	Round of 16	1691013600	BRA|Botafogo RJ	x7385|Guaraní	2	1		1403	
-683825	SUD	2023	round-of-16	Round of 16	1691013600	ARG|Estudiantes L.P.	x3395|Goiás	3	0		1356	
+683825	SUD	2023	round-of-16	Round of 16	1691013600	ARG|Estudiantes L.P.	BRA|Goias	3	0		1356	1301
 680054	LIB	2023	round-of-16	Round of 16	1691020800	COL|Pereira	x17086|Independiente del Valle	1	0		1297	
 680056	LIB	2023	round-of-16	Round of 16	1691020800	x2684|Nacional	ARG|Boca Juniors	0	0			1440
 680051	LIB	2023	round-of-16	Round of 16	1691022600	BRA|Atletico-MG	BRA|Palmeiras	0	1		1431	1520
@@ -303,7 +303,7 @@
 684737	LGC	2023	round-of-32	Round of 32	1691107200	USA|New York Red Bulls	USA|New York City	1	0		1295	1352
 680052	LIB	2023	round-of-16	Round of 16	1691107200	COL|Atletico Nacional	ARG|Racing Club	4	2		1440	1375
 680055	LIB	2023	round-of-16	Round of 16	1691107200	BRA|Flamengo RJ	x2675|Club Olimpia	1	0		1443	
-683827	SUD	2023	round-of-16	Round of 16	1691107200	x6154|América Mineiro	BRA|Bragantino	1	1			1419
+683827	SUD	2023	round-of-16	Round of 16	1691107200	BRA|America MG	BRA|Bragantino	1	1		1259	1419
 684030	SUD	2023	round-of-16	Round of 16	1691107200	x7427|Ñublense	x4816|Liga de Quito	0	1			
 684740	LGC	2023	round-of-32	Round of 32	1691109000	USA|Charlotte	MEX|Cruz Azul	0	0	0-0:4-3	1302	1366
 684743	LGC	2023	round-of-32	Round of 32	1691193600	USA|Chicago Fire	MEX|Club America	0	1		1310	1565
@@ -339,7 +339,7 @@
 685182	UECL	2023	third-round	Third Round	1691604000	BEL|Gent	x511|Pogon Szczecin	5	0		1473	
 685140	UCL	2023	third-round	Third Round	1691605800	x521|Slovan Bratislava	x611|Maccabi Haifa	1	2			
 685143	UCL	2023	third-round	Third Round	1691606700	SCO|Rangers	SUI|Servette	2	1		1726	1513
-683833	SUD	2023	round-of-16	Round of 16	1691618400	x3395|Goiás	ARG|Estudiantes L.P.	0	2			1365
+683833	SUD	2023	round-of-16	Round of 16	1691618400	BRA|Goias	ARG|Estudiantes L.P.	0	2		1301	1365
 683830	SUD	2023	round-of-16	Round of 16	1691618400	x7385|Guaraní	BRA|Botafogo RJ	0	0			1403
 680059	LIB	2023	round-of-16	Round of 16	1691625600	ARG|Boca Juniors	x2684|Nacional	2	2	2-2:4-2	1440	
 680061	LIB	2023	round-of-16	Round of 16	1691625600	x17086|Independiente del Valle	COL|Pereira	1	1			1297
@@ -384,7 +384,7 @@
 680063	LIB	2023	round-of-16	Round of 16	1691712000	x2675|Club Olimpia	BRA|Flamengo RJ	3	1			1444
 680065	LIB	2023	round-of-16	Round of 16	1691712000	ARG|Racing Club	COL|Atletico Nacional	3	0		1342	1438
 684032	SUD	2023	round-of-16	Round of 16	1691712000	x4816|Liga de Quito	x7427|Ñublense	2	3	2-3:4-3		
-683831	SUD	2023	round-of-16	Round of 16	1691712000	BRA|Bragantino	x6154|América Mineiro	3	3	3-3:3-4	1411	
+683831	SUD	2023	round-of-16	Round of 16	1691712000	BRA|Bragantino	BRA|America MG	3	3	3-3:3-4	1411	1219
 685566	LGC	2023	quarterfinals	Quarterfinals	1691800200	USA|Inter Miami	USA|Charlotte	4	0		1230	1321
 685702	LGC	2023	quarterfinals	Quarterfinals	1691800200	USA|Nashville SC	USA|Minnesota United	5	0		1364	1366
 685567	LGC	2023	quarterfinals	Quarterfinals	1691802540	USA|Philadelphia Union	MEX|Queretaro	2	1		1506	1302
@@ -487,7 +487,7 @@
 685888	UEL	2023	playoff-round	Playoff Round	1692902700	x2547|KI Klaksvik	x614|Sheriff Tiraspol	1	1			
 685889	UEL	2023	playoff-round	Playoff Round	1692903600	AUT|LASK	x5239|Zrinjski Mostar	2	1		1524	
 685881	UEL	2023	playoff-round	Playoff Round	1692903600	GRE|Olympiakos	x8287|Cukaricki Belgrade	3	1		1735	
-685742	SUD	2023	quarterfinals	Quarterfinals	1692914400	x6154|América Mineiro	BRA|Fortaleza	1	3			1409
+685742	SUD	2023	quarterfinals	Quarterfinals	1692914400	BRA|America MG	BRA|Fortaleza	1	3		1202	1409
 685743	SUD	2023	quarterfinals	Quarterfinals	1692914400	x4816|Liga de Quito	BRA|Sao Paulo	2	1			1432
 685748	LIB	2023	quarterfinals	Quarterfinals	1692923400	BRA|Fluminense	x2675|Club Olimpia	2	0		1406	
 685793	UCL	2023	playoff-round	Playoff Round	1693335600	TUR|Galatasaray	NOR|Molde	2	1		1574	1588
@@ -533,7 +533,7 @@
 685865	UECL	2023	playoff-round	Playoff Round	1693508400	x555|Legia Warsaw	DEN|Midtjylland	1	1	1-1:6-5		1536
 685861	UECL	2023	playoff-round	Playoff Round	1693508400	x541|Partizan Belgrade	DEN|Nordsjaelland	0	1			1517
 685897	UEL	2023	playoff-round	Playoff Round	1693508400	x5239|Zrinjski Mostar	AUT|LASK	1	1			1535
-685746	SUD	2023	quarterfinals	Quarterfinals	1693519200	BRA|Fortaleza	x6154|América Mineiro	2	1		1415	
+685746	SUD	2023	quarterfinals	Quarterfinals	1693519200	BRA|Fortaleza	BRA|America MG	2	1		1415	1218
 685747	SUD	2023	quarterfinals	Quarterfinals	1693519200	BRA|Sao Paulo	x4816|Liga de Quito	1	0	1-0:4-5	1415	
 685752	LIB	2023	quarterfinals	Quarterfinals	1693528200	x2675|Club Olimpia	BRA|Fluminense	1	3			1407
 686929	ACL	2023	group-stage	Group D	1695045600	x18002|Mumbai City FC	x22006|Nassaji Mazandaran	0	2			
@@ -1332,7 +1332,7 @@
 701009	LIB	2024	group-stage	Group D	1712181600	BRA|Botafogo RJ	COL|Junior	1	3		1469	1470
 701008	LIB	2024	group-stage	Group C	1712181600	x4134|Huachipato	ARG|Estudiantes L.P.	1	1			1417
 701007	LIB	2024	group-stage	Group H	1712181600	x2684|Nacional	x2670|Libertad	2	0			
-701106	SUD	2024	group-stage	Group G	1712181600	x17313|Cuiabá	ARG|Lanus	1	1			1360
+701106	SUD	2024	group-stage	Group G	1712181600	BRA|Cuiaba	ARG|Lanus	1	1		1319	1360
 701105	SUD	2024	group-stage	Group E	1712181600	x21850|Rayo Zuliano	x4817|Danubio	0	2			
 700709	CCC	2024	quarterfinals	Quarterfinals	1712188800	USA|Inter Miami	MEX|Monterrey	1	2		1319	1513
 701010	LIB	2024	group-stage	Group A	1712188800	x2688|Colo Colo	x2671|Cerro Porteño	1	0			
@@ -1399,7 +1399,7 @@
 701030	LIB	2024	group-stage	Group E	1712872800	x2681|Bolívar	COL|Millonarios	3	2			1386
 701029	LIB	2024	group-stage	Group D	1712872800	x4816|Liga de Quito	BRA|Botafogo RJ	1	0			1481
 701128	SUD	2024	group-stage	Group G	1712872800	ARG|Lanus	x21819|Deportivo Garcilaso	2	1		1360	
-701127	SUD	2024	group-stage	Group G	1712872800	x13481|Metropolitanos	x17313|Cuiabá	0	2			
+701127	SUD	2024	group-stage	Group G	1712872800	x13481|Metropolitanos	BRA|Cuiaba	0	2			1319
 701031	LIB	2024	group-stage	Group F	1712880000	BRA|Palmeiras	x5492|Liverpool	3	1		1553	
 701032	LIB	2024	group-stage	Group H	1712880000	ARG|River Plate	x2684|Nacional	2	0		1494	
 701130	SUD	2024	group-stage	Group H	1712880000	x8186|Coquimbo Unido	x5583|Sportivo Luqueño	1	0			
@@ -1430,7 +1430,7 @@
 701132	SUD	2024	group-stage	Group B	1713909600	x10144|Unión La Calera	BRA|Cruzeiro	0	0			1334
 701035	LIB	2024	group-stage	Group G	1713916800	BRA|Atletico-MG	x2683|Peñarol	3	2		1471	
 701036	LIB	2024	group-stage	Group F	1713916800	x5492|Liverpool	ARG|San Lorenzo	1	0			1382
-701133	SUD	2024	group-stage	Group G	1713916800	x21819|Deportivo Garcilaso	x17313|Cuiabá	1	1			
+701133	SUD	2024	group-stage	Group G	1713916800	x21819|Deportivo Garcilaso	BRA|Cuiaba	1	1			1301
 701134	SUD	2024	group-stage	Group D	1713916800	x7466|Sportivo Trinidense	x10311|Nacional Potosí	2	0			
 701037	LIB	2024	group-stage	Group A	1713918600	x2688|Colo Colo	x2680|Alianza Lima	0	0			
 701135	SUD	2024	group-stage	Group F	1713918600	ARG|Argentinos Jrs	BRA|Corinthians	1	0		1347	1360
@@ -1491,7 +1491,7 @@
 701156	SUD	2024	group-stage	Group E	1715205600	x21850|Rayo Zuliano	BRA|Athletico-PR	1	5			1389
 701155	SUD	2024	group-stage	Group H	1715205600	x5583|Sportivo Luqueño	x8186|Coquimbo Unido	0	0			
 701060	LIB	2024	group-stage	Group A	1715212800	x2680|Alianza Lima	x2671|Cerro Porteño	1	1			
-701158	SUD	2024	group-stage	Group G	1715212800	x17313|Cuiabá	x13481|Metropolitanos	3	0			
+701158	SUD	2024	group-stage	Group G	1715212800	BRA|Cuiaba	x13481|Metropolitanos	3	0		1280	
 701157	SUD	2024	group-stage	Group D	1715212800	x10311|Nacional Potosí	BRA|Fortaleza	4	1			1390
 701062	LIB	2024	group-stage	Group D	1715214600	BRA|Botafogo RJ	x4816|Liga de Quito	2	1		1475	
 701061	LIB	2024	group-stage	Group B	1715214600	x4133|Cobresal	BRA|Sao Paulo	1	3			1420
@@ -1526,7 +1526,7 @@
 701169	SUD	2024	group-stage	Group G	1715810400	ARG|Lanus	x13481|Metropolitanos	5	0		1334	
 701076	LIB	2024	group-stage	Group A	1715817600	x2680|Alianza Lima	x2688|Colo Colo	1	1			
 701173	SUD	2024	group-stage	Group D	1715817600	ARG|Boca Juniors	BRA|Fortaleza	1	1		1426	1378
-701172	SUD	2024	group-stage	Group G	1715817600	x17313|Cuiabá	x21819|Deportivo Garcilaso	1	1			
+701172	SUD	2024	group-stage	Group G	1715817600	BRA|Cuiaba	x21819|Deportivo Garcilaso	1	1		1298	
 701078	LIB	2024	group-stage	Group E	1715819400	BRA|Flamengo RJ	x2681|Bolívar	4	0		1489	
 701077	LIB	2024	group-stage	Group F	1715819400	BRA|Palmeiras	x17086|Independiente del Valle	2	1		1544	
 701174	SUD	2024	group-stage	Group A	1715824800	x5567|César Vallejo	x19425|Always Ready	2	2			
@@ -1558,7 +1558,7 @@
 702408	UECL	2023	final	Final	1717009200	GRE|Olympiakos	ITA|Fiorentina	0	0	1-0		1414
 701091	LIB	2024	group-stage	Group C	1717020000	ARG|Estudiantes L.P.	x4134|Huachipato	3	4		1425	
 701090	LIB	2024	group-stage	Group C	1717020000	BRA|Gremio	x2687|The Strongest	4	0		1397	
-701187	SUD	2024	group-stage	Group G	1717020000	ARG|Lanus	x17313|Cuiabá	0	1		1350	
+701187	SUD	2024	group-stage	Group G	1717020000	ARG|Lanus	BRA|Cuiaba	0	1		1350	1298
 701186	SUD	2024	group-stage	Group G	1717020000	x13481|Metropolitanos	x21819|Deportivo Garcilaso	1	1			
 701190	SUD	2024	group-stage	Group D	1717027200	ARG|Boca Juniors	x10311|Nacional Potosí	4	0		1433	
 701191	SUD	2024	group-stage	Group A	1717027200	ARG|Defensa y Justicia	x5567|César Vallejo	0	1		1310	
@@ -1677,7 +1677,7 @@
 705167	UECL	2024	first-round	First Round	1721329200	x7822|Buducnost Podgorica	x22287|KF Malisheva	3	0			
 705181	UECL	2024	first-round	First Round	1721329200	x551|FK Sarajevo	x6733|Aktobe	1	2	2-3:4-3		
 705189	UECL	2024	first-round	First Round	1721330100	x8250|Breidablik	x22289|Tikvesh	3	1			
-703507	SUD	2024	knockout-round-playoffs	Knockout Round Playoffs	1721340000	x4422|Palestino	x17313|Cuiabá	1	1			
+703507	SUD	2024	knockout-round-playoffs	Knockout Round Playoffs	1721340000	x4422|Palestino	BRA|Cuiaba	1	1			1342
 703505	SUD	2024	knockout-round-playoffs	Knockout Round Playoffs	1721349000	x2671|Cerro Porteño	BRA|Athletico-PR	1	1			1396
 703509	SUD	2024	knockout-round-playoffs	Knockout Round Playoffs	1721349000	x4816|Liga de Quito	x19425|Always Ready	3	0			
 715880	UCL	2024	second-round	Second Round	1721746800	NOR|Bodo/Glimt	x12030|Rigas Futbola Skola	4	0		1647	
@@ -1757,7 +1757,7 @@
 716323	UECL	2024	second-round	Second Round	1721934000	x5239|Zrinjski Mostar	x22288|NK Bravo	0	1			
 716279	UECL	2024	second-round	Second Round	1721934900	x8250|Breidablik	x19243|Drita Gjilan	1	2			
 716253	UEL	2024	second-round	Second Round	1721935800	POR|Sp Braga	x2983|Maccabi Petah-Tikva	2	0		1521	
-703518	SUD	2024	knockout-round-playoffs	Knockout Round Playoffs	1721944800	x17313|Cuiabá	x4422|Palestino	1	2			
+703518	SUD	2024	knockout-round-playoffs	Knockout Round Playoffs	1721944800	BRA|Cuiaba	x4422|Palestino	1	2		1327	
 703515	SUD	2024	knockout-round-playoffs	Knockout Round Playoffs	1721953800	x19425|Always Ready	x4816|Liga de Quito	3	1			
 703512	SUD	2024	knockout-round-playoffs	Knockout Round Playoffs	1721953800	BRA|Athletico-PR	x2671|Cerro Porteño	2	1		1387	
 700743	LGC	2024	group-stage	East 7	1722038400	USA|Atlanta Utd	USA|DC United	3	3	3-3:5-6	1337	1242
