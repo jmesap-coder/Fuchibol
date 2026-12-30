@@ -49,6 +49,7 @@ fun Aplicacion(vm: Modelo) {
                     is Ruta.Equipo -> PantallaEquipo(vm, r.clave)
                     is Ruta.Jugar -> Jugar(vm, r.c)
                     is Ruta.Elegir -> Elegir(vm, r.lado)
+                    Ruta.BuscarTabla -> BuscarTabla(vm)
                     Ruta.Ajustes -> Ajustes(vm)
                 }
             }

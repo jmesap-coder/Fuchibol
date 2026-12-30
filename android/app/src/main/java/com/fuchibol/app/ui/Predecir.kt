@@ -6,14 +6,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -113,13 +111,7 @@ fun Elegir(vm: Modelo, lado: Int) {
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().cancha().statusBarsPadding()) {
             BarraArriba(when { lado == 0 -> "Equipo local"; lado == 1 -> "Equipo visitante"; lado == 2 -> "Tus equipos"; else -> "Cambiar selección" }, vm::volver) { if (lado == 2) TextButton(vm::volver) { Text("Listo", style = T.dorsal(20, FontWeight.Bold), color = C.amarilla) } }
-            Row(Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp).fillMaxWidth().background(C.hoja, RoundedCornerShape(6.dp)).padding(horizontal = 12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icono(R.drawable.ic_buscar, null, color = C.suave, tam = 20.dp); Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f)) {
-                    if (q.isEmpty()) Text(if (sel) "Buscar selección" else "Buscar equipo", color = C.suave)
-                    BasicTextField(q, { q = it }, Modifier.fillMaxWidth().semantics { contentDescription = "Buscar" }, textStyle = T.normal.copy(color = C.tinta), singleLine = true, cursorBrush = SolidColor(C.local))
-                }
-            }
+            CampoBuscar(q, if (sel) "Buscar selección" else "Buscar equipo") { q = it }
         }
         if (!sel && q.isBlank()) LazyRow(contentPadding = PaddingValues(16.dp, 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { item { Opcion("Otros de copas", liga == COPAS) { liga = COPAS } }; items(ligas, key = { it.codigo }) { l -> Opcion(l.nombre, l.codigo == liga, e.paisDe(l).first) { liga = l.codigo } } }
         LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = WindowInsets.navigationBars.asPaddingValues()) {

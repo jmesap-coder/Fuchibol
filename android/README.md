@@ -43,6 +43,10 @@ Orden: `enlaces.py` (después de `espn.py`), `copas.py` y `nacionales.py`. ESPN 
 python3 -I herramientas/nacionales.py --espn <marcadores de copas nacionales> --elo /tmp/elo.tsv
 ```
 
+## Buscador de tablas
+
+`juego/Buscador.kt` encuentra ligas y copas por nombre, país, apodo o equipo que las juega; `ui/BuscarTabla.kt` es el menú. Las tablas con estrella quedan a la mano en Tablas.
+
 ## Avisos en vivo
 
 `vivo/Seguidor.kt` busca los partidos de hoy y mañana de los equipos favoritos o marcados con la campana, y pone una alarma exacta un minuto

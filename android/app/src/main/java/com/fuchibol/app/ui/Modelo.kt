@@ -16,6 +16,7 @@ sealed interface Ruta {
     data class Jugar(val c: Cruce) : Ruta
     /** lado: 0 local, 1 visitante, 2 favorito, 100+i puesto i de la copa */
     data class Elegir(val lado: Int) : Ruta
+    data object BuscarTabla : Ruta
     data object Ajustes : Ruta
 }
 

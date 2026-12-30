@@ -57,6 +57,13 @@ class PantallasTest {
     private fun copa(n: String, cod: String, vista: Int, tema: Int = 1, ed: Int? = null) { val m = modelo(); m.pestana = 2; m.liga = cod; m.vista = vista; if (ed != null) m.edicion = cod to ed; ver(n, m, tema) { Thread.sleep(2500) } }
     @Test fun champions() = copa("c1_ucl", "UCL", 0)
     @Test fun championsChances() = copa("c2_ucl_chances", "UCL", 1)
+    @Test fun menuTablas() { val m = modelo(); m.pestana = 2; m.ir(Ruta.BuscarTabla); ver("t1_menu", m) }
+    @Test fun menuPais() { val m = modelo(); m.pestana = 2; m.ir(Ruta.BuscarTabla); ver("t2_pais", m, 2) { val pais = hasText("Inglaterra") and hasStateDescription("Cerrado"); regla.onNode(hasScrollToNodeAction()).performScrollToNode(pais); regla.onNode(pais).performClick() } }
+    @Test fun menuBuscar() {
+        val m = modelo(); m.pestana = 2; m.ir(Ruta.BuscarTabla)
+        ver("t3_buscar", m) { regla.onNodeWithContentDescription("Buscar").performTextInput("real madrid") }
+        regla.onNodeWithText("Copa del Rey").performClick(); regla.waitForIdle(); assertEquals("CDR", m.liga); assertTrue(m.rutas.isEmpty())
+    }
     @Test fun faCup() = copa("n1_facup", "FAC", 0)
     @Test fun copaDelRey() = copa("n2_rey", "CDR", 0, 2)
     @Test fun copaDeColombia() = copa("n3_colombia", "CCO", 0)

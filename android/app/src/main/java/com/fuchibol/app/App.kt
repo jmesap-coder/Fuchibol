@@ -64,6 +64,9 @@ class Gustos(c: Context) {
     var avisados: Set<String> get() = p.getStringSet("avisados", emptySet())!!; set(v) = p.edit { putStringSet("avisados", v) }
 
     fun alternar(clave: String) { favoritos.value = favoritos.value.let { if (clave in it) it - clave else it + clave }; p.edit { putStringSet("favoritos", favoritos.value) } }
+    /** Ligas y copas que la persona quiere tener a la mano en Tablas. */
+    val tablas = MutableStateFlow(p.getStringSet("tablas", setOf("COL", "UCL", "LIB", "E0", "SP1"))!!.toSet())
+    fun alternarTabla(k: String) { tablas.value = tablas.value.let { if (k in it) it - k else it + k }; p.edit { putStringSet("tablas", tablas.value) } }
     fun ponerClase(bit: Int, si: Boolean) { clases.value = if (si) clases.value or bit else clases.value and bit.inv(); p.edit { putInt("clases", clases.value) } }
     fun alternarCampana(k: String) { campanas.value = campanas.value.let { if (k in it) it - k else it + k }; p.edit { putStringSet("campanas", campanas.value) } }
     fun limpiarCampanas() { val hoy = LocalDate.now().toEpochDay(); campanas.value = campanas.value.filter { it.substringAfterLast('>').toLong() >= hoy - 2 }.toSet(); p.edit { putStringSet("campanas", campanas.value) } }
