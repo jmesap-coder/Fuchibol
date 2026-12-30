@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.fuchibol.app.App
 import com.fuchibol.app.juego.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -48,6 +50,15 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     /** Solo gira el indicador si la persona pidió actualizar; la actualización automática no distrae. */
     var pedido by mutableStateOf(false)
     fun actualizar() { viewModelScope.launch { pedido = true; try { runCatching { repo.actualizar(true) } } finally { pedido = false } } }
+    /** Desde un aviso: [k] es "local>visita>día". Si los datos aún se están abriendo, espera. */
+    fun abrirPartido(k: String) {
+        val (a, b, d) = k.split('>').takeIf { it.size == 3 } ?: return
+        viewModelScope.launch {
+            val e = repo.estado.filterNotNull().first()
+            val p = e.partidos.filter { it.local == a && it.visita == b }.minByOrNull { kotlin.math.abs(it.dia - (d.toIntOrNull() ?: 0)) } ?: return@launch
+            rutas.clear(); rutas += Ruta.Partido(p.cruce(e))
+        }
+    }
     fun ir(r: Ruta) { rutas += r }
     fun volver() { rutas.removeLastOrNull() }
     private fun <T> MutableList<T>.removeLastOrNull(): T? = if (isEmpty()) null else removeAt(size - 1)

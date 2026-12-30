@@ -59,7 +59,7 @@ fun SeccionAvisos(vm: Modelo) {
                 Spacer(Modifier.height(8.dp)); BotonLinea("Permitir en segundo plano", Modifier.fillMaxWidth(), R.drawable.ic_campana) { pedirSinRestriccion(ctx) }
             }
             Spacer(Modifier.height(10.dp))
-            Text("Mientras se juega verás el marcador fijo en las notificaciones. No hay marcador en vivo para Finlandia, Irlanda, Polonia, Rumania, Suiza ni las dos últimas divisiones de Escocia.", style = T.nota, color = C.suave)
+            Text("Cada partido tiene su propio bloque de notificaciones, con el marcador y sus avisos. Al tocarlo se abre el partido. No hay marcador en vivo para Finlandia, Irlanda, Polonia, Rumania, Suiza ni las dos últimas divisiones de Escocia.", style = T.nota, color = C.suave)
         }
     }
 }

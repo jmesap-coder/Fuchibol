@@ -1,6 +1,7 @@
 package com.fuchibol.app
 
 import android.app.Application
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -23,11 +24,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT))
         inicio.setKeepOnScreenCondition { vm.repo.estado.value == null && !vm.fallo.value }
+        if (savedInstanceState == null) abrirPartido(intent)
         setContent {
             val tema by vm.repo.gustos.tema.collectAsStateWithLifecycle()
             Tema(tema) { Aplicacion(vm) }
         }
     }
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); abrirPartido(intent) }
+    private fun abrirPartido(i: Intent?) { i?.getStringExtra(PARTIDO)?.let(vm::abrirPartido) }
+
+    companion object { /** "local>visita>día" del partido que se abre al tocar un aviso. */ const val PARTIDO = "partido" }
 
     override fun onStart() { super.onStart(); vm.alAbrir() }
 }

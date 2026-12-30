@@ -19,9 +19,11 @@ import com.fuchibol.app.*
 import com.fuchibol.app.R
 import com.fuchibol.app.datos.Estado
 import com.fuchibol.app.datos.Fuentes
+import com.fuchibol.app.datos.Partido
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.*
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.Instant
@@ -43,12 +45,15 @@ class Equivalencias(json: String, val equipos: Map<String, String>, copas: Set<S
     private val nombres = o.getValue("nombres").jsonObject.mapValues { it.value.jsonPrimitive.content }
     fun nombre(b: Bando) = equipos[b.id]?.let { nombres[it] ?: it.substringAfter('|') } ?: b.nombre
     /** Divisiones de la app con marcador en vivo. */
+    private val rutas = o.getValue("ligas").jsonObject.values.associate { it.jsonArray[1].jsonPrimitive.content to it.jsonArray[0].jsonPrimitive.content }
+    /** Nombre de una liga en la fuente, para pedir solo sus partidos. */
+    fun ruta(div: String) = rutas[div]
     val divisiones = o.getValue("ligas").jsonObject.values.map { it.jsonArray[1].jsonPrimitive.content }.toSet() + copas
 }
 
 /** Marcadores en vivo: qué se sigue, cuándo despertar y lo último que se supo. */
 object Vivos {
-    private const val API = "https://site.api.espn.com/apis/site/v2/sports/soccer/all"
+    private const val API = "https://site.api.espn.com/apis/site/v2/sports/soccer"
     private val NUEVA_YORK = ZoneId.of("America/New_York")
 
     /** Lo último de cada partido del día, por "local>visita" con las claves de la app. */
@@ -61,8 +66,8 @@ object Vivos {
     fun memoria(c: Context): SharedPreferences = c.getSharedPreferences("vivo", Context.MODE_PRIVATE)
     fun plan(c: Context) = Seguido.deTexto(memoria(c).getString("plan", null))
 
-    fun pedir(ruta: String): String {
-        val con = URL("$API/$ruta").openConnection() as HttpURLConnection
+    fun pedir(ruta: String, liga: String = "all"): String {
+        val con = URL("$API/$liga/$ruta").openConnection() as HttpURLConnection
         try { con.setRequestProperty("User-Agent", Fuentes.AGENTE); con.connectTimeout = 10000; con.readTimeout = 15000; check(con.responseCode == 200) { con.responseCode }; return con.inputStream.use { it.reader().readText() } } finally { con.disconnect() }
     }
 
@@ -73,6 +78,33 @@ object Vivos {
     fun anotar(c: Context, l: List<EnVivo>) {
         val q = equivalencias(c).equipos
         ahora.value = ahora.value + l.mapNotNull { x -> val a = q[x.local.id]; val b = q[x.visita.id]; if (a == null || b == null) null else "$a>$b" to x }
+    }
+
+    /** Relato y estadísticas de los partidos que se han abierto, por "local>visita>día". */
+    val fichas = MutableStateFlow<Map<String, Ficha>>(emptyMap())
+    fun hayFicha(c: Context, p: Partido) = p.copa != null || equivalencias(c).ruta(p.div) != null
+
+    /** Trae la ficha de un partido. Las de partidos terminados quedan guardadas y no se vuelven a pedir. Falla si no hay red; devuelve null si la fuente no tiene el partido. */
+    suspend fun ficha(c: Context, p: Partido): Ficha? = withContext(Dispatchers.IO) {
+        val k = campana(p.local, p.visita, p.dia); val carpeta = File(c.cacheDir, "fichas"); val archivo = File(carpeta, k.replace(Regex("[^\\p{L}0-9]"), "_") + ".json")
+        fun poner(f: Ficha) = f.also { fichas.value = fichas.value + (k to it) }
+        fichas.value[k]?.takeIf { archivo.exists() }?.let { return@withContext it }
+        if (archivo.exists()) runCatching { LectorFicha.leer(archivo.readText()) }.onSuccess { return@withContext poner(it) }.onFailure { archivo.delete() }
+        val id = p.copa?.id ?: ahora.value["${p.local}>${p.visita}"]?.takeIf { kotlin.math.abs(it.inicio / 86400 - p.dia) <= 1 }?.id ?: buscarId(c, p) ?: return@withContext null
+        val texto = LectorFicha.recortar(pedir("summary?event=$id")); val f = LectorFicha.leer(texto)
+        // los datos se corrigen durante unas horas después del final
+        if (f.vivo.terminado && System.currentTimeMillis() / 1000 - f.vivo.inicio > 8 * 3600) runCatching {
+            carpeta.mkdirs(); carpeta.listFiles().orEmpty().sortedByDescending { it.lastModified() }.drop(80).forEach { it.delete() }
+            File(carpeta, archivo.name + ".tmp").let { it.writeText(texto); it.renameTo(archivo) }
+        }
+        poner(f)
+    }
+
+    private fun buscarId(c: Context, p: Partido): String? {
+        val q = equivalencias(c); val liga = q.ruta(p.div) ?: return null; val d = LocalDate.ofEpochDay(p.dia.toLong())
+        val dias = listOfNotNull(p.inicio?.let { Instant.ofEpochSecond(it).atZone(NUEVA_YORK).toLocalDate() }, d, d.minusDays(1), d.plusDays(1)).distinct()
+        for (x in dias) LectorVivo.lista(pedir("scoreboard?dates=${x.format(DateTimeFormatter.BASIC_ISO_DATE)}&limit=100", liga)).firstOrNull { q.equipos[it.local.id] == p.local && q.equipos[it.visita.id] == p.visita }?.let { return it.id }
+        return null
     }
 
     suspend fun refrescar(c: Context) = withContext(Dispatchers.IO) { runCatching { anotar(c, dia(hoy())) }.isSuccess }
@@ -136,19 +168,22 @@ class Seguimiento : Service() {
     private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var trabajo: Job? = null
     private var candado: PowerManager.WakeLock? = null
+    /** El partido cuyo marcador ocupa el aviso fijo que Android exige mientras se consulta. */
+    private var titular: String? = null
+    private val marcadores = HashSet<String>()
     private val gustos get() = (application as App).repo.gustos
 
     override fun onBind(i: Intent?): IBinder? = null
 
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
         val tipo = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-        val bien = runCatching { ServiceCompat.startForeground(this, FIJA, fija(emptyList()), tipo) }.isSuccess
+        val bien = runCatching { ServiceCompat.startForeground(this, FIJA, espera(), tipo) }.isSuccess
         if (!bien) { stopSelf(); return START_NOT_STICKY }
-        if (trabajo?.isActive != true) trabajo = ambito.launch { try { seguir() } finally { withContext(NonCancellable) { Vivos.despertar(this@Seguimiento) }; soltar(); stopSelf() } }
+        if (trabajo?.isActive != true) trabajo = ambito.launch { try { seguir() } finally { withContext(NonCancellable) { Vivos.despertar(this@Seguimiento) }; titular = null; quitarMarcadores(emptySet()); soltar(); stopSelf() } }
         return START_STICKY
     }
 
-    override fun onDestroy() { ambito.cancel(); soltar(); super.onDestroy() }
+    override fun onDestroy() { ambito.cancel(); titular = null; quitarMarcadores(emptySet()); soltar(); super.onDestroy() }
     private fun soltar() { candado?.let { if (it.isHeld) it.release() }; candado = null }
 
     private suspend fun seguir() {
@@ -165,10 +200,11 @@ class Seguimiento : Service() {
             for ((s, x) in vistos) {
                 val (nueva, avisos) = comparar(Memoria.de(m.getString("m" + s.id, null)), x, s.local, s.visita)
                 m.edit { putString("m" + s.id, nueva.texto()) }
-                for (a in avisos) if (gustos.clases.value and a.clase.bit != 0) avisar(s, a)
+                val utiles = avisos.filter { gustos.clases.value and it.clase.bit != 0 }
+                if (utiles.isNotEmpty()) { cabeza(s, x); for (a in utiles) avisar(s, x, a) }
             }
             Vivos.anotar(this, vistos.map { it.second })
-            NotificationManagerCompat.from(this).let { if (Vivos.puedeAvisar(this)) @SuppressLint("MissingPermission") it.notify(FIJA, fija(vistos)) }
+            mostrarMarcadores(l, vistos)
             if (Vivos.pendientes(this).none { it.inicio - t < 300 }) return
             val jugando = vistos.any { it.second.estado == "in" && it.second.detalle != "STATUS_HALFTIME" }
             delay(if (!jugando && vistos.isNotEmpty()) 60_000L else if (getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered) 40_000L else 20_000L)
@@ -185,26 +221,81 @@ class Seguimiento : Service() {
         conDetalle + faltan.mapNotNull { s -> lista[s.id]?.let { s to it } }
     }
 
-    private fun abrir() = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
+    /** Al tocar un aviso se abre ese partido. */
+    private fun abrir(x: EnVivo?): PendingIntent {
+        val i = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val q = Vivos.equivalencias(this).equipos; val a = x?.let { q[it.local.id] }; val b = x?.let { q[it.visita.id] }
+        if (a != null && b != null) i.putExtra(MainActivity.PARTIDO, Vivos.campana(a, b, (x.inicio / 86400).toInt()))
+        return PendingIntent.getActivity(this, x?.id?.hashCode() ?: 0, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
 
-    private fun fija(l: List<Pair<Seguido, EnVivo>>): Notification {
-        val lineas = l.map { (s, x) -> if (x.estado == "pre") "${s.local} - ${s.visita}, por empezar" else "${s.local} ${x.local.goles} - ${x.visita.goles} ${s.visita} · ${x.minuto}" }
-        return NotificationCompat.Builder(this, App.CANAL_SEGUIMIENTO).setSmallIcon(R.drawable.ic_banderin).setColor(VERDE).setOngoing(true).setSilent(true).setShowWhen(false)
-            .setContentTitle(lineas.firstOrNull() ?: "Siguiendo tus partidos").setContentText(lineas.drop(1).firstOrNull()?.let { if (lineas.size > 2) "$it y ${lineas.size - 2} más" else it })
-            .setStyle(if (lineas.size > 1) NotificationCompat.InboxStyle().also { for (t in lineas.drop(1).take(6)) it.addLine(t) } else null)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).setContentIntent(abrir()).build()
+    private fun base(canal: String, x: EnVivo?) = NotificationCompat.Builder(this, canal).setSmallIcon(R.drawable.ic_banderin).setColor(VERDE).setContentIntent(abrir(x))
+    private fun espera() = base(App.CANAL_SEGUIMIENTO, null).setOngoing(true).setSilent(true).setShowWhen(false).setContentTitle("Siguiendo tus partidos").setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).build()
+
+    /** Cada partido tiene su propio bloque: el marcador, que se va actualizando, y debajo los avisos de ese partido. */
+    private fun grupo(id: String) = "partido-$id"
+
+    private fun marcador(s: Seguido, x: EnVivo): Notification {
+        val t = if (x.estado == "pre") "${s.local} - ${s.visita}" else "${s.local} ${x.local.goles} - ${x.visita.goles} ${s.visita}"; val m = if (x.estado == "pre") "Por empezar" else x.minuto
+        val l = relato(s, x)
+        return base(App.CANAL_SEGUIMIENTO, x).setGroup(grupo(s.id)).setSortKey("0").setOngoing(true).setSilent(true).setShowWhen(false).setContentTitle(t).setContentText(m)
+            .setStyle(if (l.isEmpty()) null else NotificationCompat.BigTextStyle().bigText((listOf(m) + l).joinToString("\n")))
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).build()
+    }
+
+    /** Goles y rojas del partido hasta ahora, una línea por equipo. */
+    private fun relato(s: Seguido, x: EnVivo) = listOf(s.local, s.visita).mapIndexedNotNull { lado, n ->
+        val l = x.sucesos.filter { it.lado == lado }.mapNotNull { e ->
+            when (e.tipo) { Tipo.GOL -> ""; Tipo.GOL_PENAL -> " (penalti)"; Tipo.AUTOGOL -> " (en contra)"; Tipo.ROJA -> " (roja)"; else -> null }?.let { "${e.jugador} ${e.minuto}$it".trim() }
+        }
+        if (l.isEmpty()) null else "$n: ${l.joinToString(", ")}"
+    }
+
+    /** Un marcador por partido. El primero va en el aviso fijo del servicio; al terminar, el siguiente toma su lugar. */
+    @SuppressLint("MissingPermission")
+    private fun mostrarMarcadores(l: List<Seguido>, vistos: List<Pair<Seguido, EnVivo>>) {
+        if (!Vivos.puedeAvisar(this)) return
+        val nm = NotificationManagerCompat.from(this); val siguen = l.filter { s -> vistos.none { it.first.id == s.id && it.second.estado == "post" } }
+        if (siguen.none { it.id == titular }) titular = siguen.firstOrNull { s -> vistos.any { it.first.id == s.id } }?.id
+        quitarMarcadores(siguen.map { it.id }.toSet() - setOfNotNull(titular))
+        limpiarCabezas(siguen.map { it.id }.toSet())
+        for ((s, x) in vistos) if (siguen.any { it.id == s.id }) {
+            cabeza(s, x)
+            if (s.id == titular) nm.notify(FIJA, marcador(s, x)) else { nm.notify(s.id, MARCADOR, marcador(s, x)); marcadores += s.id }
+        }
+    }
+
+    private fun quitarMarcadores(quedan: Set<String>) {
+        val nm = NotificationManagerCompat.from(this)
+        for (id in marcadores.toList()) if (id !in quedan) { nm.cancel(id, MARCADOR); marcadores -= id }
+        if (quedan.isEmpty() && titular == null) limpiarCabezas(emptySet())
+    }
+
+    /** Un bloque sin marcador ni avisos ya no dice nada. */
+    private fun limpiarCabezas(siguen: Set<String>) {
+        val nm = getSystemService(NotificationManager::class.java); val vistas = nm.activeNotifications
+        for (n in vistas) if (n.id == CABEZA && n.tag !in siguen && vistas.none { it.id == 7 && it.tag.orEmpty().startsWith("${n.tag}/") }) nm.cancel(n.tag, CABEZA)
+    }
+
+    /** El título del bloque. No suena: suenan los avisos que lleva adentro. */
+    @SuppressLint("MissingPermission")
+    private fun cabeza(s: Seguido, x: EnVivo) {
+        if (!Vivos.puedeAvisar(this)) return
+        val t = if (x.estado == "pre") "${s.local} - ${s.visita}" else "${s.local} ${x.local.goles} - ${x.visita.goles} ${s.visita}"
+        NotificationManagerCompat.from(this).notify(s.id, CABEZA, base(App.CANAL_SEGUIMIENTO, x).setGroup(grupo(s.id)).setGroupSummary(true).setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+            .setSilent(true).setAutoCancel(true).setSubText("${s.local} - ${s.visita}").setContentTitle(t).setContentText(if (x.estado == "pre") "Por empezar" else x.minuto).build())
     }
 
     @SuppressLint("MissingPermission")
-    private fun avisar(s: Seguido, a: Aviso) {
+    private fun avisar(s: Seguido, x: EnVivo, a: Aviso) {
         if (!Vivos.puedeAvisar(this)) return
         val nm = getSystemService(NotificationManager::class.java); val marca = "${s.id}/${a.clave}"
         // una corrección no debe revivir un aviso que la persona ya quitó
         if (!a.nuevo && nm.activeNotifications.none { it.tag == marca }) return
-        NotificationManagerCompat.from(this).notify(marca, 7, NotificationCompat.Builder(this, App.CANAL_GOLES).setSmallIcon(R.drawable.ic_banderin).setColor(VERDE)
+        NotificationManagerCompat.from(this).notify(marca, 7, base(App.CANAL_GOLES, x).setGroup(grupo(s.id)).setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN).setSortKey("1")
             .setContentTitle(a.titulo).setContentText(a.texto.replace("\n", " · ")).setStyle(NotificationCompat.BigTextStyle().bigText(a.texto))
-            .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_EVENT).setOnlyAlertOnce(true).setAutoCancel(true).setContentIntent(abrir()).build())
+            .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_EVENT).setOnlyAlertOnce(true).setAutoCancel(true).build())
     }
 
-    private companion object { const val FIJA = 1; const val VERDE = 0xFF0C6B3B.toInt() }
+    private companion object { const val FIJA = 1; const val MARCADOR = 2; const val CABEZA = 3; const val VERDE = 0xFF0C6B3B.toInt() }
 }

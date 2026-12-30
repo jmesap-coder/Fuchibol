@@ -121,7 +121,7 @@ class Actualizador(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
             val t = p.inicio ?: continue; val k = e.clave(p)
             if (p.jugado || t !in ahora..ahora + 24 * 3600 || (p.local !in fav && p.visita !in fav) || k in repo.gustos.avisados) continue
             val r = e.predecir(p); val q = pct3(r.p)
-            val abrir = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            val abrir = PendingIntent.getActivity(c, k.hashCode(), Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra(MainActivity.PARTIDO, Vivos.campana(p.local, p.visita, p.dia)), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val n = NotificationCompat.Builder(c, App.CANAL).setSmallIcon(R.drawable.ic_banderin).setColor(0xFF0C6B3B.toInt())
                 .setContentTitle("${e.nombre(p.local)} vs. ${e.nombre(p.visita)}, ${p.hora(ZONA)}")
                 .setContentText("Gana ${e.equipo(p.local).abr} ${q[0]}% · Empate ${q[1]}% · Gana ${e.equipo(p.visita).abr} ${q[2]}%")

@@ -54,6 +54,16 @@ antes del primero. La alarma inicia un servicio en primer plano que consulta cad
 `vivo/Vivo.kt` compara cada lectura con lo ya contado y decide los avisos; `VivoTest` lo prueba con partidos reales.
 `herramientas/espn.py` relaciona los equipos de ESPN con los de la app. Hay que correrlo después de `exportar.py`.
 
+Cada partido tiene su propio grupo de notificaciones (`partido-<id>`): el marcador, que se actualiza en silencio, y sus avisos. El marcador del primer
+partido ocupa el aviso fijo que Android exige al servicio; cuando termina, el siguiente toma su lugar. Tocar un aviso abre ese partido.
+
+## Resumen y estadísticas de un partido
+
+`vivo/Ficha.kt` arma el relato (goles, asistencias, cambios, tarjetas, penaltis y revisiones del VAR) y las estadísticas de los dos equipos;
+`ui/Ficha.kt` los muestra. Se piden al abrir un partido empezado, cada 30 segundos mientras se juega, y los terminados quedan guardados.
+En partidos de liga se busca primero el id en la lista del día. Las ligas menores traen menos estadísticas, o ninguna.
+`FichaRedTest` (con `FUCHIBOL_RED=1`, después de `RedTest`) comprueba partidos ya jugados de cada liga y copa.
+
 ## Compilar
 
 Requiere JDK 21, el SDK de Android 36 y Gradle 8.14.

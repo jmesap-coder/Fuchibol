@@ -45,6 +45,15 @@ class PantallasTest {
             }.toMap()
         }
     }
+    /** Un partido de verdad de la app con el relato y las estadísticas de uno real de la fuente. */
+    private fun ficha(nombre: String, tema: Int = 1, enJuego: Boolean = false, texto: String? = null) {
+        val m = modelo(); val e = m.repo.estado.value!!; val f = com.fuchibol.app.vivo.LectorFicha.leer(javaClass.getResource("/vivo/401940757.json")!!.readText())
+        val p = e.partidos.last { it.jugado && it.div == "COL" }; m.ir(Ruta.Partido(p.cruce(e)))
+        ver(nombre, m, tema) { com.fuchibol.app.vivo.Vivos.fichas.value = mapOf(com.fuchibol.app.vivo.Vivos.campana(p.local, p.visita, p.dia) to if (enJuego) f.copy(vivo = f.vivo.copy(estado = "in", detalle = "STATUS_SECOND_HALF"), jugadas = f.jugadas.dropLast(1), tanda = null) else f); if (texto != null) regla.onNodeWithText(texto).performClick() }
+    }
+    @Test fun fichaResumen() = ficha("f1_resumen")
+    @Test fun fichaEnJuegoNoche() = ficha("f2_en_juego", 2, true)
+    @Test fun fichaEstadisticas() = ficha("f3_estadisticas", texto = "Estadísticas")
     @Test fun partidosNoche() { val m = modelo(); m.repo.gustos.alternar("ENG|Arsenal"); m.dia = LocalDate.of(2026, 9, 19); ver("1b_partidos_noche", m, 2) }
     @Test fun partido() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(proximo(e).cruce(e))); ver("2_partido", m) }
     @Test @Config(sdk = [35], qualifiers = "w400dp-h2700dp-xhdpi") fun partidoEntero() { val m = modelo(); m.ir(Ruta.Partido(Cruce("COL|Millonarios", "COL|Atletico Nacional", "COL"))); ver("2b_partido_entero", m) }

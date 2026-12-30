@@ -24,6 +24,7 @@ import com.fuchibol.app.R
 import com.fuchibol.app.datos.*
 import com.fuchibol.app.juego.*
 import com.fuchibol.app.motor.*
+import com.fuchibol.app.vivo.Vivos
 
 @Composable
 fun PantallaPartido(vm: Modelo, c: Cruce) {
@@ -31,6 +32,10 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
     val p = c.partido?.let { e.buscar(it) }; val jugado = p?.jugado == true
     val registro = remember(e, c) { p?.let { x -> e.registros.firstOrNull { it.partido == x } } }
     val r = remember(e, c) { predecir(e, c) }
+    // relato y estadísticas: solo de partidos que ya empezaron y en ligas que la fuente cubre
+    val ahora = System.currentTimeMillis() / 1000; val empezo = p != null && !p.aplazado && (jugado || (p.inicio?.let { it < ahora } ?: (p.dia < ahora / 86400)))
+    val cubierto = remember(p) { p != null && Vivos.hayFicha(ctx, p) }; var intento by remember { mutableIntStateOf(0) }; var pestana by rememberSaveable(c.partido) { mutableIntStateOf(0) }
+    val (carga, ficha) = cargarFicha(p, empezo && cubierto, intento)
     val vivo = enVivo(p); SeguirMarcadores(p != null && !jugado && p.inicio != null && kotlin.math.abs(p.inicio - System.currentTimeMillis() / 1000) < 4 * 3600)
     // De un partido ya jugado se muestra lo que el modelo decía antes de empezar, no lo que diría hoy.
     val pred = if (jugado) registro?.p else r.p
@@ -59,7 +64,13 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
                 Lado(c.visita, Modifier.weight(1f).tocar { vm.ir(Ruta.Equipo(c.visita)) }, 84)
             }
         }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+        val conFicha = p != null && cubierto && (empezo || vivo != null)
+        if (conFicha) Pestanas(listOf("Resumen", "Estadísticas", "Pronóstico"), pestana, Modifier.background(C.hoja).padding(16.dp, 12.dp)) { pestana = it }
+        Column(Modifier.fillMaxSize().verticalScroll(remember(pestana) { ScrollState(0) }).navigationBarsPadding()) {
+            if (conFicha && pestana < 2) {
+                if (ficha == null) SinFicha(carga) { intento++ } else if (pestana == 0) LoImportante(e, p, ficha) else Estadisticas(e, p, ficha)
+                Spacer(Modifier.height(24.dp)); return@Column
+            }
             p?.copa?.takeIf { jugado && it.alargue != null }?.let { k ->
                 val (x, y) = k.alargue!!; Hoja { Text(k.penales?.let { (a, b) -> "Terminó $x-$y y ganó ${e.nombre(if (a > b) c.local else c.visita)} en los penales, ${maxOf(a, b)}-${minOf(a, b)}." } ?: "Terminó $x-$y en el alargue.", style = T.fuerte); Text("El marcador de arriba es el de los 90 minutos, que es lo que se pronostica.", style = T.nota, color = C.suave) }
             }

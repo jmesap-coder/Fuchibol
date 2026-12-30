@@ -9,6 +9,17 @@ enum class Tipo { GOL, GOL_PENAL, AUTOGOL, ROJA, PENAL, SIN_PENAL, FALLADO }
 /** lado: 0 local, 1 visitante, -1 si la fuente no deja saberlo. En un autogol es el equipo que suma. */
 data class Suceso(val tipo: Tipo, val seg: Int, val minuto: String, val lado: Int, val jugador: String = "")
 
+/** "45'+2'" es 45,02 y "46'" es 46: así lo del descuento queda antes de lo del segundo tiempo. En segundos la fuente lo mezcla. */
+fun ordenDe(minuto: String): Double? = Regex("""(\d+)'?(?:\+(\d+))?""").find(minuto)?.let { it.groupValues[1].toDouble() + (it.groupValues[2].toDoubleOrNull() ?: 0.0) / 100 }
+
+/** ¿Este gol o fallo es el cobro del penalti [p]? */
+fun Suceso.cobra(p: Suceso): Boolean {
+    if (tipo != Tipo.GOL_PENAL && tipo != Tipo.FALLADO || (p.lado >= 0 && lado != p.lado)) return false
+    if (seg - p.seg in 0..900) return true
+    val a = ordenDe(p.minuto) ?: return false; val b = ordenDe(minuto) ?: return false
+    return '+' in p.minuto && a.toInt() == b.toInt() && b >= a
+}
+
 data class Bando(val id: String, val nombre: String, val goles: Int, val penales: Int?)
 
 /** Un partido como lo cuenta la fuente en vivo. estado: pre, in o post. */
@@ -20,12 +31,13 @@ data class EnVivo(
     val minuto get() = when { detalle == "STATUS_HALFTIME" -> "Descanso"; detalle == "STATUS_SHOOTOUT" -> "Penales"; terminado -> "Final"; else -> reloj }
 }
 
+internal fun JsonElement?.obj() = this as? JsonObject
+internal fun JsonElement?.lista() = (this as? JsonArray).orEmpty()
+internal fun JsonObject?.s(k: String) = (this?.get(k) as? JsonPrimitive)?.contentOrNull
+internal fun JsonObject?.b(k: String) = (this?.get(k) as? JsonPrimitive)?.booleanOrNull == true
+
 /** Lee los marcadores públicos de ESPN: la lista de partidos de un día y el detalle de uno. */
 object LectorVivo {
-    private fun JsonElement?.obj() = this as? JsonObject
-    private fun JsonElement?.lista() = (this as? JsonArray).orEmpty()
-    private fun JsonObject?.s(k: String) = (this?.get(k) as? JsonPrimitive)?.contentOrNull
-    private fun JsonObject?.b(k: String) = (this?.get(k) as? JsonPrimitive)?.booleanOrNull == true
     private val anulaPenal = Regex("""VAR Decision: No Penalty (.+?)\.?$""")
     private val pitaPenal = Regex("""Penalty conceded by .+? \((.+?)\) """)
 
@@ -60,7 +72,7 @@ object LectorVivo {
             st.s("displayClock").orEmpty(), bando("home"), bando("away"), c["details"].lista().mapNotNull { suceso(it.jsonObject, l) }.sortedBy { it.seg })
     }
 
-    private fun ladoDe(c: JsonObject) = c["competitors"].lista().associate { it.jsonObject["team"].obj().s("id") to if (it.jsonObject.s("homeAway") == "home") 0 else 1 }
+    fun ladoDe(c: JsonObject) = c["competitors"].lista().associate { it.jsonObject["team"].obj().s("id") to if (it.jsonObject.s("homeAway") == "home") 0 else 1 }
 
     private fun suceso(o: JsonObject, lados: Map<String?, Int>): Suceso? {
         if (o.b("shootout")) return null
@@ -77,7 +89,7 @@ object LectorVivo {
         return Suceso(tipo, r.s("value")?.toDoubleOrNull()?.toInt() ?: 0, r.s("displayValue").orEmpty(), lados[o["team"].obj().s("id")] ?: -1, j.s("displayName").orEmpty())
     }
 
-    private fun nombres(c: JsonObject) = listOf("home", "away").map { k ->
+    fun nombres(c: JsonObject) = listOf("home", "away").map { k ->
         val t = c["competitors"].lista().first { it.jsonObject.s("homeAway") == k }.jsonObject["team"].obj()
         listOf("displayName", "name", "location", "nickname", "shortDisplayName").mapNotNull { t.s(it) }.flatMap { palabras(it) }.toSet()
     }
@@ -85,7 +97,7 @@ object LectorVivo {
     private fun palabras(t: String) = java.text.Normalizer.normalize(t.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("[^a-z0-9 ]"), "").split(' ').filter { it.length > 1 }.toSet()
 
     /** El relato escribe los nombres a su manera ("Junior" por "Atlético Junior"): gana el que comparte más palabras. */
-    private fun quien(n: String, ns: List<Set<String>>): Int {
+    fun quien(n: String, ns: List<Set<String>>): Int {
         val p = palabras(n); val a = p.count { it in ns[0] }; val b = p.count { it in ns[1] }
         return if (a == b) -1 else if (a > b) 0 else 1
     }
@@ -158,7 +170,7 @@ fun comparar(antes: Memoria?, x: EnVivo, nl: String = x.local.nombre, nv: String
         Tipo.PENAL -> if (penales.none { it.lado == s.lado && abs(it.seg - s.seg) < 360 && !(it.anulado && s.seg > it.seg + 60) }) {
             penales += Memoria.Penal(s.lado, s.seg)
             // si ya se cobró cuando nos enteramos, basta con el aviso del gol o del fallo
-            val cobrado = x.sucesos.any { (it.tipo == Tipo.GOL_PENAL || it.tipo == Tipo.FALLADO) && (s.lado < 0 || it.lado == s.lado) && it.seg in s.seg..s.seg + 900 }
+            val cobrado = x.sucesos.any { it.cobra(s) }
             if (!cobrado) out += Aviso("penal${s.lado}-${s.seg / 60}", Clase.PENAL, if (s.lado < 0) "¡Penalti!" else "¡Penalti para ${nombre[s.lado]}!", "$marcador\n${s.minuto}")
         }
         Tipo.SIN_PENAL -> {
