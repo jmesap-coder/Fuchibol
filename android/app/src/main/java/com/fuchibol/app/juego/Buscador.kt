@@ -38,7 +38,7 @@ class Buscador(private val e: Estado) {
         fun cumple(p: List<String>) = q.all { x -> p.any { it.startsWith(x) } }
         val directas = todas.filter { cumple(textos.getValue(it.codigo)) }.sortedBy { t -> if (cumple(palabras(t.nombre)) || cumple(palabras(t.lugar))) 0 else 1 }   // al buscar un país, la liga va antes que la copa
         val out = LinkedHashMap<String, Destino>(); for (t in directas) out[t.codigo] = t
-        if (q.sumOf { it.length } >= 3) for ((k, _) in equipos.filter { cumple(it.second) }.sortedBy { if (it.second.first().startsWith(q[0])) 0 else 1 }.take(8))
+        if (q.sumOf { it.length } >= 3) for ((k, _) in equipos.filter { cumple(it.second) }.sortedBy { (k, _) -> e.ligaDe(k)?.let { Estado.orden(it.codigo) } ?: 100 }.take(12))   // primero el de la liga más seguida
             for (d in listOfNotNull(e.ligaDe(k)?.codigo) + copasDe[k].orEmpty().sortedBy { Estado.orden(it) }) porCodigo[d]?.let { t -> out.putIfAbsent(d, Destino(d, t.nombre, t.lugar, t.bandera, e.nombre(k))) }
         return out.values.toList()
     }

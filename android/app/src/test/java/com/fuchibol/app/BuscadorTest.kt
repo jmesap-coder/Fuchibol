@@ -13,6 +13,8 @@ class BuscadorTest {
         assertEquals(listOf("COL", "CCO"), b.buscar("colombia").map { it.codigo }.take(2))
         val r = b.buscar("real madrid"); println("BUSCAR " + r.map { it.codigo + ":" + it.por }); assertTrue(r.map { it.codigo }.take(4).containsAll(listOf("SP1", "CDR", "UCL")) && r[0].por == "Real Madrid")
         println("BUSCAR millonarios " + b.buscar("millonarios").map { it.codigo }); println("BUSCAR barcelona " + b.buscar("barcelona").map { it.codigo + ":" + it.por })
+        for (x in listOf("nacional", "nac", "america", "santa fe", "junior")) { val l = b.buscar(x); println("BUSCAR $x " + l.map { it.codigo + ":" + it.por }); assertEquals(x, "COL", l[0].codigo) }
+        assertEquals("ESP", e.ligas.getValue(b.buscar("barcelona")[0].codigo).pais); assertEquals("E0", b.buscar("manchester")[0].codigo)
         assertTrue(b.buscar("zzzz").isEmpty() && b.buscar("  ").isEmpty())
         assertEquals(b.todas.size, b.grupos.sumOf { it.tablas.size }); assertEquals(b.todas.size, b.todas.map { it.codigo }.toSet().size)
         println("BUSCAR " + b.grupos.map { g -> g.lugar + g.tablas.map { it.nombre } })
