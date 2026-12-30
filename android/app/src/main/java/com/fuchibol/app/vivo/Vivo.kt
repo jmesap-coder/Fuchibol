@@ -47,6 +47,9 @@ object LectorVivo {
         val o = e.jsonObject; runCatching { partido(o.s("id")!!, o.s("uid").orEmpty(), o["competitions"].lista().first().jsonObject, o["status"].obj()) }.getOrNull()
     }
 
+    /** La versión liviana de un partido (2 KB): marcador, goles y tarjetas, sin penaltis pitados ni fallados. */
+    fun uno(texto: String): EnVivo { val o = Json.parseToJsonElement(texto).jsonObject; return partido(o.s("id")!!, o.s("uid").orEmpty(), o["competitions"].lista().first().jsonObject, o["status"].obj()) }
+
     fun detalle(texto: String): EnVivo {
         val o = Json.parseToJsonElement(texto).jsonObject; val h = o.getValue("header").jsonObject; val c = h["competitions"].lista().first().jsonObject
         val base = partido(h.s("id")!!, "l:" + h["league"].obj().s("id"), c, c["status"].obj())
@@ -103,6 +106,24 @@ object LectorVivo {
     }
 }
 
+/**
+ * Junta la lectura liviana, que se pide cada pocos segundos, con el último detalle, que trae los penaltis pero se pide menos.
+ * El marcador es el más alto de los dos: un gol se cuenta apenas lo tenga cualquiera, y solo baja cuando los dos lo quitan.
+ */
+fun fundir(ligera: EnVivo, detalle: EnVivo?): EnVivo {
+    if (detalle == null) return ligera
+    fun paso(x: EnVivo) = when (x.estado) { "pre" -> 0; "in" -> 1; else -> 2 }
+    fun marcan(x: EnVivo) = x.sucesos.count { it.tipo in MARCAN }
+    val x = if (paso(detalle) > paso(ligera)) detalle else ligera
+    val sucesos = if (marcan(ligera) > marcan(detalle)) (ligera.sucesos + detalle.sucesos.filter { it.tipo !in MARCAN }).sortedBy { it.seg } else detalle.sucesos
+    fun bando(a: Bando, b: Bando) = a.copy(goles = maxOf(a.goles, b.goles), penales = listOfNotNull(a.penales, b.penales).maxOrNull())
+    return x.copy(local = bando(ligera.local, detalle.local), visita = bando(ligera.visita, detalle.visita), sucesos = sucesos)
+}
+private val MARCAN = setOf(Tipo.GOL, Tipo.GOL_PENAL, Tipo.AUTOGOL, Tipo.ROJA)
+
+/** Lecturas seguidas con menos goles que hacen falta para creer que lo anularon. */
+const val LECTURAS_ANULADO = 3
+
 /** Lo que ya se contó de un partido, para no repetir avisos aunque el teléfono reinicie el seguimiento. */
 data class Memoria(
     val estado: String, val goles: List<List<String>> = listOf(emptyList(), emptyList()), val rojas: Set<String> = emptySet(),
@@ -146,7 +167,7 @@ fun comparar(antes: Memoria?, x: EnVivo, nl: String = x.local.nombre, nv: String
     if (m.estado == "pre" && x.estado == "in") out += Aviso("inicio", Clase.PITAZO, "Empezó el partido", "$nl - $nv")
 
     // goles: manda el marcador; el autor puede llegar unos segundos después
-    val menos = (0..1).any { ahora[it] < m.goles[it].size }; val confirmada = menos && m.bajas >= 1
+    val menos = (0..1).any { ahora[it] < m.goles[it].size }; val confirmada = menos && m.bajas >= LECTURAS_ANULADO - 1
     val goles = (0..1).map { l ->
         val ya = m.goles[l]
         if (ahora[l] < ya.size) {
@@ -162,7 +183,7 @@ fun comparar(antes: Memoria?, x: EnVivo, nl: String = x.local.nombre, nv: String
     }
 
     val rojas = m.rojas.toMutableSet()
-    for (s in x.sucesos) if (s.tipo == Tipo.ROJA && rojas.add("${s.lado}|${s.jugador.ifEmpty { s.minuto }}"))
+    for (s in x.sucesos) if (s.tipo == Tipo.ROJA && rojas.add("${s.lado}|${s.jugador.ifEmpty { s.minuto }}") && !(s.jugador.isNotEmpty() && "${s.lado}|${s.minuto}" in m.rojas)) // si ya se avisó sin nombre, no se repite
         out += Aviso("roja${s.lado}-${s.jugador}", Clase.ROJA, if (s.lado < 0) "Tarjeta roja" else "Tarjeta roja para ${nombre[s.lado]}", listOf(s.jugador, s.minuto).filter { it.isNotBlank() }.joinToString(", ") + "\n" + marcador)
 
     val penales = m.penales.toMutableList(); val fallados = m.fallados.toMutableList()

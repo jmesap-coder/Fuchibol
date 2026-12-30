@@ -60,8 +60,28 @@ class VivoTest {
         val y = x.en(3000).copy(local = x.local.copy(goles = 1, penales = null), visita = x.visita.copy(goles = 0, penales = null), sucesos = emptyList()); val sin = y.copy(local = y.local.copy(goles = 0))
         var m = comparar(null, y).also { assertTrue(it.second.isEmpty()) }.first // empezado: no cuenta lo viejo
         m = comparar(m, sin).also { assertTrue(it.second.isEmpty()) }.first // una sola lectura menor puede ser un retraso de la fuente
+        repeat(LECTURAS_ANULADO - 2) { m = comparar(m, sin).also { assertTrue(it.second.isEmpty()) }.first }
         val (n, av) = comparar(m, sin); assertEquals("Gol anulado a Millonarios".length > 0, av.single().titulo.startsWith("Gol anulado a ")); assertTrue(comparar(n, sin).second.isEmpty())
         assertEquals(1, comparar(n, y).second.count { it.clase == Clase.GOL && it.nuevo })
+    }
+
+    /** La lectura liviana va adelante y el detalle llega cada 40 segundos: cada cosa se cuenta una vez y los goles salen con la primera. */
+    @Test fun ligeraYDetalle() {
+        for (id in listOf("401879190", "401879201", "401934688", "401937810", "401940757")) revisarFundido(real(id))
+    }
+
+    private fun revisarFundido(x: EnVivo) {
+        val sin = setOf(Tipo.PENAL, Tipo.SIN_PENAL, Tipo.FALLADO); fun ligera(y: EnVivo) = y.copy(sucesos = y.sucesos.filter { it.tipo !in sin })
+        val out = ArrayList<Aviso>(); var m: Memoria? = Memoria("pre"); var d: EnVivo? = null; val cuando = HashMap<String, Int>()
+        fun ver(y: EnVivo, t: Int) { val (n, a) = comparar(m, y); m = n; out += a; for (v in a) cuando.putIfAbsent(v.clave, t) }
+        for (t in 0..7800 step 5) { ver(fundir(ligera(x.en(t)), d), t); if (t % 40 == 0) { d = x.en(maxOf(0, t - 10)); ver(fundir(ligera(x.en(t)), d), t) } }
+        ver(fundir(ligera(x), d), 7805); ver(fundir(ligera(x), x), 7805); revisar(x, out)
+        for (l in 0..1) x.sucesos.filter { it.lado == l && it.tipo in goles }.forEachIndexed { i, s -> assertTrue("${x.id} gol$l-$i", cuando.getValue("gol$l-$i") - s.seg <= 5) }
+    }
+
+    @Test fun rojaSinNombre() {
+        val x = real("401934688").en(0); val a = Suceso(Tipo.ROJA, 1800, "30'", 0); val (m, l) = comparar(Memoria("in"), x.copy(sucesos = listOf(a))); assertEquals(1, l.size)
+        val (m2, l2) = comparar(m, x.copy(sucesos = listOf(a.copy(jugador = "Pérez")))); assertTrue(l2.isEmpty()); assertTrue(comparar(m2, x.copy(sucesos = listOf(a.copy(jugador = "Pérez")))).second.isEmpty())
     }
 
     @Test fun varQuitaElPenal() {
@@ -74,7 +94,7 @@ class VivoTest {
     /** Con FUCHIBOL_VIVO=<carpeta de detalles> repite la revisión en todos los partidos que haya. */
     @Test fun muchosPartidos() {
         val dir = System.getenv("FUCHIBOL_VIVO") ?: return
-        val l = File(dir).listFiles().orEmpty().map { LectorVivo.detalle(it.readText()) }.filter { it.terminado }; val av = l.flatMap { x -> reproducir(x).also { revisar(x, it) } }
+        val l = File(dir).listFiles().orEmpty().map { LectorVivo.detalle(it.readText()) }.filter { it.terminado }; val av = l.flatMap { x -> revisarFundido(x); reproducir(x).also { revisar(x, it) } }
         println("VIVO partidos=${l.size} avisos=${av.count { it.nuevo }} " + av.filter { it.nuevo }.groupingBy { it.clave.takeWhile { c -> c.isLetter() } }.eachCount() + " sinEquipo=" + av.count { it.titulo == "¡Penalti!" })
         println("VIVO penaltis pitados en la fuente=" + l.sumOf { x -> x.sucesos.count { it.tipo == Tipo.PENAL } } + " cobrados=" + l.sumOf { x -> x.sucesos.count { it.tipo == Tipo.GOL_PENAL || it.tipo == Tipo.FALLADO } })
     }

@@ -50,7 +50,8 @@ python3 -I herramientas/nacionales.py --espn <marcadores de copas nacionales> --
 ## Avisos en vivo
 
 `vivo/Seguidor.kt` busca los partidos de hoy y mañana de los equipos favoritos o marcados con la campana, y pone una alarma exacta un minuto
-antes del primero. La alarma inicia un servicio en primer plano que consulta cada 20 segundos (40 con datos móviles) y se apaga al terminar.
+antes del primero. La alarma inicia un servicio en primer plano que se apaga al terminar. Cada 5 segundos
+(8 con datos móviles) pide una versión liviana del partido, de 2 KB, y cada 20 o 40 el detalle completo, que trae los penaltis; `fundir` junta las dos.
 `vivo/Vivo.kt` compara cada lectura con lo ya contado y decide los avisos; `VivoTest` lo prueba con partidos reales.
 `herramientas/espn.py` relaciona los equipos de ESPN con los de la app. Hay que correrlo después de `exportar.py`.
 
@@ -60,7 +61,7 @@ partido ocupa el aviso fijo que Android exige al servicio; cuando termina, el si
 ## Resumen y estadísticas de un partido
 
 `vivo/Ficha.kt` arma el relato (goles, asistencias, cambios, tarjetas, penaltis y revisiones del VAR) y las estadísticas de los dos equipos;
-`ui/Ficha.kt` los muestra. Se piden al abrir un partido empezado, cada 30 segundos mientras se juega, y los terminados quedan guardados.
+`ui/Ficha.kt` los muestra. Se piden al abrir un partido empezado, cada 15 segundos mientras se juega, y los terminados quedan guardados.
 En partidos de liga se busca primero el id en la lista del día. Las ligas menores traen menos estadísticas, o ninguna.
 `FichaRedTest` (con `FUCHIBOL_RED=1`, después de `RedTest`) comprueba partidos ya jugados de cada liga y copa.
 

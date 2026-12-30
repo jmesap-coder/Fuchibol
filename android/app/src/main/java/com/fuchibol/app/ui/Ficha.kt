@@ -28,7 +28,7 @@ import kotlin.math.roundToInt
 
 enum class Carga { TRAYENDO, SIN_RED, NO_ESTA, LISTA }
 
-/** Trae el relato y las estadísticas mientras la pantalla está a la vista: cada medio minuto en juego, una sola vez si ya terminó. */
+/** Trae el relato y las estadísticas mientras la pantalla está a la vista: cada 15 segundos en juego, una sola vez si ya terminó. */
 @Composable
 fun cargarFicha(p: Partido?, activo: Boolean, intento: Int): Pair<Carga, Ficha?> {
     val ctx = LocalContext.current; val dueno = LocalLifecycleOwner.current; val todas by Vivos.fichas.collectAsStateWithLifecycle()
@@ -41,7 +41,7 @@ fun cargarFicha(p: Partido?, activo: Boolean, intento: Int): Pair<Carga, Ficha?>
                 val f = try { Vivos.ficha(ctx, p).also { if (it == null) fallo = Carga.NO_ESTA } } catch (e: CancellationException) { throw e } catch (e: Exception) { fallo = Carga.SIN_RED; null }
                 if (f != null && !p.jugado) Vivos.anotar(ctx, listOf(f.vivo))
                 if (f?.vivo?.terminado == true || (p.jugado && f != null) || fallo == Carga.NO_ESTA) break
-                delay(if (f?.vivo?.estado == "in") 30_000L else 60_000L)
+                delay(if (f?.vivo?.estado == "in") 15_000L else 60_000L)
             }
         }
     }

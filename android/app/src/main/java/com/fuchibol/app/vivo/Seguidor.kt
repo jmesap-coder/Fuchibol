@@ -10,6 +10,7 @@ import android.net.ConnectivityManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
@@ -68,7 +69,8 @@ object Vivos {
 
     fun pedir(ruta: String, liga: String = "all"): String {
         val con = URL("$API/$liga/$ruta").openConnection() as HttpURLConnection
-        try { con.setRequestProperty("User-Agent", Fuentes.AGENTE); con.connectTimeout = 10000; con.readTimeout = 15000; check(con.responseCode == 200) { con.responseCode }; return con.inputStream.use { it.reader().readText() } } finally { con.disconnect() }
+        // sin cerrar la conexión: así la siguiente consulta, unos segundos después, sale por la misma y gasta menos
+        try { con.setRequestProperty("User-Agent", Fuentes.AGENTE); con.connectTimeout = 10000; con.readTimeout = 15000; check(con.responseCode == 200) { con.responseCode }; return con.inputStream.use { it.reader().readText() } } catch (e: Exception) { con.disconnect(); throw e }
     }
 
     /** La fuente ordena los días con la hora de Nueva York. */
@@ -119,7 +121,7 @@ object Vivos {
         val dias = listOf(hoy(), hoy().plusDays(1)).map { d -> runCatching { dia(d) }.getOrNull() }
         if (dias.all { it == null }) { despertar(app); return@withContext } // sin internet: sirve el plan anterior
         val limite = System.currentTimeMillis() / 1000 - 4 * 3600
-        val l = dias.filterNotNull().flatten().filter { x ->
+        val l = dias.filterNotNull().flatten().distinctBy { it.id }.filter { x ->
             val a = q[x.local.id]; val b = q[x.visita.id]
             x.estado != "post" && x.inicio > limite && (a in fav || b in fav || (a != null && b != null && campanas.any { deCampana(it, a, b, x.inicio) }))
         }.map { x -> Seguido(x.id, x.inicio, eq.nombre(x.local), eq.nombre(x.visita)) }
@@ -163,7 +165,10 @@ class Despertador : BroadcastReceiver() {
     }
 }
 
-/** Vive solo mientras se juega algún partido seguido. Consulta cada 20 segundos con wifi y cada 40 con datos. */
+/**
+ * Vive solo mientras se juega algún partido seguido. Consulta una versión liviana de cada partido cada 5 segundos con wifi y cada 8 con datos.
+ * El detalle, que pesa quince veces más, se pide cada 20 o 40 segundos (trae los penaltis) y apenas cambia algo.
+ */
 class Seguimiento : Service() {
     private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var trabajo: Job? = null
@@ -171,6 +176,7 @@ class Seguimiento : Service() {
     /** El partido cuyo marcador ocupa el aviso fijo que Android exige mientras se consulta. */
     private var titular: String? = null
     private val marcadores = HashSet<String>()
+    private val firmas = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val gustos get() = (application as App).repo.gustos
 
     override fun onBind(i: Intent?): IBinder? = null
@@ -178,6 +184,7 @@ class Seguimiento : Service() {
     override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
         val tipo = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         val bien = runCatching { ServiceCompat.startForeground(this, FIJA, espera(), tipo) }.isSuccess
+        firmas.clear() // el aviso fijo se acaba de reemplazar: hay que volver a poner el marcador
         if (!bien) { stopSelf(); return START_NOT_STICKY }
         if (trabajo?.isActive != true) trabajo = ambito.launch { try { seguir() } finally { withContext(NonCancellable) { Vivos.despertar(this@Seguimiento) }; titular = null; quitarMarcadores(emptySet()); soltar(); stopSelf() } }
         return START_STICKY
@@ -187,7 +194,6 @@ class Seguimiento : Service() {
     private fun soltar() { candado?.let { if (it.isHeld) it.release() }; candado = null }
 
     private suspend fun seguir() {
-        val m = Vivos.memoria(this)
         while (currentCoroutineContext().isActive) {
             val t = System.currentTimeMillis() / 1000; val quedan = Vivos.pendientes(this).sortedBy { it.inicio }
             // si falta rato para el siguiente, se apaga y deja la alarma puesta
@@ -196,30 +202,49 @@ class Seguimiento : Service() {
             // el procesador no se puede dormir entre consultas; el límite evita que se quede así por error
             if (candado == null) candado = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "fuchibol:partido").apply { setReferenceCounted(false) }
             candado?.acquire(5 * 60_000L)
-            val vistos = consultar(l)
-            for ((s, x) in vistos) {
-                val (nueva, avisos) = comparar(Memoria.de(m.getString("m" + s.id, null)), x, s.local, s.visita)
-                m.edit { putString("m" + s.id, nueva.texto()) }
-                val utiles = avisos.filter { gustos.clases.value and it.clase.bit != 0 }
-                if (utiles.isNotEmpty()) { cabeza(s, x); for (a in utiles) avisar(s, x, a) }
+            val inicio = SystemClock.elapsedRealtime(); val medido = getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
+            // primero lo liviano: si hay gol, el aviso sale sin esperar el detalle
+            val vistos = LinkedHashMap<String, Pair<Seguido, EnVivo>>()
+            val ligeras = traer(l) { LectorVivo.uno(Vivos.pedir("scoreboard/${it.id}")) }
+            for ((s, x) in ligeras) vistos[s.id] = s to fundir(x, detalles[s.id])
+            // un partido que se empieza a seguir ya en juego espera su primer detalle: lo anterior no es noticia
+            contar(l, vistos.values.filter { (s, x) -> x.estado == "pre" || s.id in pedidos })
+            val espera = if (medido) 40_000L else 20_000L
+            val tocan = l.filter { s ->
+                val x = ligeras.firstOrNull { it.first === s }?.second; val d = detalles[s.id]; val hace = inicio - (pedidos[s.id] ?: -espera)
+                hace >= espera - 1000 || (x != null && d != null && hace >= 4000 && (x.local.goles != d.local.goles || x.visita.goles != d.visita.goles || x.estado != d.estado))
+            }.take(6)
+            if (tocan.isNotEmpty()) {
+                for (s in tocan) pedidos[s.id] = inicio
+                val nuevos = traer(tocan) { LectorVivo.detalle(Vivos.pedir("summary?event=${it.id}")) }
+                for ((s, d) in nuevos) { detalles[s.id] = d; vistos[s.id] = s to (ligeras.firstOrNull { it.first === s }?.let { fundir(it.second, d) } ?: d) }
+                if (nuevos.isNotEmpty()) contar(l, vistos.values.toList())
             }
-            Vivos.anotar(this, vistos.map { it.second })
-            mostrarMarcadores(l, vistos)
             if (Vivos.pendientes(this).none { it.inicio - t < 300 }) return
-            val jugando = vistos.any { it.second.estado == "in" && it.second.detalle != "STATUS_HALFTIME" }
-            delay(if (!jugando && vistos.isNotEmpty()) 60_000L else if (getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered) 40_000L else 20_000L)
+            val jugando = vistos.isEmpty() || vistos.values.any { it.second.estado == "in" && it.second.detalle != "STATUS_HALFTIME" }
+            val ritmo = if (vistos.isEmpty()) 20_000L else if (!jugando) 30_000L else maxOf(if (medido) 8_000L else 5_000L, l.size * 500L)
+            delay((ritmo - (SystemClock.elapsedRealtime() - inicio)).coerceAtLeast(1000))
         }
     }
 
-    /** El detalle trae los penaltis pitados; si falla o hay muchos partidos a la vez, la lista del día basta para goles y rojas. */
-    private suspend fun consultar(l: List<Seguido>): List<Pair<Seguido, EnVivo>> = coroutineScope {
-        val conDetalle = l.take(6).map { s -> async { runCatching { s to LectorVivo.detalle(Vivos.pedir("summary?event=${s.id}")) }.getOrNull() } }.awaitAll().filterNotNull()
-        val faltan = l.filter { s -> conDetalle.none { it.first === s } }
-        if (faltan.isEmpty()) return@coroutineScope conDetalle
-        val dias = faltan.map { Instant.ofEpochSecond(it.inicio).atZone(ZoneId.of("America/New_York")).toLocalDate() }.toSet()
-        val lista = dias.flatMap { d -> runCatching { Vivos.dia(d) }.getOrDefault(emptyList()) }.associateBy { it.id }
-        conDetalle + faltan.mapNotNull { s -> lista[s.id]?.let { s to it } }
+    private val detalles = HashMap<String, EnVivo>()
+    private val pedidos = HashMap<String, Long>()
+
+    /** Compara con lo ya contado, avisa lo nuevo y actualiza los marcadores. */
+    private fun contar(l: List<Seguido>, vistos: List<Pair<Seguido, EnVivo>>) {
+        if (vistos.isEmpty()) return
+        val m = Vivos.memoria(this)
+        for ((s, x) in vistos) {
+            val antes = m.getString("m" + s.id, null); val (nueva, avisos) = comparar(Memoria.de(antes), x, s.local, s.visita)
+            nueva.texto().let { if (it != antes) m.edit { putString("m" + s.id, it) } }
+            val utiles = avisos.filter { gustos.clases.value and it.clase.bit != 0 }
+            if (utiles.isNotEmpty()) { cabeza(s, x); for (a in utiles) avisar(s, x, a) }
+        }
+        Vivos.anotar(this, vistos.map { it.second })
+        mostrarMarcadores(l, vistos)
     }
+
+    private suspend fun traer(l: List<Seguido>, leer: (Seguido) -> EnVivo) = coroutineScope { l.map { s -> async { runCatching { s to leer(s) }.getOrNull() } }.awaitAll().filterNotNull() }
 
     /** Al tocar un aviso se abre ese partido. */
     private fun abrir(x: EnVivo?): PendingIntent {
@@ -260,6 +285,9 @@ class Seguimiento : Service() {
         quitarMarcadores(siguen.map { it.id }.toSet() - setOfNotNull(titular))
         limpiarCabezas(siguen.map { it.id }.toSet())
         for ((s, x) in vistos) if (siguen.any { it.id == s.id }) {
+            // a este ritmo casi nada cambia entre consultas: solo se toca la notificación cuando hay algo distinto
+            val firma = listOf(s.id == titular, x.local.goles, x.visita.goles, x.minuto, x.estado, relato(s, x)).toString()
+            if (firmas.put(s.id, firma) == firma) continue
             cabeza(s, x)
             if (s.id == titular) nm.notify(FIJA, marcador(s, x)) else { nm.notify(s.id, MARCADOR, marcador(s, x)); marcadores += s.id }
         }
