@@ -29,7 +29,9 @@ object LectorVivo {
     private val anulaPenal = Regex("""VAR Decision: No Penalty (.+?)\.?$""")
     private val pitaPenal = Regex("""Penalty conceded by .+? \((.+?)\) """)
 
-    fun lista(texto: String): List<EnVivo> = Json.parseToJsonElement(texto).jsonObject["events"].lista().mapNotNull { e ->
+    fun lista(texto: String): List<EnVivo> = lista(Json.parseToJsonElement(texto).jsonObject)
+
+    fun lista(raiz: JsonObject): List<EnVivo> = raiz["events"].lista().mapNotNull { e ->
         val o = e.jsonObject; runCatching { partido(o.s("id")!!, o.s("uid").orEmpty(), o["competitions"].lista().first().jsonObject, o["status"].obj()) }.getOrNull()
     }
 

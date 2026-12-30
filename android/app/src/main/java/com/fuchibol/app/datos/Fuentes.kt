@@ -37,7 +37,7 @@ class Fuentes(private val carpeta: File) {
         mes = YearMonth.of(2026, 12)
         while (mes <= este.plusMonths(1)) {
             for ((slug, cod) in COPAS) {
-                val f = "copa_%s_%s_%d%02d.json".format(cod, if (slug.endsWith("_qual")) "q" else "p", mes.year, mes.monthValue)
+                val f = "copa_%s_%s_%d%02d.tsv".format(cod, if (slug.endsWith("_qual")) "q" else "p", mes.year, mes.monthValue)
                 if (mes >= este || (mes == este.minusMonths(1) && hoy.dayOfMonth <= 5) || !File(carpeta, f).exists())
                     out += Fuente(f, "https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=%d%02d&limit=500".format(mes.year, mes.monthValue), cod)
             }
@@ -72,6 +72,7 @@ class Fuentes(private val carpeta: File) {
                 val inicio = tmp.inputStream().use { i -> ByteArray(200).let { b -> String(b, 0, maxOf(0, i.read(b)), Charsets.ISO_8859_1) } }
                 // un portal cautivo o una página de error no debe reemplazar datos buenos
                 if ("<html" in inicio.lowercase() || "<!doctype" in inicio.lowercase()) { tmp.delete(); return -1 }
+                if (f.archivo.startsWith("copa_")) tmp.writeText(Lector.resumirCopa(tmp.readText()))
                 // hay fuentes que no avisan si algo cambió: si llegó lo mismo, no hay nada que rehacer
                 if (destino.exists() && destino.length() == tmp.length() && destino.readBytes().contentEquals(tmp.readBytes())) { tmp.delete(); return 304 }
                 if (!tmp.renameTo(destino)) return -1
@@ -82,7 +83,7 @@ class Fuentes(private val carpeta: File) {
     }
 
     fun leer(): Bajados {
-        val fs = carpeta.listFiles().orEmpty().filter { it.extension == "csv" || it.extension == "json" }.sortedByDescending { it.name }
+        val fs = carpeta.listFiles().orEmpty().filter { it.extension == "csv" || it.extension == "json" || it.extension == "tsv" }.sortedByDescending { it.name }
         fun latino(f: File) = f.readText(Charsets.UTF_8).let { if ('\uFFFD' in it) f.readText(Charsets.ISO_8859_1) else it }
         val divs = (EUROPA + ANUALES)
         return Bajados(

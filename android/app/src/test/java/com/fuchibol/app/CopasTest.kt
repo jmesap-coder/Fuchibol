@@ -24,7 +24,7 @@ class CopasTest {
     /** Lo que lee el teléfono debe coincidir con lo que leyó el ajuste: goles a los 90, alargue, penales, grupo y edición. */
     private fun comparar(texto: String, cod: String, semilla: Map<String, Partido>): Int {
         val ids = Estado.equivalencias(::leerDato); var n = 0
-        for (p in Lector({ "" }, { emptyList() }, emptyMap()).copa(texto, cod, ids)) {
+        for (p in Lector({ "" }, { emptyList() }, emptyMap()).copa(Lector.resumirCopa(texto), cod, ids)) {
             val s = semilla[p.copa!!.id] ?: continue; if (s.div != cod && cod != "") continue; n++; val q = s.copa!!; val c = p.copa
             assertEquals(c.id, listOf(s.local, s.visita, s.gl, s.gv, s.inicio, q.edicion, q.etapa, q.alargue, q.penales), listOf(p.local, p.visita, p.gl, p.gv, p.inicio, c.edicion, c.etapa, c.alargue, c.penales))
             if (c.grupo.startsWith("Group") || q.grupo.startsWith("Group")) assertEquals(q.grupo, c.grupo)

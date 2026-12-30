@@ -133,29 +133,20 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
         Partido(div, dia, x.inicio, a, b, x.local.goles.takeIf { x.terminado }, x.visita.goles.takeIf { x.terminado })
     }
 
-    /** Un mes de una copa. El marcador que cuenta para el modelo es el de los 90 minutos. */
-    fun copa(texto: String, copa: String, ids: Map<String, String>): List<Partido> {
-        val datos = Json.parseToJsonElement(texto).jsonObject["events"]?.jsonArray.orEmpty().associate { e ->
-            val o = e.jsonObject; val s = o["season"]?.jsonObject
-            val nota = (o["competitions"]?.jsonArray?.firstOrNull()?.jsonObject?.get("altGameNote") as? JsonPrimitive)?.contentOrNull.orEmpty()
-            o["id"]!!.jsonPrimitive.content to Triple(s?.get("year")?.jsonPrimitive?.intOrNull ?: 0, s?.get("slug")?.jsonPrimitive?.contentOrNull.orEmpty(), GRUPO.find(nota)?.value ?: nota.substringAfterLast(", ", ""))
-        }
-        return LectorVivo.lista(texto).mapNotNull { x ->
-            if ("TBD" in x.local.nombre || "TBD" in x.visita.nombre || (x.estado == "post" && !x.terminado)) return@mapNotNull null
-            val (edicion, etapa, grupo) = datos[x.id] ?: return@mapNotNull null
-            fun clave(b: Bando) = ids[b.id] ?: "x${b.id}|${b.nombre}"
-            var a = x.local.goles; var b = x.visita.goles; val largo = x.detalle == "STATUS_FINAL_AET" || x.detalle == "STATUS_FINAL_PEN"
-            if (largo) for (s in x.sucesos) if (s.seg > 5400 && s.tipo in GOLES) { if (s.lado == 0) a-- else if (s.lado == 1) b-- }
-            val penales = if (x.detalle == "STATUS_FINAL_PEN") (x.local.penales ?: 0) to (x.visita.penales ?: 0) else null
-            val c = DeCopa(x.id, edicion, etapa, grupo, if (largo) x.local.goles to x.visita.goles else null, penales)
-            Partido(copa, Math.floorDiv(x.inicio, 86400L).toInt(), x.inicio, clave(x.local), clave(x.visita), a.takeIf { x.terminado }?.coerceAtLeast(0), b.takeIf { x.terminado }?.coerceAtLeast(0), copa = c)
-        }
-    }
+    /** Un mes de una copa, ya resumido por [resumirCopa]. El marcador que cuenta para el modelo es el de los 90 minutos. */
+    fun copa(resumen: String, copa: String, ids: Map<String, String>): List<Partido> = resumen.lineSequence().filter { it.isNotEmpty() }.mapNotNull { l ->
+        runCatching {
+            val c = l.split('\t'); val t = c[4].toLong(); val final = c[11].takeIf { it.isNotEmpty() }?.split(':')
+            Partido(copa, Math.floorDiv(t, 86400L).toInt(), t, ids[c[5]] ?: "x${c[5]}|${c[6]}", ids[c[7]] ?: "x${c[7]}|${c[8]}", c[9].toIntOrNull(), c[10].toIntOrNull(),
+                copa = DeCopa(c[0], c[1].toInt(), c[2], c[3], final?.get(0)?.let(::par), final?.getOrNull(1)?.let(::par)))
+        }.getOrNull()
+    }.toList()
+
+    private fun par(s: String) = s.split('-').let { it[0].toInt() to it[1].toInt() }
 
     /** copas.tsv: id, copa, edición, etapa, grupo, inicio, local, visita, goles a los 90, marcador final si hubo alargue o penales, fuerzas. */
     fun copasSemilla(texto: String): List<Pair<Partido, Pair<Int?, Int?>>> = texto.lineSequence().filter { it.isNotEmpty() }.map { l ->
         val c = l.split('\t'); val t = c[5].toLong()
-        fun par(s: String) = s.split('-').let { it[0].toInt() to it[1].toInt() }
         val final = c[10].takeIf { it.isNotEmpty() }?.split(':')
         Partido(c[1], Math.floorDiv(t, 86400L).toInt(), t, c[6], c[7], c[8].toIntOrNull(), c[9].toIntOrNull(),
             copa = DeCopa(c[0], c[2].toInt(), c[3], c[4], final?.get(0)?.let(::par), final?.getOrNull(1)?.let(::par))) to (c[11].toIntOrNull() to c[12].toIntOrNull())
@@ -164,6 +155,25 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
     private fun club(p: String, n: String) = "$p|$n".let { RENOMBRADOS[it] ?: it }
 
     companion object {
+        /**
+         * Los marcadores de una copa en la fuente pesan cien veces más que lo que usa la app. Se resumen al bajarlos para que abrir la app
+         * no sea más lento cada mes: id, edición, etapa, grupo, inicio, id y nombre de cada equipo, goles a los 90 y final con alargue o penales.
+         */
+        fun resumirCopa(texto: String): String {
+            val raiz = Json.parseToJsonElement(texto).jsonObject
+            val datos = raiz.getValue("events").jsonArray.associate { e ->
+                val o = e.jsonObject; val s = o["season"]?.jsonObject
+                val nota = (o["competitions"]?.jsonArray?.firstOrNull()?.jsonObject?.get("altGameNote") as? JsonPrimitive)?.contentOrNull.orEmpty()
+                o["id"]!!.jsonPrimitive.content to listOf(s?.get("year")?.jsonPrimitive?.contentOrNull ?: "0", s?.get("slug")?.jsonPrimitive?.contentOrNull.orEmpty(), GRUPO.find(nota)?.value ?: nota.substringAfterLast(", ", ""))
+            }
+            return LectorVivo.lista(raiz).mapNotNull { x ->
+                if ("TBD" in x.local.nombre || "TBD" in x.visita.nombre || (x.estado == "post" && !x.terminado)) return@mapNotNull null
+                var a = x.local.goles; var b = x.visita.goles; val largo = x.detalle == "STATUS_FINAL_AET" || x.detalle == "STATUS_FINAL_PEN"
+                if (largo) for (s in x.sucesos) if (s.seg > 5400 && s.tipo in GOLES) { if (s.lado == 0) a-- else if (s.lado == 1) b-- }
+                val final = if (largo) "${x.local.goles}-${x.visita.goles}" + (if (x.detalle == "STATUS_FINAL_PEN") ":${x.local.penales ?: 0}-${x.visita.penales ?: 0}" else "") else ""
+                (listOf(x.id) + (datos[x.id] ?: return@mapNotNull null) + listOf(x.inicio, x.local.id, x.local.nombre, x.visita.id, x.visita.nombre, if (x.terminado) maxOf(a, 0) else "", if (x.terminado) maxOf(b, 0) else "", final)).joinToString("\t")
+            }.joinToString("\n")
+        }
         private val GRUPO = Regex("Group [A-L]$")
         private val GOLES = setOf(Tipo.GOL, Tipo.GOL_PENAL, Tipo.AUTOGOL)
         /** Equipos que football-data.co.uk cambió de nombre después de entrenar el modelo. */
