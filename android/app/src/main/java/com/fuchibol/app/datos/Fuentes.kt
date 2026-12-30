@@ -7,6 +7,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
+import java.time.YearMonth
 
 /** Descarga las fuentes públicas directamente desde el teléfono. No hay servidor propio ni claves. */
 class Fuentes(private val carpeta: File) {
@@ -25,6 +26,13 @@ class Fuentes(private val carpeta: File) {
         for ((l, div) in DATAHUB) out += Fuente("dh_${t}_$div.csv", "https://raw.githubusercontent.com/datasets/football-datasets/main/datasets/$l/season-$t.csv", div)
         for (d in PRINCIPALES) out += Fuente("fd_${t}_$d.csv", "$fd/mmz4281/$t/$d.csv")
         for (d in EXTRAS) out += Fuente("fd_new_$d.csv", "$fd/new/$d.csv")
+        // Liga BetPlay por meses: los que ya pasaron se bajan una sola vez
+        var mes = YearMonth.of(2026, 12); val este = YearMonth.from(hoy)
+        while (mes <= este.plusMonths(1)) {
+            val f = "esp_col_%d%02d.json".format(mes.year, mes.monthValue)
+            if (mes >= este.minusMonths(1) || !File(carpeta, f).exists()) out += Fuente(f, "https://site.api.espn.com/apis/site/v2/sports/soccer/col.1/scoreboard?dates=%d%02d&limit=300".format(mes.year, mes.monthValue), "COL")
+            mes = mes.plusMonths(1)
+        }
         out += Fuente("fd_proximos.csv", "$fd/fixtures.csv")
         out += Fuente("fd_proximos_extra.csv", "$fd/new_league_fixtures.csv")
         out += Fuente(SELECCIONES, "https://raw.githubusercontent.com/martj42/international_results/master/results.csv")
@@ -42,7 +50,7 @@ class Fuentes(private val carpeta: File) {
         val destino = File(carpeta, f.archivo); val marca = File(carpeta, f.archivo + ".marca")
         val c = URL(f.url).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = 12000; c.readTimeout = 30000
+            c.setRequestProperty("User-Agent", AGENTE); c.connectTimeout = 12000; c.readTimeout = 30000
             if (destino.exists() && marca.exists()) marca.readLines().let { m ->
                 m.getOrNull(0)?.takeIf { it.isNotEmpty() }?.let { c.setRequestProperty("If-None-Match", it) }
                 m.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let { c.setRequestProperty("If-Modified-Since", it) }
@@ -70,11 +78,13 @@ class Fuentes(private val carpeta: File) {
             fs.filter { it.name.startsWith("fd_") }.sortedBy { it.name.startsWith("fd_proximos") }.map(::latino),
             fs.filter { it.name.startsWith("of_") }.mapNotNull { f -> divs[f.nameWithoutExtension.substringAfterLast('_')]?.let { it to f.readText() } },
             File(carpeta, SELECCIONES).takeIf { it.exists() }?.readText(),
-            fs.filter { it.name.startsWith("dh_") }.map { it.nameWithoutExtension.substringAfterLast('_') to latino(it) },
+            espn = fs.filter { it.name.startsWith("esp_col_") }.map { it.readText() },
+            datahub = fs.filter { it.name.startsWith("dh_") }.map { it.nameWithoutExtension.substringAfterLast('_') to latino(it) },
         )
     }
 
     companion object {
+        const val AGENTE = "Fuchibol/1.1"
         const val SELECCIONES = "selecciones.csv"
         val EUROPA = mapOf("en.1" to "E0", "en.2" to "E1", "es.1" to "SP1", "it.1" to "I1", "de.1" to "D1", "fr.1" to "F1", "nl.1" to "N1", "pt.1" to "P1")
         /** Copia diaria de football-data.co.uk para las cinco ligas grandes (dominio público). */

@@ -36,6 +36,15 @@ class PantallasTest {
     private fun proximo(e: Estado) = e.partidos.first { !it.jugado && it.dia > LocalDate.now().toEpochDay() && it.div == "E0" }
 
     @Test fun partidos() { val m = modelo(); ver("1_partidos", m) }
+    @Test fun enVivo() {
+        val m = modelo(); val e = m.repo.estado.value!!; val hoy = LocalDate.now().toEpochDay().toInt(); val l = e.partidos.filter { !it.jugado && it.dia >= hoy && it.div == "E0" }; val d = l.first().dia; m.dia = LocalDate.ofEpochDay(d.toLong())
+        ver("1c_en_vivo", m) {
+            com.fuchibol.app.vivo.Vivos.ahora.value = l.filter { it.dia == d }.take(5).mapIndexed { i, p ->
+                fun b(n: Int) = com.fuchibol.app.vivo.Bando("$n", "", n, null)
+                "${p.local}>${p.visita}" to com.fuchibol.app.vivo.EnVivo("$i", "700", p.inicio ?: (d * 86400L), if (i == 3) "post" else "in", listOf("STATUS_FIRST_HALF", "STATUS_HALFTIME", "STATUS_SECOND_HALF", "STATUS_FULL_TIME", "STATUS_SECOND_HALF")[i], listOf("23'", "45'", "90'+4'", "90'", "67'")[i], b(i % 3), b((i + 1) % 2), emptyList())
+            }.toMap()
+        }
+    }
     @Test fun partidosNoche() { val m = modelo(); m.repo.gustos.alternar("ENG|Arsenal"); m.dia = LocalDate.of(2026, 9, 19); ver("1b_partidos_noche", m, 2) }
     @Test fun partido() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(proximo(e).cruce(e))); ver("2_partido", m) }
     @Test @Config(sdk = [35], qualifiers = "w400dp-h2700dp-xhdpi") fun partidoEntero() { val m = modelo(); m.ir(Ruta.Partido(Cruce("COL|Millonarios", "COL|Atletico Nacional", "COL"))); ver("2b_partido_entero", m) }
@@ -55,7 +64,7 @@ class PantallasTest {
         m.pestana = 4; ver("8_juego", m)
     }
     @Test fun jugar() { val m = modelo(); m.ir(Ruta.Jugar(Cruce("Colombia", "Brazil", sede = 1))); ver("9_jugar", m) }
-    @Test @Config(sdk = [35], qualifiers = "w400dp-h1500dp-xhdpi") fun ajustes() { val m = modelo(); m.repo.gustos.alternar("COL|Millonarios"); m.ir(Ruta.Ajustes); ver("99_ajustes", m) }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1900dp-xhdpi") fun ajustes() { val m = modelo(); m.repo.gustos.alternar("COL|Millonarios"); m.repo.gustos.ponerAvisos(true); org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<App>()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS); m.ir(Ruta.Ajustes); ver("99_ajustes", m) }
     @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.4f) fun pantallaChicaLetraGrande() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(proximo(e).cruce(e))); ver("a_chica", m) }
     @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f) fun listaChica() { ver("a_chica_lista", modelo()) }
 }

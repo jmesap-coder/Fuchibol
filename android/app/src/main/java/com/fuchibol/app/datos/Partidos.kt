@@ -3,6 +3,7 @@ package com.fuchibol.app.datos
 import kotlinx.serialization.json.*
 import java.text.Normalizer
 import java.time.*
+import com.fuchibol.app.vivo.LectorVivo
 import java.time.format.DateTimeFormatter
 
 /** Un partido de clubes: jugado (con marcador) o por jugar. */
@@ -45,6 +46,7 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
         "FRA" to "Europe/Paris", "NED" to "Europe/Amsterdam", "POR" to "Europe/Lisbon", "BRA" to "America/Sao_Paulo",
         "ARG" to "America/Argentina/Buenos_Aires", "COL" to "America/Bogota",
     )
+    private val vieja = Regex(""",\d\d/\d\d/(201\d|202[0-3]),""")
     private val londres = ZoneId.of("Europe/London")
 
     private fun instante(f: LocalDate, hora: String?, z: ZoneId?): Long? {
@@ -94,7 +96,10 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
         require("Date" in cab && ("HomeTeam" in cab || "Home" in cab)) { "formato desconocido" }
         val out = ArrayList<Partido>()
         while (lineas.hasNext()) {
-            val c = csv(lineas.next())
+            val linea = lineas.next()
+            // los archivos de ligas pequeñas empiezan en 2012, y todo eso ya está dentro del modelo
+            if (vieja.containsMatchIn(linea)) continue
+            val c = csv(linea)
             fun g(vararg k: String) = k.firstNotNullOfOrNull { n -> cab[n]?.let { c.getOrNull(it) }?.trim()?.takeIf { it.isNotEmpty() } }
             runCatching {
                 val div = division ?: g("Div") ?: EXTRA.getValue(g("Country")!!)
@@ -109,6 +114,15 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
             }
         }
         return out
+    }
+
+    /** Un mes de una liga en los marcadores de ESPN: resultados y también los partidos por jugar. */
+    fun espn(texto: String, div: String, ids: Map<String, String>): List<Partido> = LectorVivo.lista(texto).mapNotNull { x ->
+        // un recién ascendido que la app no conoce entra con el nombre de la fuente
+        val a = ids[x.local.id] ?: "${pais(div)}|${x.local.nombre}"; val b = ids[x.visita.id] ?: "${pais(div)}|${x.visita.nombre}"
+        if (x.estado == "post" && !x.terminado) return@mapNotNull null
+        val dia = Instant.ofEpochSecond(x.inicio).atZone(ZoneId.of(zonas.getValue(pais(div)))).toLocalDate().toEpochDay().toInt()
+        Partido(div, dia, x.inicio, a, b, x.local.goles.takeIf { x.terminado }, x.visita.goles.takeIf { x.terminado })
     }
 
     private fun club(p: String, n: String) = "$p|$n".let { RENOMBRADOS[it] ?: it }

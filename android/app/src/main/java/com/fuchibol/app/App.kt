@@ -14,7 +14,10 @@ import androidx.work.*
 import com.fuchibol.app.datos.*
 import com.fuchibol.app.juego.*
 import kotlinx.coroutines.*
+import com.fuchibol.app.vivo.Vivos
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
@@ -23,11 +26,19 @@ import java.util.concurrent.TimeUnit
 
 class App : Application() {
     val repo by lazy { Repositorio(this) }
+    private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
-        getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CANAL, "Partidos de tus equipos", NotificationManager.IMPORTANCE_DEFAULT))
+        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(
+            NotificationChannel(CANAL, "Partidos de tus equipos", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CANAL_GOLES, "Goles, penaltis y rojas", NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) },
+            NotificationChannel(CANAL_SEGUIMIENTO, "Marcador mientras se juega", NotificationManager.IMPORTANCE_LOW)))
+        // cualquier cambio de equipos, campanas o avisos rehace la lista de partidos por seguir
+        ambito.launch {
+            combine(repo.gustos.favoritos, repo.gustos.campanas, repo.gustos.avisos, repo.gustos.clases) { a, b, c, d -> listOf(a, b, c, d) }
+                .collectLatest { delay(1500); runCatching { Vivos.planear(this@App) } }
+        }
         val red = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         runCatching {
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("actualizar", ExistingPeriodicWorkPolicy.KEEP,
@@ -35,7 +46,7 @@ class App : Application() {
         }
     }
 
-    companion object { const val CANAL = "partidos" }
+    companion object { const val CANAL = "partidos"; const val CANAL_GOLES = "goles"; const val CANAL_SEGUIMIENTO = "seguimiento" }
 }
 
 /** Gustos y pronósticos del usuario. Todo queda en el teléfono. */
@@ -45,10 +56,17 @@ class Gustos(c: Context) {
     val pronosticos = MutableStateFlow(deTexto(p.getString("pronosticos", "[]")!!).associateBy { it.clave })
     val tema = MutableStateFlow(p.getInt("tema", 0))
     val avisos = MutableStateFlow(p.getBoolean("avisos", false))
+    /** Qué se avisa: las cuatro clases en vivo y, con 16, el pronóstico del día. */
+    val clases = MutableStateFlow(p.getInt("clases", 31))
+    /** Partidos sueltos marcados con la campana: "local>visita>día". */
+    val campanas = MutableStateFlow(p.getStringSet("campanas", emptySet())!!.toSet())
     var revisado: Long get() = p.getLong("revisado", 0); set(v) = p.edit { putLong("revisado", v) }
     var avisados: Set<String> get() = p.getStringSet("avisados", emptySet())!!; set(v) = p.edit { putStringSet("avisados", v) }
 
     fun alternar(clave: String) { favoritos.value = favoritos.value.let { if (clave in it) it - clave else it + clave }; p.edit { putStringSet("favoritos", favoritos.value) } }
+    fun ponerClase(bit: Int, si: Boolean) { clases.value = if (si) clases.value or bit else clases.value and bit.inv(); p.edit { putInt("clases", clases.value) } }
+    fun alternarCampana(k: String) { campanas.value = campanas.value.let { if (k in it) it - k else it + k }; p.edit { putStringSet("campanas", campanas.value) } }
+    fun limpiarCampanas() { val hoy = LocalDate.now().toEpochDay(); campanas.value = campanas.value.filter { it.substringAfterLast('>').toLong() >= hoy - 2 }.toSet(); p.edit { putStringSet("campanas", campanas.value) } }
     fun guardar(x: Pronostico) { pronosticos.value += x.clave to x; escribir() }
     fun borrar(clave: String) { pronosticos.value -= clave; escribir() }
     private fun escribir() = p.edit { putString("pronosticos", aTexto(pronosticos.value.values)) }
@@ -87,13 +105,13 @@ class Repositorio(private val app: Context) {
 class Actualizador(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     override suspend fun doWork(): Result {
         val repo = (applicationContext as App).repo
-        repo.actualizar(); avisar(repo)
+        repo.actualizar(); avisar(repo); runCatching { Vivos.planear(applicationContext as App) }
         return if (repo.sincro.value == Sincro.SIN_RED && runAttemptCount < 2) Result.retry() else Result.success()
     }
 
     private fun avisar(repo: Repositorio) {
         val c = applicationContext; val e = repo.estado.value ?: return
-        if (!repo.gustos.avisos.value) return
+        if (!repo.gustos.avisos.value || repo.gustos.clases.value and 16 == 0) return
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val ahora = System.currentTimeMillis() / 1000; val fav = repo.gustos.favoritos.value
         for (p in e.partidos) {

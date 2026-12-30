@@ -1,9 +1,5 @@
 package com.fuchibol.app.ui
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -175,8 +171,7 @@ fun Jugar(vm: Modelo, c: Cruce) {
 
 @Composable
 fun Ajustes(vm: Modelo) {
-    val e = LocalEstado.current; val gu = vm.repo.gustos; val tema by gu.tema.collectAsStateWithLifecycle(); val avisos by gu.avisos.collectAsStateWithLifecycle(); val fav by gu.favoritos.collectAsStateWithLifecycle(); val s by vm.repo.sincro.collectAsStateWithLifecycle()
-    val pedir = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { gu.ponerAvisos(it) }
+    val e = LocalEstado.current; val gu = vm.repo.gustos; val tema by gu.tema.collectAsStateWithLifecycle(); val fav by gu.favoritos.collectAsStateWithLifecycle(); val s by vm.repo.sincro.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().cancha().statusBarsPadding()) { BarraArriba("Ajustes", vm::volver) }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
@@ -184,11 +179,8 @@ fun Ajustes(vm: Modelo) {
                 for (k in fav.sortedBy { e.nombre(it) }) Row(Modifier.fillMaxWidth().tocar { vm.ir(Ruta.Equipo(k)) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Escudo(k, 28.dp); Spacer(Modifier.width(10.dp)); Text(e.nombre(k), style = T.medio) }
                 if (fav.isEmpty()) Text("Elige los tuyos para verlos primero en Partidos.", color = C.suave)
                 Spacer(Modifier.height(10.dp)); BotonLinea(if (fav.isEmpty()) "Elegir equipos" else "Agregar o quitar", Modifier.fillMaxWidth(), R.drawable.ic_estrella) { vm.ir(Ruta.Elegir(2)) }
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp).tocar(Role.Switch) { cambiarAvisos(avisos, gu, pedir::launch) }, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text("Avisarme cuando jueguen", style = T.medio); Text("Un aviso el día del partido, con el pronóstico.", style = T.nota, color = C.suave) }
-                    Switch(avisos, { cambiarAvisos(avisos, gu, pedir::launch) }, colors = SwitchDefaults.colors(checkedTrackColor = C.local, checkedThumbColor = C.hoja))
-                }
             }
+            SeccionAvisos(vm)
             Seccion("Apariencia") { Pestanas(listOf("Automática", "Día", "Noche"), tema) { gu.ponerTema(it) } }
             Seccion("Resultados") {
                 val u = gu.revisado
@@ -201,12 +193,10 @@ fun Ajustes(vm: Modelo) {
                 Text("Cada equipo tiene un nivel de fuerza, ataque y defensa que cambia después de cada partido. Con eso, su forma reciente y la localía, el modelo calcula la probabilidad de cada resultado y de cada marcador.")
                 Spacer(Modifier.height(10.dp)); Text("En pruebas con partidos que no conocía acertó el resultado en 61% de los partidos de selecciones y en 50% de los de clubes. Cuando dice 70%, pasa cerca de 7 de cada 10 veces.")
                 Spacer(Modifier.height(10.dp)); Text("No sabe de lesiones, alineaciones ni fichajes recientes. Son estimaciones, no consejos para apostar.")
-                Spacer(Modifier.height(14.dp)); Text("Datos: football-data.co.uk, datahub.io, openfootball, martj42/international_results y Transfermarkt. Banderas: flag-icons. Letra: Saira, de Omnibus-Type. Fuchibol no tiene relación con ningún club ni liga.", style = T.nota, color = C.suave)
-                Spacer(Modifier.height(8.dp)); Text("Fuchibol 1.0", style = T.nota, color = C.suave)
+                Spacer(Modifier.height(14.dp)); Text("Datos: football-data.co.uk, ESPN (marcadores en vivo y Liga BetPlay), datahub.io, openfootball, martj42/international_results y Transfermarkt. Banderas: flag-icons. Letra: Saira, de Omnibus-Type. Fuchibol no tiene relación con ningún club ni liga.", style = T.nota, color = C.suave)
+                Spacer(Modifier.height(8.dp)); Text("Fuchibol 1.1", style = T.nota, color = C.suave)
             }
             Spacer(Modifier.height(24.dp))
         }
     }
 }
-
-private fun cambiarAvisos(hay: Boolean, g: com.fuchibol.app.Gustos, pedir: (String) -> Unit) { if (!hay && Build.VERSION.SDK_INT >= 33) pedir(Manifest.permission.POST_NOTIFICATIONS) else g.ponerAvisos(!hay) }

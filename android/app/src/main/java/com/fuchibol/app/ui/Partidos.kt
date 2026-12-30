@@ -50,6 +50,8 @@ fun Partidos(vm: Modelo) {
     val elegido = vm.dia?.takeIf { it in porDia } ?: dias.firstOrNull { it >= hoy } ?: dias.lastOrNull()
     val lista by produceState<List<Renglon>?>(null, e, elegido) { value = withContext(Dispatchers.Default) { renglones(e, porDia[elegido].orEmpty()) } }
 
+    SeguirMarcadores(elegido == hoy && lista.orEmpty().any { !it.p.jugado })
+
     Column(Modifier.fillMaxSize()) {
         Cabecera("FUCHIBOL", vm) { if (elegido != null) TiraDias(dias, elegido, hoy) { vm.dia = it } }
         PullToRefreshBox(vm.pedido, vm::actualizar, Modifier.fillMaxSize()) {
@@ -111,7 +113,7 @@ private fun TiraDias(dias: List<LocalDate>, elegido: LocalDate, hoy: LocalDate, 
 
 @Composable
 private fun Estelar(r: Renglon, mio: Boolean, alTocar: () -> Unit) {
-    val e = LocalEstado.current; val p = r.p; val l = e.ligas.getValue(p.div); val q = pct3(r.pred!!)
+    val e = LocalEstado.current; val p = r.p; val l = e.ligas.getValue(p.div); val q = pct3(r.pred!!); val vivo = enVivo(p)
     Column(Modifier.fillMaxWidth().background(C.hoja).tocar(alTocar = alTocar).padding(bottom = 14.dp)) {
         Column(Modifier.fillMaxWidth().cancha(true).padding(16.dp, 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("${if (mio) "Tu equipo" else "Partido destacado"} · ${l.nombre}", style = T.chico, color = C.cal)
@@ -119,8 +121,8 @@ private fun Estelar(r: Renglon, mio: Boolean, alTocar: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Lado(p.local, Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Tablero("${r.marcador!!.local}", "${r.marcador.visita}", 46)
-                    Spacer(Modifier.height(6.dp)); Text(p.hora(ZONA) ?: "Hora por definir", style = T.dorsal(18, FontWeight.Bold), color = C.cal)
+                    if (vivo != null) Tablero("${vivo.local.goles}", "${vivo.visita.goles}", 46, color = C.cal) else Tablero("${r.marcador!!.local}", "${r.marcador.visita}", 46)
+                    Spacer(Modifier.height(6.dp)); Text(vivo?.minuto ?: p.hora(ZONA) ?: "Hora por definir", style = T.dorsal(18, FontWeight.Bold), color = C.cal)
                 }
                 Lado(p.visita, Modifier.weight(1f))
             }
@@ -155,17 +157,20 @@ private fun CabezaLiga(bandera: String?, nombre: String, pais: String) {
 
 @Composable
 fun FilaPartido(r: Renglon, alTocar: () -> Unit) {
+    val vivo = enVivo(r.p)
     val e = LocalEstado.current; val p = r.p; val q = r.pred?.let(::pct3); val real = if (p.jugado) signoDe(p.gl!!, p.gv!!) else null
     val pasado = !p.jugado && (p.inicio ?: (p.dia * 86400L + 86400)) < System.currentTimeMillis() / 1000 - 7200
     Row(Modifier.fillMaxWidth().background(C.hoja).tocar(alTocar = alTocar).padding(start = 0.dp, end = 14.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(60.dp), Alignment.Center) {
             if (p.jugado) Text("Final", style = T.chico, color = C.suave)
+            else if (vivo != null) Minuto(vivo, if (vivo.terminado) C.suave else C.local, if (vivo.minuto.length > 6) 15 else 18)
             else Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(p.hora(ZONA) ?: "–", style = T.dorsal(18, FontWeight.Bold)); if (p.aplazado) Text("Aplazado", style = T.chico, color = C.suave) else if (pasado) Text("sin dato", style = T.chico, color = C.suave) }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             for ((t, k) in listOf(p.local to 0, p.visita to 2)) Row(verticalAlignment = Alignment.CenterVertically) {
                 Escudo(t, 24.dp); Spacer(Modifier.width(9.dp))
                 Text(e.nombre(t), style = if (real == k || (real == null && r.pred != null && r.pred.indices.maxBy { r.pred[it] } == k)) T.fuerte else T.normal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (vivo != null) Text("${if (k == 0) vivo.local.goles else vivo.visita.goles}", style = T.dorsal(22), color = if (vivo.terminado) C.tinta else C.local, modifier = Modifier.padding(horizontal = 10.dp))
                 if (p.jugado) Text("${if (k == 0) p.gl else p.gv}", style = T.dorsal(22), modifier = Modifier.padding(horizontal = 10.dp))
             }
         }

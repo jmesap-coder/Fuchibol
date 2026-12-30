@@ -54,8 +54,10 @@ class Estado(
     fun plantel(div: String): List<String> {
         val l = ligas.getValue(div); val u = l.ultima ?: return emptyList()
         val conCalendario = partidos.filter { it.div == div && !it.jugado }.flatMap { listOf(it.local, it.visita) }.toSet()
-        if (conCalendario.size >= 10) return conCalendario.filter { it in motor.clubes }.sortedBy { nombre(it) }
-        return l.plantel.filter { (t, f) -> u - f <= 75 && motor.clubes[t]?.div == div }.keys.sortedBy { nombre(it) }
+        val recientes = l.plantel.filter { (t, f) -> u - f <= 75 && motor.clubes[t]?.div == div }.keys
+        // un calendario a medias (solo la primera fecha) no puede dejar equipos por fuera
+        val claves = if (conCalendario.size >= 10 && conCalendario.size >= recientes.size) conCalendario else recientes + conCalendario
+        return claves.filter { it in motor.clubes }.sortedBy { nombre(it) }
     }
 
     fun predecir(p: Partido): Prediccion = motor.predecir(p.dia, p.div, p.local, p.visita)
@@ -83,10 +85,12 @@ class Estado(
             val fd = bajados.footballData.flatMap { t -> intentar { lector.footballData(t) } }.filter { it.div in motor.ligas }
             val dh = bajados.datahub.flatMap { (div, t) -> intentar { lector.footballData(t, div) } }
             val of = bajados.openfootball.flatMap { (div, t) -> intentar { lector.openfootball(t, div) } }
+            val ids = Json.parseToJsonElement(leer("espn.json")).jsonObject.getValue("equipos").jsonObject.mapValues { it.value.jsonPrimitive.content }
+            val esp = bajados.espn.flatMap { t -> intentar { lector.espn(t, "COL", ids) } }
             val semillas = Fuentes.SEMILLAS.flatMap { (f, div) -> lector.openfootball(leer("semilla/$f"), div) }
             val copia = Fuentes.DATAHUB.values.flatMap { lector.footballData(leer("semilla/dh_$it.csv"), it) }
             val fijo = lector.semilla(leer("semilla/historico.tsv"))
-            val partidos = unir(listOf(fd, dh, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
+            val partidos = unir(listOf(fd, dh, esp, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
 
             val jugados = ArrayList<Jugado>(60000); val registros = ArrayList<Registro>()
             leerHistorial(leer("historial_clubes.tsv"), jugados)
@@ -129,5 +133,5 @@ class Estado(
     }
 }
 
-class Bajados(val footballData: List<String> = emptyList(), val openfootball: List<Pair<String, String>> = emptyList(), val selecciones: String? = null, val datahub: List<Pair<String, String>> = emptyList())
+class Bajados(val footballData: List<String> = emptyList(), val openfootball: List<Pair<String, String>> = emptyList(), val selecciones: String? = null, val datahub: List<Pair<String, String>> = emptyList(), val espn: List<String> = emptyList())
 val ZONA: ZoneId get() = ZoneId.systemDefault()

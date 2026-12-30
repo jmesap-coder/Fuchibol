@@ -16,8 +16,16 @@ trae los dos modelos del repositorio y descarga los resultados nuevos por su cue
 | datasets/football-datasets | Copia diaria de las 5 ligas grandes |
 | openfootball/football.json | Calendarios de temporada |
 | martj42/international_results | Selecciones |
+| ESPN (marcadores públicos, sin documentar) | Marcadores en vivo y Liga BetPlay |
 
-La Liga BetPlay tiene su propia regresión, entrenada con openfootball/south-america. Sus resultados llegan hasta mayo de 2025.
+La Liga BetPlay tiene su propia regresión, entrenada con openfootball/south-america hasta mayo de 2025. De ahí en adelante los resultados vienen de ESPN.
+
+## Avisos en vivo
+
+`vivo/Seguidor.kt` busca los partidos de hoy y mañana de los equipos favoritos o marcados con la campana, y pone una alarma exacta un minuto
+antes del primero. La alarma inicia un servicio en primer plano que consulta cada 20 segundos (40 con datos móviles) y se apaga al terminar.
+`vivo/Vivo.kt` compara cada lectura con lo ya contado y decide los avisos; `VivoTest` lo prueba con partidos reales.
+`herramientas/espn.py` relaciona los equipos de ESPN con los de la app. Hay que correrlo después de `exportar.py`.
 
 ## Compilar
 

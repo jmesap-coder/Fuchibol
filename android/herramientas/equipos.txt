@@ -269,7 +269,7 @@ Pereira|Deportivo Pereira|PER|L ro ye|Deportivo Pereira
 Envigado|Envigado|ENV|L na ve|Envigado FC
 Fortaleza CEIF|Fortaleza|FOR|L az ro|Fortaleza FC
 Medellin|Independiente Medellín|DIM|L ro az|Independiente Medellín
-La Equidad|La Equidad|EQU|L ve bl|La Equidad
+La Equidad|Internacional de Bogotá|INB|L ve bl|La Equidad;Internacional de Bogotá
 Llaneros|Llaneros|LLA|L ye na|Llaneros FC
 Millonarios|Millonarios|MIL|L az bl|Millonarios
 Once Caldas|Once Caldas|ONC|L bl ne|Once Caldas
@@ -278,6 +278,9 @@ Union Magdalena|Unión Magdalena|UMA|R az ro|Unión Magdalena
 Aguilas Doradas|Águilas Doradas|AGU|L ye ne|Águilas Doradas
 Atletico Huila|Atlético Huila|HUI|L ye ve|Atlético Huila
 Jaguares|Jaguares|JAG|L ce ve|Jaguares de Córdoba
+Cucuta|Cúcuta Deportivo|CUC|M ro ne|Cúcuta Deportivo
+Real Cartagena|Real Cartagena|CAR|L ye ve|Real Cartagena
+Deportes Quindio|Deportes Quindío|QUI|G ve ye|Deportes Quindío
 Patriotas|Patriotas|PAT|L ro ye|Patriotas Boyacá;Patriotas;Patriotas FC
 @TUR
 Galatasaray|Galatasaray|GAL|M ro ye|

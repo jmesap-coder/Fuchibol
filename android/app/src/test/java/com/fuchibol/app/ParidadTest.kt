@@ -35,7 +35,12 @@ class ParidadTest {
     }
 
     @Test fun clubesTrasResultadosNuevos() {
-        val t = System.nanoTime(); val e = Estado.construir({ if (it.startsWith("semilla/dh_")) "Date,HomeTeam,AwayTeam\n" else leerDato(it) }, Bajados()); println("construir: ${(System.nanoTime() - t) / 1000000} ms")
+        val t = System.nanoTime(); val e = Estado.construir({ n ->
+            if (n.startsWith("semilla/dh_")) "Date,HomeTeam,AwayTeam\n"
+            // la referencia de Python se sacó cuando la liga colombiana llegaba hasta mayo de 2025
+            else if (n == "semilla/historico.tsv") leerDato(n).lineSequence().filter { it.isNotEmpty() && (!it.startsWith("COL") || it.split('\t')[1] <= "2025-05-04") }.joinToString("\n")
+            else leerDato(n)
+        }, Bajados()); println("construir: ${(System.nanoTime() - t) / 1000000} ms")
         val c = par("clubes").getValue("luego").jsonArray
         println("clubes al día: ${c.size} casos, error máximo ${clubes(e.motor, c)}")
         val r = e.registros

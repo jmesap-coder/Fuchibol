@@ -31,12 +31,14 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
     val p = c.partido?.let { e.buscar(it) }; val jugado = p?.jugado == true
     val registro = remember(e, c) { p?.let { x -> e.registros.firstOrNull { it.partido == x } } }
     val r = remember(e, c) { predecir(e, c) }
+    val vivo = enVivo(p); SeguirMarcadores(p != null && !jugado && p.inicio != null && kotlin.math.abs(p.inicio - System.currentTimeMillis() / 1000) < 4 * 3600)
     // De un partido ya jugado se muestra lo que el modelo decía antes de empezar, no lo que diría hoy.
     val pred = if (jugado) registro?.p else r.p
     val titulo = if (c.div != null) e.nombreLiga(e.ligas.getValue(c.div)) else e.selecciones.torneos.firstOrNull { it.first == c.torneo }?.second ?: c.torneo
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().cancha(true).statusBarsPadding()) {
             BarraArriba(titulo, vm::volver) {
+                if (p != null && !jugado) Campana(vm, p)
                 if (!jugado) BotonIcono(R.drawable.ic_compartir, "Compartir", C.cal) {
                     val q = pct3(r.p); val m = r.marcador
                     val t = "${e.nombre(c.local)} vs. ${e.nombre(c.visita)}\n\nGana ${e.nombre(c.local)}: ${q[0]}%\nEmpate: ${q[1]}%\nGana ${e.nombre(c.visita)}: ${q[2]}%\n\nMi marcador según Fuchibol: ${m.local}-${m.visita}"
@@ -47,11 +49,12 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
                 Lado(c.local, Modifier.weight(1f).tocar { vm.ir(Ruta.Equipo(c.local)) }, 84)
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val m = if (jugado) Marcador(p.gl!!, p.gv!!, 0.0) else r.marcador
-                    Tablero("${m.local}", "${m.visita}", 58, color = if (jugado) C.cal else C.amarilla)
+                    if (vivo != null) Tablero("${vivo.local.goles}", "${vivo.visita.goles}", 58, color = C.cal) else Tablero("${m.local}", "${m.visita}", 58, color = if (jugado) C.cal else C.amarilla)
                     Spacer(Modifier.height(4.dp))
-                    Text(if (jugado) "Final" else "Pronóstico", style = T.dorsal(18, FontWeight.Bold), color = C.cal)
+                    Text(if (vivo != null) vivo.minuto else if (jugado) "Final" else "Pronóstico", style = T.dorsal(18, FontWeight.Bold), color = C.cal)
                     val f = p?.let { fechaCorta(it.fechaLocal(ZONA).toEpochDay().toInt()) + (it.hora(ZONA)?.takeIf { !jugado }?.let { h -> ", $h" } ?: "") }
-                    Text(f ?: if (c.div == null && c.sede == 0) "Cancha neutral" else "En casa de ${if (c.div == null && c.sede == -1) e.nombre(c.visita) else e.nombre(c.local)}", style = T.chico, color = C.cal, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 124.dp))
+                    if (vivo != null) Text("Pronóstico ${m.local}-${m.visita}", style = T.chico, color = C.cal)
+                    else Text(f ?: if (c.div == null && c.sede == 0) "Cancha neutral" else "En casa de ${if (c.div == null && c.sede == -1) e.nombre(c.visita) else e.nombre(c.local)}", style = T.chico, color = C.cal, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 124.dp))
                 }
                 Lado(c.visita, Modifier.weight(1f).tocar { vm.ir(Ruta.Equipo(c.visita)) }, 84)
             }
