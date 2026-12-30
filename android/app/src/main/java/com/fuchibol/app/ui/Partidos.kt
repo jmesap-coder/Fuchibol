@@ -52,9 +52,10 @@ fun Partidos(vm: Modelo) {
 
     Column(Modifier.fillMaxSize()) {
         Cabecera("FUCHIBOL", vm) { if (elegido != null) TiraDias(dias, elegido, hoy) { vm.dia = it } }
-        PullToRefreshBox(sincro == Sincro.BAJANDO, vm::actualizar, Modifier.fillMaxSize()) {
+        PullToRefreshBox(vm.pedido, vm::actualizar, Modifier.fillMaxSize()) {
             val l = lista
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+                if (sincro == Sincro.BAJANDO && !vm.pedido) item { Text("Buscando resultados nuevos…", style = T.chico, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp)) }
                 if (sincro == Sincro.SIN_RED) item { Text("Sin conexión. Estás viendo lo último que se guardó.", style = T.chico, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp)) }
                 if (l == null) return@LazyColumn
                 if (l.isEmpty()) item { Vacio("No hay partidos en el calendario", "Mientras tanto, arma tú un partido en Predecir.") }

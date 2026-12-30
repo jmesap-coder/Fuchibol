@@ -42,7 +42,9 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     init { viewModelScope.launch { runCatching { repo.cargar() }.onFailure { fallo.value = true } } }
 
     fun alAbrir() { viewModelScope.launch { runCatching { repo.actualizar() } } }
-    fun actualizar() { viewModelScope.launch { runCatching { repo.actualizar(true) } } }
+    /** Solo gira el indicador si la persona pidió actualizar; la actualización automática no distrae. */
+    var pedido by mutableStateOf(false)
+    fun actualizar() { viewModelScope.launch { pedido = true; try { runCatching { repo.actualizar(true) } } finally { pedido = false } } }
     fun ir(r: Ruta) { rutas += r }
     fun volver() { rutas.removeLastOrNull() }
     private fun <T> MutableList<T>.removeLastOrNull(): T? = if (isEmpty()) null else removeAt(size - 1)
