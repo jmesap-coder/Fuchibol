@@ -1,0 +1,87 @@
+package com.fuchibol.app.datos
+
+import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.LocalDate
+
+/** Descarga las fuentes públicas directamente desde el teléfono. No hay servidor propio ni claves. */
+class Fuentes(private val carpeta: File) {
+    class Fuente(val archivo: String, val url: String, val div: String? = null)
+    class Resumen(val cambios: Int, val bien: Int, val total: Int)
+
+    fun lista(hoy: LocalDate): List<Fuente> {
+        val a = if (hoy.monthValue >= 7) hoy.year else hoy.year - 1
+        val out = ArrayList<Fuente>()
+        val of = "https://raw.githubusercontent.com/openfootball/football.json/master"
+        val cruzada = "$a-${(a + 1) % 100}"
+        for ((f, div) in EUROPA) out += Fuente("of_${cruzada}_$f.json", "$of/$cruzada/$f.json", div)
+        for ((f, div) in ANUALES) out += Fuente("of_${hoy.year}_$f.json", "$of/${hoy.year}/$f.json", div)
+        val fd = "https://www.football-data.co.uk"
+        val t = "%02d%02d".format(a % 100, (a + 1) % 100)
+        for ((l, div) in DATAHUB) out += Fuente("dh_${t}_$div.csv", "https://raw.githubusercontent.com/datasets/football-datasets/main/datasets/$l/season-$t.csv", div)
+        for (d in PRINCIPALES) out += Fuente("fd_${t}_$d.csv", "$fd/mmz4281/$t/$d.csv")
+        for (d in EXTRAS) out += Fuente("fd_new_$d.csv", "$fd/new/$d.csv")
+        out += Fuente("fd_proximos.csv", "$fd/fixtures.csv")
+        out += Fuente("fd_proximos_extra.csv", "$fd/new_league_fixtures.csv")
+        out += Fuente(SELECCIONES, "https://raw.githubusercontent.com/martj42/international_results/master/results.csv")
+        return out
+    }
+
+    /** Pide solo lo que cambió desde la última vez. Si una fuente falla, se conserva lo que ya había. */
+    suspend fun bajar(hoy: LocalDate): Resumen = coroutineScope {
+        carpeta.mkdirs(); val cupo = Semaphore(5); val l = lista(hoy)
+        val r = l.map { f -> async(Dispatchers.IO) { cupo.withPermit { runCatching { pedir(f) }.getOrDefault(-1) } } }.awaitAll()
+        Resumen(r.count { it == 200 }, r.count { it == 200 || it == 304 }, l.size)
+    }
+
+    private fun pedir(f: Fuente): Int {
+        val destino = File(carpeta, f.archivo); val marca = File(carpeta, f.archivo + ".marca")
+        val c = URL(f.url).openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 12000; c.readTimeout = 30000
+            if (destino.exists() && marca.exists()) marca.readLines().let { m ->
+                m.getOrNull(0)?.takeIf { it.isNotEmpty() }?.let { c.setRequestProperty("If-None-Match", it) }
+                m.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let { c.setRequestProperty("If-Modified-Since", it) }
+            }
+            val codigo = c.responseCode
+            if (codigo == 200) {
+                val tmp = File(carpeta, f.archivo + ".tmp")
+                c.inputStream.use { i -> tmp.outputStream().use { i.copyTo(it) } }
+                val inicio = tmp.inputStream().use { i -> ByteArray(200).let { b -> String(b, 0, maxOf(0, i.read(b)), Charsets.ISO_8859_1) } }
+                // un portal cautivo o una página de error no debe reemplazar datos buenos
+                if ("<html" in inicio.lowercase() || "<!doctype" in inicio.lowercase()) { tmp.delete(); return -1 }
+                if (!tmp.renameTo(destino)) return -1
+                marca.writeText("${c.getHeaderField("ETag").orEmpty()}\n${c.getHeaderField("Last-Modified").orEmpty()}")
+            }
+            return codigo
+        } finally { c.disconnect() }
+    }
+
+    fun leer(): Bajados {
+        val fs = carpeta.listFiles().orEmpty().filter { it.extension == "csv" || it.extension == "json" }.sortedByDescending { it.name }
+        fun latino(f: File) = f.readText(Charsets.UTF_8).let { if ('\uFFFD' in it) f.readText(Charsets.ISO_8859_1) else it }
+        val divs = (EUROPA + ANUALES)
+        return Bajados(
+            // primero los resultados, al final los calendarios
+            fs.filter { it.name.startsWith("fd_") }.sortedBy { it.name.startsWith("fd_proximos") }.map(::latino),
+            fs.filter { it.name.startsWith("of_") }.mapNotNull { f -> divs[f.nameWithoutExtension.substringAfterLast('_')]?.let { it to f.readText() } },
+            File(carpeta, SELECCIONES).takeIf { it.exists() }?.readText(),
+            fs.filter { it.name.startsWith("dh_") }.map { it.nameWithoutExtension.substringAfterLast('_') to latino(it) },
+        )
+    }
+
+    companion object {
+        const val SELECCIONES = "selecciones.csv"
+        val EUROPA = mapOf("en.1" to "E0", "en.2" to "E1", "es.1" to "SP1", "it.1" to "I1", "de.1" to "D1", "fr.1" to "F1", "nl.1" to "N1", "pt.1" to "P1")
+        /** Copia diaria de football-data.co.uk para las cinco ligas grandes (dominio público). */
+        val DATAHUB = mapOf("premier-league" to "E0", "la-liga" to "SP1", "serie-a" to "I1", "bundesliga" to "D1", "ligue-1" to "F1")
+        val ANUALES = mapOf("br.1" to "BRA", "co.1" to "COL", "ar.1" to "ARG")
+        val PRINCIPALES = listOf("E0", "E1", "E2", "E3", "EC", "SC0", "SC1", "SC2", "SC3", "D1", "D2", "I1", "I2", "SP1", "SP2", "F1", "F2", "N1", "B1", "P1", "T1", "G1")
+        val EXTRAS = listOf("ARG", "AUT", "BRA", "CHN", "DNK", "FIN", "IRL", "JPN", "MEX", "NOR", "POL", "ROU", "RUS", "SWE", "SWZ", "USA")
+        val SEMILLAS = EUROPA.map { (f, d) -> "2026-27_$f.json" to d } + ("2026_br.1.json" to "BRA")
+    }
+}

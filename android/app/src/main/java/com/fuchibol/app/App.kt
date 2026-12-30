@@ -1,0 +1,112 @@
+package com.fuchibol.app
+
+import android.Manifest
+import android.app.*
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.work.*
+import com.fuchibol.app.datos.*
+import com.fuchibol.app.juego.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.io.File
+import java.time.LocalDate
+import java.util.concurrent.TimeUnit
+
+class App : Application() {
+    val repo by lazy { Repositorio(this) }
+
+    override fun onCreate() {
+        super.onCreate()
+        getSystemService(NotificationManager::class.java)
+            .createNotificationChannel(NotificationChannel(CANAL, "Partidos de tus equipos", NotificationManager.IMPORTANCE_DEFAULT))
+        val red = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        runCatching {
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("actualizar", ExistingPeriodicWorkPolicy.KEEP,
+                PeriodicWorkRequestBuilder<Actualizador>(8, TimeUnit.HOURS).setConstraints(red).setInitialDelay(4, TimeUnit.HOURS).build())
+        }
+    }
+
+    companion object { const val CANAL = "partidos" }
+}
+
+/** Gustos y pronósticos del usuario. Todo queda en el teléfono. */
+class Gustos(c: Context) {
+    private val p = c.getSharedPreferences("gustos", Context.MODE_PRIVATE)
+    val favoritos = MutableStateFlow(p.getStringSet("favoritos", emptySet())!!.toSet())
+    val pronosticos = MutableStateFlow(deTexto(p.getString("pronosticos", "[]")!!).associateBy { it.clave })
+    val tema = MutableStateFlow(p.getInt("tema", 0))
+    val avisos = MutableStateFlow(p.getBoolean("avisos", false))
+    var revisado: Long get() = p.getLong("revisado", 0); set(v) = p.edit { putLong("revisado", v) }
+    var avisados: Set<String> get() = p.getStringSet("avisados", emptySet())!!; set(v) = p.edit { putStringSet("avisados", v) }
+
+    fun alternar(clave: String) { favoritos.value = favoritos.value.let { if (clave in it) it - clave else it + clave }; p.edit { putStringSet("favoritos", favoritos.value) } }
+    fun guardar(x: Pronostico) { pronosticos.value += x.clave to x; escribir() }
+    fun borrar(clave: String) { pronosticos.value -= clave; escribir() }
+    private fun escribir() = p.edit { putString("pronosticos", aTexto(pronosticos.value.values)) }
+    fun ponerTema(v: Int) { tema.value = v; p.edit { putInt("tema", v) } }
+    fun ponerAvisos(v: Boolean) { avisos.value = v; p.edit { putBoolean("avisos", v) } }
+}
+
+enum class Sincro { QUIETO, BAJANDO, LISTO, SIN_RED }
+
+class Repositorio(private val app: Context) {
+    val gustos = Gustos(app)
+    val estado = MutableStateFlow<Estado?>(null)
+    val sincro = MutableStateFlow(Sincro.QUIETO)
+    private val fuentes = Fuentes(File(app.filesDir, "fuentes"))
+    private val turno = Mutex()
+
+    private fun construir() = Estado.construir({ n -> app.assets.open("datos/$n").use { it.reader().readText() } }, fuentes.leer())
+
+    suspend fun cargar() = turno.withLock { if (estado.value == null) estado.value = withContext(Dispatchers.Default) { construir() } }
+
+    /** Baja lo nuevo y rehace el estado. Sin [forzar], no molesta a las fuentes más de una vez cada tres horas. */
+    suspend fun actualizar(forzar: Boolean = false) {
+        cargar()
+        if (!forzar && System.currentTimeMillis() - gustos.revisado < 3 * 3600_000L) return
+        turno.withLock {
+            sincro.value = Sincro.BAJANDO
+            val r = withContext(Dispatchers.IO) { runCatching { fuentes.bajar(LocalDate.now()) }.getOrNull() }
+            if (r == null || r.bien == 0) { sincro.value = Sincro.SIN_RED; return }
+            if (r.cambios > 0) estado.value = withContext(Dispatchers.Default) { construir() }
+            gustos.revisado = System.currentTimeMillis(); sincro.value = Sincro.LISTO
+        }
+    }
+}
+
+/** Corre solo, unas tres veces al día y con internet: actualiza y avisa si juega un equipo favorito. */
+class Actualizador(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
+    override suspend fun doWork(): Result {
+        val repo = (applicationContext as App).repo
+        repo.actualizar(); avisar(repo)
+        return if (repo.sincro.value == Sincro.SIN_RED && runAttemptCount < 2) Result.retry() else Result.success()
+    }
+
+    private fun avisar(repo: Repositorio) {
+        val c = applicationContext; val e = repo.estado.value ?: return
+        if (!repo.gustos.avisos.value) return
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val ahora = System.currentTimeMillis() / 1000; val fav = repo.gustos.favoritos.value
+        for (p in e.partidos) {
+            val t = p.inicio ?: continue; val k = e.clave(p)
+            if (p.jugado || t !in ahora..ahora + 24 * 3600 || (p.local !in fav && p.visita !in fav) || k in repo.gustos.avisados) continue
+            val r = e.predecir(p); val q = pct3(r.p)
+            val abrir = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            val n = NotificationCompat.Builder(c, App.CANAL).setSmallIcon(R.drawable.ic_banderin).setColor(0xFF0C6B3B.toInt())
+                .setContentTitle("${e.nombre(p.local)} vs. ${e.nombre(p.visita)}, ${p.hora(ZONA)}")
+                .setContentText("Gana ${e.equipo(p.local).abr} ${q[0]}% · Empate ${q[1]}% · Gana ${e.equipo(p.visita).abr} ${q[2]}%")
+                .setContentIntent(abrir).setAutoCancel(true).build()
+            NotificationManagerCompat.from(c).notify(k.hashCode(), n)
+            repo.gustos.avisados = (repo.gustos.avisados + k).toList().takeLast(200).toSet()
+        }
+    }
+}

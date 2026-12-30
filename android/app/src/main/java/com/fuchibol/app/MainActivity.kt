@@ -1,0 +1,33 @@
+package com.fuchibol.app
+
+import android.app.Application
+import android.graphics.Color
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
+import com.fuchibol.app.ui.*
+import kotlinx.coroutines.launch
+
+class MainActivity : ComponentActivity() {
+    private val vm: Modelo by viewModels()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val inicio = installSplashScreen()
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT))
+        inicio.setKeepOnScreenCondition { vm.repo.estado.value == null && !vm.fallo.value }
+        setContent {
+            val tema by vm.repo.gustos.tema.collectAsStateWithLifecycle()
+            Tema(tema) { Aplicacion(vm) }
+        }
+    }
+
+    override fun onStart() { super.onStart(); vm.alAbrir() }
+}

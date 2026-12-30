@@ -1,0 +1,93 @@
+package com.fuchibol.app.juego
+
+import com.fuchibol.app.datos.Estado
+import com.fuchibol.app.datos.Partido
+import com.fuchibol.app.motor.Prediccion
+import java.time.LocalDate
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/** Un partido que se quiere predecir, venga del calendario o lo haya armado el usuario. */
+data class Cruce(val local: String, val visita: String, val div: String? = null, val dia: Int? = null, val sede: Int = 1, val torneo: String = "FIFA World Cup", val partido: String? = null)
+
+fun Partido.cruce(e: Estado) = Cruce(local, visita, div, dia, partido = e.clave(this))
+
+fun predecir(e: Estado, c: Cruce, hoy: LocalDate = LocalDate.now()): Prediccion {
+    val h = hoy.toEpochDay().toInt()
+    return if (c.div != null) e.motor.predecir(c.dia ?: maxOf(h, (e.ligas.getValue(c.div).ultima ?: h) + 1), c.div, c.local, c.visita)
+    else e.selecciones.predecir(c.local, c.visita, c.sede, c.torneo, c.dia ?: maxOf(h, e.selecciones.ultima + 1))
+}
+
+fun pct(x: Double): String = (x * 100).let { if (it > 0 && it < 1) "<1%" else if (it > 99 && it < 100) ">99%" else "${it.roundToInt()}%" }
+
+/** Tres porcentajes enteros que siempre suman 100. */
+fun pct3(p: DoubleArray): List<Int> {
+    val b = p.map { (it * 100).toInt() }.toIntArray()
+    p.indices.sortedByDescending { p[it] * 100 - b[it] }.take(100 - b.sum()).forEach { b[it]++ }
+    return b.toList()
+}
+
+fun dec(x: Double, n: Int = 1) = "%.${n}f".format(java.util.Locale.ROOT, x).replace('.', ',')
+private fun signo(x: Double) = (if (abs(x) < .05) "" else if (x > 0) "+" else "−") + dec(abs(x))
+
+fun titular(e: Estado, r: Prediccion): String {
+    val k = r.signo; val q = "${pct3(r.p)[k]}%"
+    if (k == 1) return "Huele a empate: es lo más probable, con $q."
+    val fav = e.nombre(if (k == 0) r.local else r.visita)
+    val t = when {
+        r.p[k] >= 0.70 -> "$fav es amplio favorito: gana $q de las veces."
+        r.p[k] >= 0.55 -> "$fav es favorito: gana $q de las veces."
+        r.p[k] >= 0.42 -> "$fav llega mejor, pero solo gana $q de las veces."
+        else -> "Partido parejo. $fav tiene una leve ventaja, con $q."
+    }
+    return if (r.alertaEmpate) "$t Ojo con el empate." else t
+}
+
+/** peso: -1 (todo a favor del visitante) a 1 (todo a favor del local). */
+class Factor(val titulo: String, val texto: String, val peso: Double)
+
+fun factores(e: Estado, c: Cruce, r: Prediccion): List<Factor> {
+    val x = r.variables; val l = e.nombre(r.local); val v = e.nombre(r.visita); val out = ArrayList<Factor>()
+    fun lado(d: Double, esc: Double) = (d / esc).coerceIn(-1.0, 1.0)
+    fun f(k: String) = x[k] ?: 0.0
+    val club = c.div != null
+    val d = r.eloLocal - r.eloVisita; val (mejor, peor) = if (d >= 0) l to v else v to l
+    out += Factor("Nivel", if (abs(d) < 15) "Llegan casi iguales en fuerza." else "$mejor está ${abs(d).roundToInt()} puntos por encima de $peor en el ranking de fuerza.", lado(d, if (club) 250.0 else 300.0))
+    if (club) {
+        val g = f("gd5_h") - f("gd5_a")
+        out += Factor("Forma", "Diferencia de gol por partido en los últimos 5: $l ${signo(f("gd5_h"))} y $v ${signo(f("gd5_a"))}.", lado(f("forma_h") - f("forma_a") + 0.25 * g, 1.2))
+        if (c.div != "COL" && abs(f("mkr_d")) > 0.02) {
+            val m = f("mkr_d")
+            out += Factor("Expectativa", "En sus partidos anteriores se esperaba más de ${if (m > 0) l else v} que de ${if (m > 0) v else l}.", lado(m, 0.5))
+        }
+        val liga = e.ligas.getValue(c.div!!)
+        out += Factor("Localía", "En ${liga.nombre} el local gana ${pct(liga.locales)} de los partidos.", lado(f("ha"), 150.0))
+    } else {
+        out += Factor("Forma", "Puntos por partido en los últimos 5: $l ${dec(f("ppg5_h"))} y $v ${dec(f("ppg5_a"))}.", lado(f("ppg5_h") - f("ppg5_a") + 0.3 * (f("gd5_h") - f("gd5_a")), 1.5))
+        if (f("svok_h") > 0 && f("svok_a") > 0) out += Factor("Plantel", "Sus 23 jugadores más valiosos: $l ${euros(f("lsv_h"))} y $v ${euros(f("lsv_a"))}.", lado(f("lsv_h") - f("lsv_a"), 1.5))
+        out += Factor("Sede", when (c.sede) { 1 -> "$l juega en casa."; -1 -> "$v juega en casa."; else -> "Cancha neutral: nadie juega en casa." }, c.sede * 0.6)
+    }
+    val n = f("cruces").toInt()
+    if (n > 0) out += Factor("Historial", "En ${if (n == 1) "su último cruce" else "sus últimos $n cruces"}, $l promedia ${signo(f("gd_cruces"))} de diferencia de gol.", lado(f("gd_cruces"), 3.0) * min(n, 5) / 5)
+    return out.sortedByDescending { abs(it.peso) }
+}
+
+private fun euros(ln: Double): String { val v = exp(ln) / 1e6; return if (v >= 1000) "${dec(v / 1000, 2)} mil M€" else "${v.roundToInt()} M€" }
+
+fun aviso(e: Estado, c: Cruce, r: Prediccion, hoy: LocalDate = LocalDate.now()): String? {
+    val h = hoy.toEpochDay().toInt()
+    if ((r.variables["previos"] ?: 99.0) < 10) return "Uno de los dos tiene muy pocos partidos registrados. Tómalo con cautela."
+    if (c.div != null) {
+        val u = e.ligas.getValue(c.div).ultima ?: return null
+        if (h - u > 30) return "Los últimos resultados de esta liga son del ${fechaLarga(u)}. Lo que pasó después no está contado."
+    }
+    return null
+}
+
+private val ES = java.util.Locale("es", "CO")
+private val LARGA = java.time.format.DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", ES)
+private val CORTA = java.time.format.DateTimeFormatter.ofPattern("d MMM yy", ES)
+fun fechaLarga(dia: Int): String = LocalDate.ofEpochDay(dia.toLong()).format(LARGA)
+fun fechaCorta(dia: Int): String = LocalDate.ofEpochDay(dia.toLong()).format(CORTA).replace(".", "")

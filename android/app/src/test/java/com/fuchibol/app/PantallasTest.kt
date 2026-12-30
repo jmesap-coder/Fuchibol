@@ -1,0 +1,61 @@
+package com.fuchibol.app
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fuchibol.app.datos.*
+import com.fuchibol.app.juego.*
+import com.fuchibol.app.ui.*
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.LocalDate
+
+/** Abre cada pantalla con los datos reales de la app y guarda cómo se ve en build/pantallas. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w400dp-h860dp-xhdpi")
+class PantallasTest {
+    @get:Rule val regla = createComposeRule()
+    private fun modelo() = Modelo(ApplicationProvider.getApplicationContext<App>()).also { m ->
+        val fin = System.currentTimeMillis() + 20000
+        while (m.repo.estado.value == null && System.currentTimeMillis() < fin) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); Thread.sleep(20) }
+    }
+
+    private fun ver(nombre: String, vm: Modelo, tema: Int = 1, antes: () -> Unit = {}) {
+        regla.setContent { Tema(tema) { Aplicacion(vm) } }
+        regla.waitForIdle(); Thread.sleep(1500); regla.waitForIdle(); antes(); regla.waitForIdle()
+        regla.onRoot().captureRoboImage("build/pantallas/$nombre.png")
+    }
+
+    private fun proximo(e: Estado) = e.partidos.first { !it.jugado && it.dia > LocalDate.now().toEpochDay() && it.div == "E0" }
+
+    @Test fun partidos() { val m = modelo(); ver("1_partidos", m) }
+    @Test fun partidosNoche() { val m = modelo(); m.repo.gustos.alternar("ENG|Arsenal"); m.dia = LocalDate.of(2026, 9, 19); ver("1b_partidos_noche", m, 2) }
+    @Test fun partido() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(proximo(e).cruce(e))); ver("2_partido", m) }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h2700dp-xhdpi") fun partidoEntero() { val m = modelo(); m.ir(Ruta.Partido(Cruce("COL|Millonarios", "COL|Atletico Nacional", "COL"))); ver("2b_partido_entero", m) }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h2300dp-xhdpi") fun seleccionesNoche() { val m = modelo(); m.ir(Ruta.Partido(Cruce("Colombia", "Argentina", sede = 0))); ver("2c_selecciones_noche", m, 2) }
+    @Test fun predecirVacio() { val m = modelo(); m.pestana = 1; ver("3_predecir", m) }
+    @Test fun predecirSelecciones() { val m = modelo(); m.pestana = 1; m.modoSeleccion = true; m.local = "Colombia"; m.visita = "Bosnia and Herzegovina"; ver("3b_predecir_sel", m) }
+    @Test fun elegir() { val m = modelo(); m.pestana = 1; m.liga = "COL"; m.ir(Ruta.Elegir(0)); ver("4_elegir", m) }
+    @Test fun tablas() { val m = modelo(); m.pestana = 2; ver("5_tablas", m) }
+    @Test fun proyeccion() { val m = modelo(); m.pestana = 2; m.vista = 1; ver("5b_proyeccion", m) { Thread.sleep(4000) } }
+    @Test fun mundo() { val m = modelo(); m.pestana = 2; m.liga = "MUNDO"; ver("5c_mundo", m) }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1500dp-xhdpi") fun equipo() { val m = modelo(); m.ir(Ruta.Equipo("ESP|Real Madrid")); ver("6_equipo", m) }
+    @Test fun copa() { val m = modelo(); m.pestana = 3; ver("7_copa", m) }
+    @Test fun copaFinal() { val m = modelo(); m.pestana = 3; val s = m.repo.estado.value!!.selecciones; var c = Copa.nueva(Copa.mejores(s)); while (c.porJugar) c = c.jugarRonda(s, kotlin.random.Random(3)); m.copa = c; ver("7b_copa_final", m) }
+    @Test fun juego() {
+        val m = modelo(); val e = m.repo.estado.value!!; val g = m.repo.gustos
+        for (p in e.partidos.filter { it.div == "E0" && it.jugado }.takeLast(4) + proximo(e)) g.guardar(Pronostico(e.clave(p), p.div, p.local, p.visita, p.dia, 2, 1, 1, 0))
+        m.pestana = 4; ver("8_juego", m)
+    }
+    @Test fun jugar() { val m = modelo(); m.ir(Ruta.Jugar(Cruce("Colombia", "Brazil", sede = 1))); ver("9_jugar", m) }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1500dp-xhdpi") fun ajustes() { val m = modelo(); m.repo.gustos.alternar("COL|Millonarios"); m.ir(Ruta.Ajustes); ver("99_ajustes", m) }
+    @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.4f) fun pantallaChicaLetraGrande() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(proximo(e).cruce(e))); ver("a_chica", m) }
+    @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f) fun listaChica() { ver("a_chica_lista", modelo()) }
+}

@@ -1,0 +1,334 @@
+# clave del modelo | nombre visible | abreviatura | patrón color1 color2 | nombres en openfootball (;)
+# patrones: L liso, R rayas, H aros, M mitades, B banda, F franja horizontal, V franja vertical, G mangas de otro color
+@ENG
+Arsenal|Arsenal|ARS|G ro bl|Arsenal FC
+Aston Villa|Aston Villa|AVL|G gr ce|Aston Villa FC
+Bournemouth|Bournemouth|BOU|R ro ne|AFC Bournemouth
+Brentford|Brentford|BRE|R ro bl|Brentford FC
+Brighton|Brighton|BHA|R az bl|Brighton & Hove Albion FC
+Chelsea|Chelsea|CHE|L az bl|Chelsea FC
+Coventry|Coventry|COV|L ce bl|Coventry City FC
+Crystal Palace|Crystal Palace|CRY|R az ro|Crystal Palace FC
+Everton|Everton|EVE|L az bl|Everton FC
+Fulham|Fulham|FUL|L bl ne|Fulham FC
+Hull|Hull City|HUL|R na ne|Hull City AFC
+Ipswich|Ipswich|IPS|G az bl|Ipswich Town FC
+Leeds|Leeds|LEE|L bl ye|Leeds United FC
+Liverpool|Liverpool|LIV|L ro bl|Liverpool FC
+Man City|Manchester City|MCI|L ce bl|Manchester City FC
+Man United|Manchester United|MUN|L ro bl|Manchester United FC
+Newcastle|Newcastle|NEW|R ne bl|Newcastle United FC
+Nott'm Forest|Nottingham Forest|NFO|L ro bl|Nottingham Forest FC
+Sunderland|Sunderland|SUN|R ro bl|Sunderland AFC
+Tottenham|Tottenham|TOT|L bl am|Tottenham Hotspur FC
+Birmingham|Birmingham|BIR|L az bl|Birmingham City FC
+Blackburn|Blackburn|BLB|M az bl|Blackburn Rovers FC
+Bolton|Bolton|BOL|L bl am|Bolton Wanderers FC
+Bristol City|Bristol City|BRC|L ro bl|Bristol City FC
+Burnley|Burnley|BUR|G gr ce|Burnley FC
+Cardiff|Cardiff|CAR|L az bl|Cardiff City FC
+Charlton|Charlton|CHA|L ro bl|Charlton Athletic FC
+Derby|Derby County|DER|L bl ne|Derby County FC
+Lincoln|Lincoln City|LIN|R ro bl|Lincoln City FC
+Middlesbrough|Middlesbrough|MID|F ro bl|Middlesbrough FC
+Millwall|Millwall|MIL|L am bl|Millwall FC
+Norwich|Norwich|NOR|L ye ve|Norwich City FC
+Portsmouth|Portsmouth|POR|L az bl|Portsmouth FC
+Preston|Preston|PNE|L bl am|Preston North End FC
+QPR|QPR|QPR|H az bl|Queens Park Rangers FC
+Sheffield United|Sheffield United|SHU|R ro bl|Sheffield United FC
+Southampton|Southampton|SOU|R ro bl|Southampton FC
+Stoke|Stoke City|STK|R ro bl|Stoke City FC
+Swansea|Swansea|SWA|L bl ne|Swansea City AFC
+Watford|Watford|WAT|L ye ne|Watford FC
+West Brom|West Brom|WBA|R am bl|West Bromwich Albion FC
+West Ham|West Ham|WHU|G gr ce|West Ham United FC
+Wolves|Wolverhampton|WOL|L na ne|Wolverhampton Wanderers FC
+Wrexham|Wrexham|WRE|L ro bl|Wrexham AFC
+Leicester|Leicester|LEI|L az bl|
+Sheffield Weds|Sheffield Wednesday|SHW|R az bl|
+@ESP
+Alaves|Alavés|ALA|R az bl|Deportivo Alavés
+Ath Bilbao|Athletic Club|ATH|R ro bl|Athletic Club
+Ath Madrid|Atlético de Madrid|ATM|R ro bl|Club Atlético de Madrid
+Barcelona|Barcelona|BAR|R az gr|FC Barcelona
+Betis|Real Betis|BET|R ve bl|Real Betis Balompié
+Celta|Celta|CEL|L ce bl|RC Celta de Vigo
+Elche|Elche|ELC|F bl ve|Elche CF
+Espanol|Espanyol|ESP|R az bl|RCD Espanyol de Barcelona
+Getafe|Getafe|GET|L az bl|Getafe CF
+La Coruna|Deportivo La Coruña|DEP|R az bl|RC Deportivo La Coruña
+Levante|Levante|LEV|R gr az|Levante UD
+Malaga|Málaga|MLG|R ce bl|Málaga CF
+Osasuna|Osasuna|OSA|G ro am|CA Osasuna
+Real Madrid|Real Madrid|RMA|L bl ye|Real Madrid CF
+Santander|Racing de Santander|RAC|L bl ve|Real Racing Club de Santander
+Sevilla|Sevilla|SEV|L bl ro|Sevilla FC
+Sociedad|Real Sociedad|RSO|R az bl|Real Sociedad de Fútbol
+Valencia|Valencia|VAL|L bl ne|Valencia CF
+Vallecano|Rayo Vallecano|RAY|B bl ro|Rayo Vallecano de Madrid
+Villarreal|Villarreal|VIL|L ye az|Villarreal CF
+Girona|Girona|GIR|R ro bl|
+Mallorca|Mallorca|MLL|L ro ne|
+Las Palmas|Las Palmas|LPA|L ye az|
+Leganes|Leganés|LEG|R az bl|
+Valladolid|Valladolid|VLL|R mo bl|
+Granada|Granada|GRA|H ro bl|
+Cadiz|Cádiz|CAD|L ye az|
+Oviedo|Oviedo|OVI|L az bl|
+Sp Gijon|Sporting de Gijón|SPG|R ro bl|
+Almeria|Almería|ALM|R ro bl|
+Cordoba|Córdoba|COR|R bl ve|
+Castellon|Castellón|CAS|R ne bl|
+Sociedad B|Real Sociedad B|RSB|R az bl|
+@ITA
+Atalanta|Atalanta|ATA|R az ne|Atalanta BC
+Bologna|Bologna|BOL|R ro am|Bologna FC 1909
+Cagliari|Cagliari|CAG|M ro am|Cagliari Calcio
+Como|Como|COM|L az bl|Como 1907
+Fiorentina|Fiorentina|FIO|L mo bl|ACF Fiorentina
+Frosinone|Frosinone|FRO|L ye az|Frosinone Calcio
+Genoa|Genoa|GEN|M ro am|Genoa CFC
+Inter|Inter|INT|R az ne|FC Internazionale Milano
+Juventus|Juventus|JUV|R ne bl|Juventus FC
+Lazio|Lazio|LAZ|L ce bl|SS Lazio
+Lecce|Lecce|LEC|R ye ro|US Lecce
+Milan|Milan|MIL|R ro ne|AC Milan
+Monza|Monza|MON|V ro bl|AC Monza
+Napoli|Napoli|NAP|L ce bl|SSC Napoli
+Parma|Parma|PAR|L bl ne|Parma Calcio 1913
+Roma|Roma|ROM|L gr ye|AS Roma
+Sassuolo|Sassuolo|SAS|R ve ne|US Sassuolo Calcio
+Torino|Torino|TOR|L gr bl|Torino FC
+Udinese|Udinese|UDI|R bl ne|Udinese Calcio
+Venezia|Venezia|VEN|L ne na|Venezia FC
+Verona|Verona|VER|L am ye|
+Cremonese|Cremonese|CRE|R ro gi|
+Empoli|Empoli|EMP|L az bl|
+Palermo|Palermo|PAL|L rs ne|
+Sampdoria|Sampdoria|SAM|F az bl|
+Pisa|Pisa|PIS|R az ne|
+@GER
+Augsburg|Augsburgo|AUG|V bl ro|FC Augsburg
+Bayern Munich|Bayern Múnich|BAY|L ro bl|FC Bayern München
+Dortmund|Borussia Dortmund|BVB|L ye ne|Borussia Dortmund
+Ein Frankfurt|Eintracht Fráncfort|SGE|L ne ro|Eintracht Frankfurt
+Elversberg|Elversberg|ELV|L bl ne|SV 07 Elversberg
+FC Koln|Colonia|KOE|L bl ro|1. FC Köln
+Freiburg|Friburgo|FRE|L ro ne|SC Freiburg
+Hamburg|Hamburgo|HSV|L bl az|Hamburger SV
+Hoffenheim|Hoffenheim|HOF|L az bl|TSG 1899 Hoffenheim
+Leverkusen|Bayer Leverkusen|B04|L ro ne|Bayer 04 Leverkusen
+M'gladbach|Mönchengladbach|BMG|L bl ne|Borussia Mönchengladbach
+Mainz|Mainz 05|M05|L ro bl|1. FSV Mainz 05
+Paderborn|Paderborn|SCP|L az ne|SC Paderborn 07
+RB Leipzig|RB Leipzig|RBL|G bl ro|RB Leipzig
+Schalke 04|Schalke 04|S04|L az bl|FC Schalke 04
+Stuttgart|Stuttgart|VFB|F bl ro|VfB Stuttgart
+Union Berlin|Union Berlin|FCU|L ro bl|1. FC Union Berlin
+Werder Bremen|Werder Bremen|SVW|L ve bl|SV Werder Bremen
+Wolfsburg|Wolfsburgo|WOB|L ve bl|
+Hertha|Hertha Berlín|BSC|R az bl|
+St Pauli|St. Pauli|STP|L ma bl|
+Heidenheim|Heidenheim|FCH|L ro az|
+Bochum|Bochum|BOC|L az bl|
+Hannover|Hannover 96|H96|L ro ne|
+Nurnberg|Núremberg|FCN|L gr ne|
+@FRA
+Angers|Angers|ANG|R ne bl|Angers SCO
+Auxerre|Auxerre|AUX|L bl az|AJ Auxerre
+Brest|Brest|BRE|L ro bl|Stade Brestois 29
+Le Havre|Le Havre|HAC|M ce am|Le Havre AC
+Le Mans|Le Mans|LEM|L ro ye|Le Mans FC
+Lens|Lens|LEN|R ro ye|Racing Club de Lens
+Lille|Lille|LIL|L ro am|Lille OSC
+Lorient|Lorient|LOR|L na ne|FC Lorient
+Lyon|Lyon|OL|L bl ro|Olympique Lyonnais
+Marseille|Marsella|OM|L bl ce|Olympique de Marseille
+Monaco|Mónaco|ASM|B ro bl|AS Monaco FC
+Nice|Niza|NIC|R ro ne|OGC Nice
+Paris FC|Paris FC|PFC|L am ce|Paris FC
+Paris SG|París Saint-Germain|PSG|V am ro|Paris Saint-Germain FC
+Rennes|Rennes|REN|L ro ne|Stade Rennais FC 1901
+Strasbourg|Estrasburgo|STR|L az bl|RC Strasbourg Alsace
+Toulouse|Toulouse|TFC|L mo bl|Toulouse FC
+Troyes|Troyes|TRO|L az bl|ES Troyes AC
+St Etienne|Saint-Étienne|STE|L ve bl|
+Nantes|Nantes|NAN|L ye ve|
+Reims|Reims|REI|G ro bl|
+Montpellier|Montpellier|MON|L am na|
+Metz|Metz|MET|L gr bl|
+@NED
+AZ Alkmaar|AZ Alkmaar|AZ|L ro bl|AZ
+Ajax|Ajax|AJA|V bl ro|AFC Ajax
+Cambuur|Cambuur|CAM|L ye az|SC Cambuur-Leeuwarden
+Den Haag|ADO Den Haag|ADO|R ve ye|ADO Den Haag
+Excelsior|Excelsior|EXC|R ne ro|SBV Excelsior
+Feyenoord|Feyenoord|FEY|M ro bl|Feyenoord Rotterdam
+For Sittard|Fortuna Sittard|FOR|L ye ve|Fortuna Sittard
+Go Ahead Eagles|Go Ahead Eagles|GAE|L ro ye|Go Ahead Eagles
+Groningen|Groningen|GRO|V bl ve|FC Groningen
+Heerenveen|Heerenveen|HEE|R az bl|SC Heerenveen
+Nijmegen|NEC Nimega|NEC|L ro ve|NEC
+PSV Eindhoven|PSV|PSV|R ro bl|PSV
+Sparta Rotterdam|Sparta Róterdam|SPA|R ro bl|Sparta Rotterdam
+Telstar|Telstar|TEL|L bl az|Telstar 1963
+Twente|Twente|TWE|L ro bl|FC Twente '65
+Utrecht|Utrecht|UTR|M ro bl|FC Utrecht
+Willem II|Willem II|WIL|R ro az|Willem II Tilburg
+Zwolle|PEC Zwolle|ZWO|F bl az|PEC Zwolle
+@POR
+Academico Viseu|Académico de Viseu|ACV|L ne bl|Académico de Viseu FC
+Alverca|Alverca|ALV|L az ro|FC Alverca
+Arouca|Arouca|ARO|L ye az|FC Arouca
+Benfica|Benfica|BEN|L ro bl|Sport Lisboa e Benfica
+Casa Pia|Casa Pia|CPI|L ne bl|Casa Pia AC
+Estoril|Estoril|EST|L ye az|GD Estoril Praia
+Estrela|Estrela da Amadora|EAM|R ro ve|CF Estrela da Amadora
+Famalicao|Famalicão|FAM|L bl az|FC Famalicão
+Gil Vicente|Gil Vicente|GIL|L ro az|Gil Vicente FC
+Guimaraes|Vitória Guimarães|VSC|L bl ne|Vitória Guimarães
+Maritimo|Marítimo|MAR|R ve ro|CS Marítimo
+Moreirense|Moreirense|MOR|R ve bl|Moreirense FC
+Nacional|Nacional|NAC|R ne bl|CD Nacional
+Porto|Porto|FCP|R az bl|FC Porto
+Rio Ave|Rio Ave|RAV|R ve bl|Rio Ave FC
+Santa Clara|Santa Clara|STC|L ro bl|CD Santa Clara
+Sp Braga|Braga|SCB|G ro bl|Sporting Clube de Braga
+Sp Lisbon|Sporting CP|SCP|H ve bl|Sporting Clube de Portugal
+@BRA
+Athletico-PR|Athletico Paranaense|CAP|R ro ne|CA Paranaense
+Atletico GO|Atlético Goianiense|ACG|R ro ne|
+Atletico-MG|Atlético Mineiro|CAM|R ne bl|CA Mineiro
+Bahia|Bahia|BAH|L bl az|EC Bahia
+Botafogo RJ|Botafogo|BOT|R ne bl|Botafogo FR
+Bragantino|Bragantino|RBB|L bl ro|RB Bragantino
+Ceara|Ceará|CEA|R ne bl|Ceará SC
+Chapecoense-SC|Chapecoense|CHA|L ve bl|Chapecoense AF
+Corinthians|Corinthians|COR|L bl ne|SC Corinthians Paulista
+Coritiba|Coritiba|CFC|F bl ve|Coritiba FBC
+Criciuma|Criciúma|CRI|R ye ne|
+Cruzeiro|Cruzeiro|CRU|L az bl|Cruzeiro EC
+Cuiaba|Cuiabá|CUI|L ye ve|
+Flamengo RJ|Flamengo|FLA|H ro ne|CR Flamengo
+Fluminense|Fluminense|FLU|R gr ve|Fluminense FC
+Fortaleza|Fortaleza|FOR|R az ro|Fortaleza EC
+Gremio|Grêmio|GRE|R ce ne|Grêmio FBPA
+Internacional|Internacional|INT|L ro bl|SC Internacional
+Juventude|Juventude|JUV|R ve bl|EC Juventude
+Mirassol|Mirassol|MIR|L ye ve|Mirassol FC
+Palmeiras|Palmeiras|PAL|L ve bl|SE Palmeiras
+Remo|Remo|REM|L am bl|Clube do Remo
+Santos|Santos|SAN|L bl ne|Santos FC
+Sao Paulo|São Paulo|SAO|F bl ro|São Paulo FC
+Sport Recife|Sport Recife|SPT|H ro ne|SC Recife
+Vasco|Vasco da Gama|VAS|B ne bl|CR Vasco da Gama
+Vitoria|Vitória|VIT|H ro ne|EC Vitória
+@ARG
+Aldosivi|Aldosivi|ALD|R ve ye|Aldosivi
+Argentinos Jrs|Argentinos Juniors|ARG|L ro bl|Argentinos Juniors
+Atl. Tucuman|Atlético Tucumán|ATU|R ce bl|Atlético Tucumán
+Banfield|Banfield|BAN|R ve bl|Banfield
+Barracas Central|Barracas Central|BAR|R ro bl|Barracas Central
+Belgrano|Belgrano|BEL|L ce ne|Belgrano de Córdoba
+Boca Juniors|Boca Juniors|BOC|F az ye|Boca Juniors
+Central Cordoba|Central Córdoba|CCO|R ne bl|Central Córdoba SdE
+Defensa y Justicia|Defensa y Justicia|DYJ|L ye ve|Defensa y Justicia
+Dep. Riestra|Deportivo Riestra|RIE|L ne bl|Deportivo Riestra
+Estudiantes L.P.|Estudiantes|EST|R ro bl|Estudiantes
+Gimnasia L.P.|Gimnasia La Plata|GIM|F bl am|Gimnasia de La Plata
+Godoy Cruz|Godoy Cruz|GOD|L az bl|Godoy Cruz
+Huracan|Huracán|HUR|L bl ro|Huracán
+Ind. Rivadavia|Independiente Rivadavia|IRV|L az bl|Independiente Rivadavia
+Independiente|Independiente|IND|L ro bl|Independiente
+Instituto|Instituto|INS|R ro bl|Instituto de Córdoba
+Lanus|Lanús|LAN|L gr bl|Lanús
+Newells Old Boys|Newell's Old Boys|NOB|M ro ne|Newell's Old Boys
+Platense|Platense|PLA|F bl mr|Platense
+Racing Club|Racing Club|RAC|R ce bl|Racing Club
+River Plate|River Plate|RIV|B bl ro|River Plate
+Rosario Central|Rosario Central|CEN|R az ye|Rosario Central
+San Lorenzo|San Lorenzo|SLO|R az ro|San Lorenzo
+San Martin S.J.|San Martín de San Juan|SMA|R ve ne|San Martín de San Juan
+Sarmiento Junin|Sarmiento|SAR|L ve bl|Sarmiento de Junín
+Talleres Cordoba|Talleres|TAL|R am bl|Talleres de Córdoba
+Tigre|Tigre|TIG|F az ro|Tigre
+Union de Santa Fe|Unión de Santa Fe|UNI|R ro bl|Unión de Santa Fe
+Velez Sarsfield|Vélez Sarsfield|VEL|L bl az|Vélez Sarsfield
+@COL
+Alianza FC|Alianza FC|ALI|L ye ne|Alianza FC;Alianza Petrolera
+America de Cali|América de Cali|AME|L ro bl|América de Cali
+Bucaramanga|Atlético Bucaramanga|BUC|L ye ve|Atlético Bucaramanga
+Junior|Junior|JUN|R ro bl|Atlético Junior
+Atletico Nacional|Atlético Nacional|NAL|R ve bl|Atlético Nacional
+Boyaca Chico|Boyacá Chicó|CHI|R az bl|Boyacá Chicó
+Tolima|Deportes Tolima|TOL|L gr ye|Deportes Tolima
+Deportivo Cali|Deportivo Cali|CAL|L ve bl|Deportivo Cali
+Pasto|Deportivo Pasto|PAS|L ro az|Deportivo Pasto
+Pereira|Deportivo Pereira|PER|L ro ye|Deportivo Pereira
+Envigado|Envigado|ENV|L na ve|Envigado FC
+Fortaleza CEIF|Fortaleza|FOR|L az ro|Fortaleza FC
+Medellin|Independiente Medellín|DIM|L ro az|Independiente Medellín
+La Equidad|La Equidad|EQU|L ve bl|La Equidad
+Llaneros|Llaneros|LLA|L ye na|Llaneros FC
+Millonarios|Millonarios|MIL|L az bl|Millonarios
+Once Caldas|Once Caldas|ONC|L bl ne|Once Caldas
+Santa Fe|Independiente Santa Fe|SFE|G ro bl|Santa Fe
+Union Magdalena|Unión Magdalena|UMA|R az ro|Unión Magdalena
+Aguilas Doradas|Águilas Doradas|AGU|L ye ne|Águilas Doradas
+Atletico Huila|Atlético Huila|HUI|L ye ve|Atlético Huila
+Jaguares|Jaguares|JAG|L ce ve|Jaguares de Córdoba
+Patriotas|Patriotas|PAT|L ro ye|Patriotas Boyacá;Patriotas;Patriotas FC
+@TUR
+Galatasaray|Galatasaray|GAL|M ro ye|
+Fenerbahce|Fenerbahçe|FEN|R ye am|
+Besiktas|Beşiktaş|BJK|L bl ne|
+Trabzonspor|Trabzonspor|TRA|R gr ce|
+Goztep|Göztepe|GOZ|R ye ro|
+Buyuksehyr|Başakşehir|BAS|L na am|
+@BEL
+Anderlecht|Anderlecht|AND|L mo bl|
+Club Brugge|Club Brujas|BRU|R az ne|
+Genk|Genk|GNK|L az bl|
+Gent|Gante|GNT|L az bl|
+Antwerp|Amberes|ANT|L ro bl|
+Standard|Standard de Lieja|STA|L ro bl|
+St. Gilloise|Union Saint-Gilloise|USG|L ye az|
+@SCO
+Celtic|Celtic|CEL|H ve bl|
+Rangers|Rangers|RAN|L az bl|
+Aberdeen|Aberdeen|ABE|L ro bl|
+Hearts|Hearts|HEA|L gr bl|
+Hibernian|Hibernian|HIB|G ve bl|
+Dundee United|Dundee United|DUU|L na ne|
+@GRE
+Olympiakos|Olympiacos|OLY|R ro bl|
+Panathinaikos|Panathinaikos|PAO|L ve bl|
+AEK|AEK Atenas|AEK|L ye ne|
+PAOK|PAOK|PAOK|R ne bl|
+Aris|Aris Salónica|ARI|L ye ne|
+@MEX
+Club America|América|AME|L ye am|
+Guadalajara Chivas|Guadalajara|CHI|R ro bl|
+Cruz Azul|Cruz Azul|CAZ|L az bl|
+U.A.N.L.- Tigres|Tigres|TIG|L ye az|
+Monterrey|Monterrey|MTY|R am bl|
+U.N.A.M.- Pumas|Pumas|PUM|L am ye|
+Toluca|Toluca|TOL|L ro bl|
+Pachuca|Pachuca|PAC|R az bl|
+Club Leon|León|LEO|L ve bl|
+Santos Laguna|Santos Laguna|SAN|H ve bl|
+Atlas|Atlas|ATS|M ro ne|
+Necaxa|Necaxa|NEC|R ro bl|
+Puebla|Puebla|PUE|B bl az|
+Queretaro|Querétaro|QRO|R az ne|
+Club Tijuana|Tijuana|TIJ|L ro ne|
+Atl. San Luis|Atlético San Luis|ASL|R ro bl|
+Mazatlan FC|Mazatlán|MAZ|L mo ne|
+Juarez|Juárez|JUA|L ve ne|
+@USA
+Inter Miami|Inter Miami|MIA|L rs ne|
+Los Angeles Galaxy|LA Galaxy|LAG|B bl am|
+Los Angeles FC|LAFC|LFC|L ne ye|
+Atlanta Utd|Atlanta United|ATL|R ro ne|
+Seattle Sounders|Seattle Sounders|SEA|L ve az|

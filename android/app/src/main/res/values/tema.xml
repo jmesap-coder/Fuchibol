@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cesped">#0C6B3B</color>
+    <style name="Tema.Fuchibol" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cesped</item>
+    </style>
+    <style name="Tema.Inicio" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/cesped</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_frente</item>
+        <item name="postSplashScreenTheme">@style/Tema.Fuchibol</item>
+    </style>
+</resources>

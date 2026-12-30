@@ -1,0 +1,69 @@
+package com.fuchibol.app.ui
+
+import android.app.Application
+import androidx.compose.runtime.*
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.fuchibol.app.App
+import com.fuchibol.app.juego.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+sealed interface Ruta {
+    data class Partido(val c: Cruce) : Ruta
+    data class Equipo(val clave: String) : Ruta
+    data class Jugar(val c: Cruce) : Ruta
+    /** lado: 0 local, 1 visitante, 2 favorito, 100+i puesto i de la copa */
+    data class Elegir(val lado: Int) : Ruta
+    data object Ajustes : Ruta
+}
+
+class Modelo(a: Application) : AndroidViewModel(a) {
+    val repo = (a as App).repo
+    val fallo = MutableStateFlow(false)
+    var pestana by mutableIntStateOf(0)
+    val rutas = mutableStateListOf<Ruta>()
+
+    // Partidos
+    var dia by mutableStateOf<LocalDate?>(null)
+    // Predecir
+    var modoSeleccion by mutableStateOf(false)
+    var local by mutableStateOf<String?>(null)
+    var visita by mutableStateOf<String?>(null)
+    var sede by mutableIntStateOf(0)
+    var torneo by mutableStateOf("FIFA World Cup")
+    // Tablas
+    var liga by mutableStateOf("E0")
+    var vista by mutableIntStateOf(0)
+    // Copa
+    var copa by mutableStateOf<Copa?>(null)
+
+    init { viewModelScope.launch { runCatching { repo.cargar() }.onFailure { fallo.value = true } } }
+
+    fun alAbrir() { viewModelScope.launch { runCatching { repo.actualizar() } } }
+    fun actualizar() { viewModelScope.launch { runCatching { repo.actualizar(true) } } }
+    fun ir(r: Ruta) { rutas += r }
+    fun volver() { rutas.removeLastOrNull() }
+    private fun <T> MutableList<T>.removeLastOrNull(): T? = if (isEmpty()) null else removeAt(size - 1)
+
+    fun elegir(lado: Int, clave: String) {
+        when (lado) {
+            0 -> { local = clave; if (visita == clave || !compatibles(clave, visita)) visita = null }
+            1 -> { visita = clave; if (local == clave || !compatibles(clave, local)) local = null }
+            2 -> repo.gustos.alternar(clave)
+            else -> copa?.let { c ->
+                val l = c.equipos.toMutableList(); val i = lado - 100; val j = l.indexOf(clave)
+                if (j >= 0) l[j] = l[i]
+                l[i] = clave; copa = Copa.nueva(l)
+            }
+        }
+    }
+
+    /** Solo se comparan clubes de la misma liga: cada país tiene su propia escala de fuerza. */
+    private fun compatibles(a: String, b: String?): Boolean {
+        if (b == null) return true
+        val e = repo.estado.value ?: return true
+        return e.esSeleccion(a) == e.esSeleccion(b) && (e.esSeleccion(a) || e.ligaDe(a) == e.ligaDe(b))
+    }
+}

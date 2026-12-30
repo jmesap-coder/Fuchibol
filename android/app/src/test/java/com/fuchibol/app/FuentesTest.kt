@@ -1,0 +1,63 @@
+package com.fuchibol.app
+
+import com.fuchibol.app.datos.*
+import com.fuchibol.app.juego.*
+import org.junit.Assert.*
+import org.junit.Test
+import java.time.LocalDate
+
+/** Lo que pasa cuando el teléfono baja resultados nuevos. */
+class FuentesTest {
+    private val e0 = """Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,FTR,HTHG,HTAG,HTR,Referee,HS,AS,HST,AST,B365H,B365D,B365A
+E0,15/08/2026,20:00,Arsenal,Coventry,3,0,H,2,0,H,M Oliver,10,4,6,1,1.2,7,15
+E0,10/10/2026,12:30,Arsenal,Leeds,2,2,D,1,0,H,"Taylor, A",14,9,5,4,1.44,4.5,7
+E0,12/11/2026,19:30,Hull,Everton,1,0,H,0,0,D,A Taylor,9,8,3,2,,,
+E0,mala,fila
+E0,30/12/2026,19:30,Fulham,Arsenal,,,,,,,,,,,,5,4,1.6
+"""
+    private val extra = """Country,League,Season,Date,Time,Home,Away,HG,AG,Res,PSCH,PSCD,PSCA,AvgCH,AvgCD,AvgCA
+Mexico,Liga MX,2025/2026,10/01/2026,02:00,Club America,Cruz Azul,2,1,H,1.9,3.5,4,1.88,3.4,3.9
+Mexico,Liga MX,2023/2024,10/01/2024,02:00,Club America,Cruz Azul,0,1,A,1.9,3.5,4,1.88,3.4,3.9
+"""
+
+    @Test fun incorporaResultadosDeFootballData() {
+        fun leerDato(n: String) = if (n.startsWith("semilla/dh_")) "Date,HomeTeam,AwayTeam\n" else com.fuchibol.app.leerDato(n)
+        val a = Estado.construir(::leerDato, Bajados()); val b = Estado.construir(::leerDato, Bajados(listOf(e0, "\uFEFF$extra", "<basura>", "")))
+        fun buscar(e: Estado, l: String, v: String) = e.partidos.filter { it.div == "E0" && it.local == "ENG|$l" && it.visita == "ENG|$v" }
+        assertNull(buscar(a, "Arsenal", "Leeds").single().gl)
+        val p = buscar(b, "Arsenal", "Leeds").single(); assertEquals(2 to 2, p.gl to p.gv); assertEquals(5, p.tirosL); assertEquals(1.0, p.mercado!!.sum(), 1e-9)
+        // un partido reprogramado no queda duplicado con la fecha vieja del calendario
+        val q = buscar(b, "Hull", "Everton").single(); assertEquals(LocalDate.of(2026, 11, 12).toEpochDay().toInt(), q.dia); assertNull(q.mercado)
+        assertFalse(buscar(b, "Fulham", "Arsenal").single().jugado)
+        // Arsenal 2-2 siendo favorito: baja; el partido de agosto ya estaba en el modelo y no se cuenta dos veces
+        assertTrue(b.motor.clubes.getValue("ENG|Arsenal").elo < a.motor.clubes.getValue("ENG|Arsenal").elo)
+        assertEquals(a.registros.size + 3, b.registros.size)
+        assertEquals(LocalDate.of(2026, 1, 10).toEpochDay().toInt(), b.ligas.getValue("MEX").ultima)
+        assertEquals(6, tabla(b, "E0").filas.first { it.clave == "ENG|Arsenal" }.pj)
+        assertTrue(tabla(b, "E0").completa)
+    }
+
+    @Test fun incorporaSelecciones() {
+        val csv = "date,home_team,away_team,home_score,away_score,tournament,city,country,neutral\n2026-11-17,Iraq,Iran,1,1,Friendly,Basra,Iraq,FALSE\n2027-03-25,Colombia,Brazil,2,1,Friendly,\"Bogotá, D.C.\",Colombia,FALSE\n2027-03-29,Colombia,Peru,NA,NA,Friendly,Lima,Peru,FALSE\n"
+        val a = Estado.construir(::leerDato, Bajados()); val b = Estado.construir(::leerDato, Bajados(selecciones = csv))
+        assertTrue(b.selecciones.equipos.getValue("Colombia").elo > a.selecciones.equipos.getValue("Colombia").elo)
+        assertEquals(a.jugadosSel.size + 1, b.jugadosSel.size)
+        assertEquals(a.selecciones.equipos.getValue("Iran").elo, b.selecciones.equipos.getValue("Iran").elo, 0.0)
+    }
+
+    @Test fun proyeccionYCopaCuadran() {
+        val e = Estado.construir(::leerDato, Bajados()); val t = tabla(e, "E0"); val ini = System.nanoTime(); val p = proyectar(e, "E0", t); println("proyección: ${(System.nanoTime() - ini) / 1000000} ms")
+        assertEquals(20, p.size); assertEquals(1.0, p.sumOf { it.campeon }, 1e-9); assertEquals(4.0, p.sumOf { it.arriba }, 1e-9); assertEquals(3.0, p.sumOf { it.descenso }, 1e-9)
+        for (d in Fuentes.EUROPA.values + "BRA") { val x = tabla(e, d); println("$d ${x.filas.size} equipos, faltan ${x.pendientes.size}, completa=${x.completa}") }
+        val c = Copa.nueva(Copa.mejores(e.selecciones)); assertEquals(1.0, c.chances(e.selecciones).values.sum(), 1e-9)
+        var j = c; repeat(4) { j = j.jugarRonda(e.selecciones) }; assertNotNull(j.campeon)
+        val r = e.registros; println("examen: ${r.size}, ${r.count { it.acierto } * 100.0 / r.size}%")
+        for ((d, l) in Fuentes.DATAHUB) { val n = e.partidos.count { it.div == l && it.jugado }; println("$d jugados=$n plantel=${e.plantel(l).size} hasta ${e.ligas.getValue(l).ultima?.let(::fechaLarga)}") }
+    }
+
+    @Test fun puntosYGuardado() {
+        val r = Partido("E0", 1, null, "a", "b", 2, 1); assertEquals(listOf(3, 1, 0), listOf(puntos(2, 1, r), puntos(1, 0, r), puntos(1, 1, r)))
+        val p = Pronostico("k|\"x", "E0", "a", "b", 5, 1, 2, 3, 4); val q = deTexto(aTexto(listOf(p))).single(); assertEquals(p.clave, q.clave); assertEquals(4, q.mv); assertTrue(deTexto("roto").isEmpty())
+        assertEquals(100, pct3(doubleArrayOf(1 / 3.0, 1 / 3.0, 1 / 3.0)).sum())
+    }
+}
