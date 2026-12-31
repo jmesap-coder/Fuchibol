@@ -24,6 +24,7 @@ class RedTest {
             val nuevos = e.motor.clubes.filter { it.key !in a.motor.clubes && it.value.div == d }.keys
             println("RED $d hasta ${l.ultima?.let(LocalDate::ofEpochDay.let { g -> { x: Int -> g(x.toLong()) } })} antes ${a.ligas.getValue(d).ultima?.let { LocalDate.ofEpochDay(it.toLong()) }} plantel=${e.plantel(d).size} proximos=${e.partidos.count { !it.jugado && it.div == d && it.dia >= hoy.toEpochDay() }} nuevos=$nuevos")
         }
+        for (d in listOf("SP1", "I1", "D1", "F1", "E0")) { val l = e.partidos.filter { !it.jugado && it.div == d && it.dia in hoy.toEpochDay()..hoy.toEpochDay() + 7 }; println("RED horas $d ${l.count { it.inicio != null }}/${l.size}") }
         // cada resultado de los archivos tiene que estar una sola vez en la app
         val crudos = f.leer().footballData.flatMap { t -> Lector({ a.ligas.getValue(it).pais }, { emptyList() }, emptyMap()).footballData(t) }.filter { it.jugado && it.dia > (a.ligas[it.div]?.cierre ?: 99999) }
         for ((d, l) in crudos.groupBy { it.div }) { val n = e.registros.count { it.partido.div == d }; if (n != l.size) println("RED cuenta $d archivo=${l.size} app=$n") }

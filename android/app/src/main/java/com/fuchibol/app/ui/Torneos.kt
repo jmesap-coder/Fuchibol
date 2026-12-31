@@ -59,7 +59,7 @@ private fun pasos(s: Simulacion): List<Paso> {
 @Composable
 fun Torneos(vm: Modelo) {
     val e = LocalEstado.current; val fav by vm.repo.gustos.favoritos.collectAsStateWithLifecycle(); val cod = vm.torneoSim; val propio = cod == PROPIO
-    val dato by produceState<Simulable?>(null, e, cod) { value = null; value = withContext(Dispatchers.Default) { vm.torneador(e).lista.firstOrNull { it.codigo == cod } } }
+    val dato by produceState<Simulable?>(null, e, cod) { value = null; value = withContext(Dispatchers.Default) { vm.torneador(e).uno(cod) } }
     var solo by remember { mutableStateOf(false) }; var vista by remember(cod) { mutableStateOf("") }; var vez by remember { mutableIntStateOf(0) }
     LaunchedEffect(cod, vm.propioSel) { if (propio && (vm.propios.isEmpty() || e.esSeleccion(vm.propios[0]) != vm.propioSel)) vm.propios = sugeridos(e, vm.propioSel, 16) }
     LaunchedEffect(e, cod, vm.simHoy, vm.propios, vez) {
@@ -71,7 +71,7 @@ fun Torneos(vm: Modelo) {
     LaunchedEffect(solo) { while (solo) { val s = vm.sim ?: break; if (s.campeon != null) break; vm.poner(withContext(Dispatchers.Default) { s.avanzar() }); delay(if (s.enTabla) 260 else 700) }; solo = false }
     val s = vm.sim; val lista = rememberLazyListState()
     LaunchedEffect(s?.campeon) { if (s?.campeon != null) lista.animateScrollToItem(0) }
-    val chances by produceState<List<Pair<String, Double>>?>(null, s) {
+    val chances by produceState<List<Pair<String, Double>>?>(null, s, solo) {
         value = null; if (s == null || solo) return@produceState
         value = withContext(Dispatchers.Default) { s.favoritos(600) { isActive } }.also { if (!s.empezada && s.campeon == null) vm.previa = it.toMap() }
     }

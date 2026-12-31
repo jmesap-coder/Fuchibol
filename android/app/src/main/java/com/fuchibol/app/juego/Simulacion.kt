@@ -147,14 +147,19 @@ const val PROPIO = "PROPIO"
 class Torneador(private val e: Estado) {
     private val dia = LocalDate.now().toEpochDay().toInt()
 
-    val lista: List<Simulable> by lazy {
-        val fijos = listOf(Simulable(PROPIO, "Tu torneo", "Elige los equipos", null, false, true), Simulable(MUNDIAL, "Mundial de 48", "Selecciones", null, false, true))
-        val copas = e.torneos.values.mapNotNull { t -> if (t.supercopa || (t.codigo !in CON_TABLA && !t.nacional)) null else {
-            val h = runCatching { copa(t.codigo, true) }.getOrNull() != null; val c = runCatching { copa(t.codigo, false) }.getOrNull() != null
-            if (h || c) Simulable(t.codigo, t.nombre, e.paisDe(t.codigo)?.second ?: Buscador.INTERNACIONAL, e.banderaDe(t.codigo), h, c) else null } }
-        val ligas = e.ligas.values.filter { it.ultima != null && e.plantel(it.codigo).size >= 8 }.map { Simulable(it.codigo, it.nombre, e.paisDe(it).second, e.paisDe(it).first, liga(it.codigo, true) != null, true) }
-        fijos + (copas + ligas).sortedWith(compareBy({ Estado.orden(it.codigo) }, { it.lugar }))
-    }
+    private val vistos = java.util.concurrent.ConcurrentHashMap<String, Simulable>()
+
+    /** Lo que se puede simular de un torneo, o nulo si no se puede. */
+    fun uno(cod: String): Simulable? = vistos[cod] ?: when (cod) {
+        PROPIO -> Simulable(PROPIO, "Tu torneo", "Elige los equipos", null, false, true)
+        MUNDIAL -> Simulable(MUNDIAL, "Mundial de 48", "Selecciones", null, false, true)
+        in e.ligas -> e.ligas.getValue(cod).takeIf { it.ultima != null && e.plantel(cod).size >= 8 }?.let { Simulable(cod, it.nombre, e.paisDe(it).second, e.paisDe(it).first, liga(cod, true) != null, true) }
+        else -> e.torneos[cod]?.takeIf { !it.supercopa && (cod in CON_TABLA || it.nacional) }?.let { t ->
+            val h = runCatching { copa(cod, true) }.getOrNull() != null; val c = runCatching { copa(cod, false) }.getOrNull() != null
+            if (h || c) Simulable(cod, t.nombre, e.paisDe(cod)?.second ?: Buscador.INTERNACIONAL, e.banderaDe(cod), h, c) else null }
+    }?.also { vistos[cod] = it }
+
+    val lista: List<Simulable> by lazy { listOf(PROPIO, MUNDIAL).mapNotNull(::uno) + (e.torneos.keys + e.ligas.keys).mapNotNull(::uno).sortedWith(compareBy({ Estado.orden(it.codigo) }, { it.lugar })) }
 
     fun formato(cod: String, hoy: Boolean, propios: List<String> = emptyList(), r: Random = Random.Default): Formato? = when (cod) {
         MUNDIAL -> mundial(r); PROPIO -> propio(propios); in e.ligas -> liga(cod, hoy, r); else -> copa(cod, hoy, r)
