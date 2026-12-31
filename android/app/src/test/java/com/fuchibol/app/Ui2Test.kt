@@ -276,6 +276,8 @@ class Ui2Test {
         assertEquals(esperado, m.dia)
         assertEquals(FiltroPartidos.MIOS, m.filtro)
         assertEquals(esperado, Gustos(app).diaGuardado())
+        // El listado se recalcula en segundo plano; espera a que el partido del favorito esté compuesto.
+        regla.waitUntil(5000) { regla.onAllNodesWithText(e.nombre(favorito)).fetchSemanticsNodes().isNotEmpty() }
         regla.onNodeWithText(e.nombre(favorito)).assertExists()
     }
 
@@ -291,6 +293,7 @@ class Ui2Test {
         assertEquals(0, m.pestana)
         assertTrue(m.rutas.isEmpty())
         regla.onNodeWithContentDescription("Fecha seleccionada:", substring = true).assertExists()
+        regla.waitUntil(5000) { regla.onAllNodesWithText(e.nombre(p.local)).fetchSemanticsNodes().isNotEmpty() }
         regla.onNodeWithText(e.nombre(p.local)).assertExists()
     }
 
