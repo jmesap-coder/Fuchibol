@@ -78,6 +78,10 @@ class Gustos(c: Context) {
         get() = permisoPedidoEstado.value
         set(v) { permisoPedidoEstado.value = v; p.edit { putBoolean("permisoPedido", v) } }
     fun marcarOnboardingVisto() { onboardingVisto.value = true; p.edit { putBoolean("onboardingVisto", true) } }
+    /** Último día del calendario elegido a mano en Partidos (epochDay); null si nunca se eligió. */
+    private var ultimoDia: Long get() = p.getLong("ultimoDia", Long.MIN_VALUE); set(v) = p.edit { putLong("ultimoDia", v) }
+    fun diaGuardado(): LocalDate? = ultimoDia.takeIf { it != Long.MIN_VALUE }?.let { LocalDate.ofEpochDay(it) }
+    fun guardarDia(d: LocalDate) { ultimoDia = d.toEpochDay() }
 
     fun alternar(clave: String) { favoritos.value = favoritos.value.let { if (clave in it) it - clave else it + clave }; p.edit { putStringSet("favoritos", favoritos.value) } }
     /** Ligas y copas que la persona quiere tener a la mano en Tablas. */

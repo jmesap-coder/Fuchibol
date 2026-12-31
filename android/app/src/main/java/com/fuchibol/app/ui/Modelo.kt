@@ -25,6 +25,9 @@ sealed interface Ruta {
     data object Onboarding : Ruta
 }
 
+/** Filtro de la lista de Partidos para el día elegido. "Con campana" son solo campanas explícitas. */
+enum class FiltroPartidos { TODOS, MIOS, CAMPANA }
+
 class Modelo(a: Application) : AndroidViewModel(a) {
     val repo = (a as App).repo
     val fallo = MutableStateFlow(false)
@@ -32,7 +35,12 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     val rutas = mutableStateListOf<Ruta>()
 
     // Partidos
-    var dia by mutableStateOf<LocalDate?>(null)
+    /** La fecha elegida a mano se recuerda entre arranques; el día automático no se guarda. */
+    var dia by mutableStateOf(repo.gustos.diaGuardado())
+    var filtro by mutableStateOf(FiltroPartidos.TODOS)
+    fun elegirDia(d: LocalDate) { dia = d; repo.gustos.guardarDia(d) }
+    /** Salto desde el detalle o desde un vacío: Inicio, ese día y sin filtros que lo escondan. */
+    fun abrirDia(d: LocalDate) { filtro = FiltroPartidos.TODOS; elegirDia(d); rutas.clear(); pestana = 0 }
     // Predecir
     var modoSeleccion by mutableStateOf(false)
     var local by mutableStateOf<String?>(null)
