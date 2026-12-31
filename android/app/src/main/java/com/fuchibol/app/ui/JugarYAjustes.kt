@@ -96,6 +96,8 @@ fun Ajustes(vm: Modelo) {
                 val u = gu.revisado
                 Text(when (s) { Sincro.BAJANDO -> "Buscando resultados nuevos…"; Sincro.SIN_RED -> "No hubo conexión. Se intentará de nuevo más tarde."
                     else -> if (u == 0L) "Todavía no se ha actualizado." else "Última revisión: " + Instant.ofEpochMilli(u).atZone(ZONA).format(DateTimeFormatter.ofPattern("d/MM, HH:mm")) + "." }, style = T.medio)
+                val caidas = gu.caidas
+                if (s != Sincro.BAJANDO && s != Sincro.SIN_RED && caidas.isNotEmpty()) Text(noResponden(caidas), style = T.nota)
                 Text("Se actualiza solo varias veces al día cuando hay internet. Los pronósticos se calculan en tu teléfono, también sin conexión.", style = T.nota, color = C.suave)
                 Spacer(Modifier.height(10.dp)); BotonLinea("Actualizar ahora", Modifier.fillMaxWidth(), R.drawable.ic_refrescar) { if (s != Sincro.BAJANDO) vm.actualizar() }
             }

@@ -91,4 +91,16 @@ Mexico,Liga MX,2023/2024,10/01/2024,02:00,Club America,Cruz Azul,0,1,A,1.9,3.5,4
         assertTrue("${a.atrasadas(d)}", "E0" !in a.atrasadas(d)); assertTrue("E0" in b.atrasadas(d))
         val p = b.partidos.first { !it.jugado && it.div == "E0" && it.dia > d }; assertNotNull(aviso(b, p.cruce(b), b.predecir(p), h)); assertNull(aviso(a, p.cruce(a), a.predecir(p), h))
     }
+
+    /** Sin football-data.co.uk, los marcadores de ESPN deben traer lo mismo: goles y tiros al arco. */
+    @Test fun resultadosDeEspn() {
+        val r = Lector.resumirLiga(javaClass.getResource("/liga_E0.json")!!.readText())
+        val e = Estado.construir(::sinRecientes, Bajados(ligas = listOf("E0" to r)))
+        val fijo = Estado.construir(::leerDato, Bajados()).partidos.associateBy { Triple(it.local, it.visita, it.dia) }
+        val l = e.partidos.filter { it.div == "E0" && it.jugado && it.dia >= LocalDate.of(2026, 12, 19).toEpochDay() }
+        assertEquals(3, l.size)
+        for (p in l) { val q = fijo.getValue(Triple(p.local, p.visita, p.dia)); assertEquals(listOf(q.gl, q.gv, q.tirosL, q.tirosV), listOf(p.gl, p.gv, p.tirosL, p.tirosV)); assertNotNull(p.tirosL) }
+        // donde la fuente deja los tiros en cero, no se cuentan
+        assertTrue(Lector.resumirLiga(javaClass.getResource("/liga_E0.json")!!.readText().replace(Regex("(\"name\":\"shotsOnTarget\"[^}]*\"displayValue\":\")\\d+"), "$10")).lines().all { it.endsWith("\t\t") })
+    }
 }

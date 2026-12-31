@@ -8,11 +8,13 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneOffset
 
 /** Descarga las fuentes públicas directamente desde el teléfono. No hay servidor propio ni claves. */
 class Fuentes(private val carpeta: File) {
     class Fuente(val archivo: String, val url: String, val div: String? = null)
-    class Resumen(val cambios: Int, val bien: Int, val total: Int)
+    /** [caidas]: sitios de los que no llegó ni un archivo, por su nombre corto. */
+    class Resumen(val cambios: Int, val bien: Int, val total: Int, val caidas: Set<String>)
 
     fun lista(hoy: LocalDate): List<Fuente> {
         val a = if (hoy.monthValue >= 7) hoy.year else hoy.year - 1
@@ -48,12 +50,13 @@ class Fuentes(private val carpeta: File) {
             val f = "copa_${cod}_p_$y.tsv"
             if (y >= hoy.minusDays(5).year || !File(carpeta, f).exists()) out += Fuente(f, "https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=$y&limit=50", cod)
         }
-        // horas confirmadas de las próximas tres semanas, una vez al día: los calendarios traen la fecha pero no siempre la hora
-        mes = este
+        // resultados con tiros al arco y horas confirmadas de las próximas tres semanas, una vez al día. Un mes deja de pedirse cuando ya se bajó completo
+        mes = YearMonth.of(2026, 12)
         while (mes <= YearMonth.from(hoy.plusDays(21))) {
-            for ((slug, div) in HORARIOS) {
-                val f = "hora_%s_%d%02d.tsv".format(div, mes.year, mes.monthValue); val d = File(carpeta, f)
-                if (!d.exists() || System.currentTimeMillis() - d.lastModified() > 20 * 3600_000L) out += Fuente(f, "https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=%d%02d&limit=300".format(mes.year, mes.monthValue), div)
+            val completo = mes.plusMonths(1).atDay(3).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+            for ((slug, div) in LIGAS) {
+                val f = "liga_%s_%d%02d.tsv".format(div, mes.year, mes.monthValue); val m = File(carpeta, f).lastModified()
+                if (m < completo && System.currentTimeMillis() - m > 20 * 3600_000L) out += Fuente(f, "https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=%d%02d&limit=300".format(mes.year, mes.monthValue), div)
             }
             mes = mes.plusMonths(1)
         }
@@ -65,9 +68,10 @@ class Fuentes(private val carpeta: File) {
 
     /** Pide solo lo que cambió desde la última vez. Si una fuente falla, se conserva lo que ya había. */
     suspend fun bajar(hoy: LocalDate): Resumen = coroutineScope {
-        carpeta.mkdirs(); val cupo = Semaphore(5); val l = lista(hoy)
+        carpeta.mkdirs(); carpeta.listFiles().orEmpty().filter { it.name.startsWith("hora_") }.forEach { it.delete() }; val cupo = Semaphore(5); val l = lista(hoy)
         val r = l.map { f -> async(Dispatchers.IO) { cupo.withPermit { runCatching { pedir(f) }.getOrDefault(-1).let { r -> if (r != 200 && r != 304 && "//football-data" in f.url) runCatching { pedir(Fuente(f.archivo, f.url.replace("//football-data", "//www.football-data"), f.div)) }.getOrDefault(-1) else r } } } }.awaitAll()
-        Resumen(r.count { it == 200 }, r.count { it == 200 || it == 304 }, l.size)
+        Resumen(r.count { it == 200 }, r.count { it == 200 || it == 304 }, l.size,
+            l.indices.groupBy { SITIOS[URL(l[it].url).host] }.filter { (k, v) -> k != null && v.none { r[it] == 200 || r[it] == 304 } }.keys.filterNotNull().toSet())
     }
 
     private fun pedir(f: Fuente): Int {
@@ -87,12 +91,13 @@ class Fuentes(private val carpeta: File) {
                 // un portal cautivo o una página de error no debe reemplazar datos buenos
                 if ("<html" in inicio.lowercase() || "<!doctype" in inicio.lowercase()) { tmp.delete(); return -1 }
                 if (f.archivo.startsWith("copa_")) tmp.writeText(Lector.resumirCopa(tmp.readText()))
-                if (f.archivo.startsWith("hora_")) tmp.writeText(Lector.resumirHoras(tmp.readText()))
+                if (f.archivo.startsWith("liga_")) tmp.writeText(Lector.resumirLiga(tmp.readText()))
                 // hay fuentes que no avisan si algo cambió: si llegó lo mismo, no hay nada que rehacer
                 if (destino.exists() && destino.length() == tmp.length() && destino.readBytes().contentEquals(tmp.readBytes())) { tmp.delete(); destino.setLastModified(System.currentTimeMillis()); return 304 }
                 if (!tmp.renameTo(destino)) return -1
                 marca.writeText("${c.getHeaderField("ETag").orEmpty()}\n${c.getHeaderField("Last-Modified").orEmpty()}")
             }
+            if (codigo == 304) destino.setLastModified(System.currentTimeMillis())
             return codigo
         } finally { c.disconnect() }
     }
@@ -108,7 +113,7 @@ class Fuentes(private val carpeta: File) {
             File(carpeta, SELECCIONES).takeIf { it.exists() }?.readText(),
             finales = File(carpeta, Finales.ARCHIVO).takeIf { it.exists() }?.readText().orEmpty(),
             copas = fs.filter { it.name.startsWith("copa_") }.map { it.name.split('_')[1] to it.readText() },
-            horas = fs.filter { it.name.startsWith("hora_") }.map { it.name.split('_')[1] to it.readText() },
+            ligas = fs.filter { it.name.startsWith("liga_") }.map { it.name.split('_')[1] to it.readText() },
             espn = fs.filter { it.name.startsWith("esp_col_") }.map { it.readText() },
             datahub = fs.filter { it.name.startsWith("dh_") }.map { it.nameWithoutExtension.substringAfterLast('_') to latino(it) },
         )
@@ -123,11 +128,12 @@ class Fuentes(private val carpeta: File) {
             "ned.cup" to "KNV", "por.taca.portugal" to "TDP", "sco.tennents" to "SCC", "sco.cis" to "SLC", "usa.open" to "USO", "bra.copa_do_brazil" to "CDB", "arg.copa" to "CAR", "col.copa" to "CCO")
         val SUPERCOPAS = listOf("eng.charity" to "ECS", "esp.super_cup" to "SES", "ger.super_cup" to "SAL", "ita.super_cup" to "SIT", "fra.super_cup" to "SFR", "ned.supercup" to "SNE", "bra.supercopa_do_brazil" to "SBR",
             "arg.supercopa" to "SAR", "arg.trofeo_de_la_campeones" to "TCA", "arg.supercopa.internacional" to "SIN", "col.superliga" to "SLG", "mex.campeon" to "CMX")
-        /** Ligas de la app en la fuente que publica las horas. La colombiana va aparte, porque de ahí salen también sus resultados. */
-        val HORARIOS = listOf("eng.1" to "E0", "eng.2" to "E1", "eng.3" to "E2", "eng.4" to "E3", "eng.5" to "EC", "sco.1" to "SC0", "sco.2" to "SC1", "ger.1" to "D1", "ger.2" to "D2", "ita.1" to "I1", "ita.2" to "I2", "esp.1" to "SP1", "esp.2" to "SP2",
+        /** Ligas de la app en los marcadores de ESPN. La colombiana va aparte, porque de ahí salen también sus resultados. */
+        val LIGAS = listOf("eng.1" to "E0", "eng.2" to "E1", "eng.3" to "E2", "eng.4" to "E3", "eng.5" to "EC", "sco.1" to "SC0", "sco.2" to "SC1", "ger.1" to "D1", "ger.2" to "D2", "ita.1" to "I1", "ita.2" to "I2", "esp.1" to "SP1", "esp.2" to "SP2",
             "fra.1" to "F1", "fra.2" to "F2", "ned.1" to "N1", "bel.1" to "B1", "por.1" to "P1", "tur.1" to "T1", "gre.1" to "G1", "arg.1" to "ARG", "aut.1" to "AUT", "bra.1" to "BRA", "chn.1" to "CHN", "den.1" to "DEN", "jpn.1" to "JAP", "mex.1" to "MEX",
             "nor.1" to "NOR", "rus.1" to "RUS", "swe.1" to "SWE", "usa.1" to "USA")
         const val SELECCIONES = "selecciones.csv"
+        private val SITIOS = mapOf("football-data.co.uk" to "football-data.co.uk", "site.api.espn.com" to "ESPN", "raw.githubusercontent.com" to "GitHub")
         val EUROPA = mapOf("en.1" to "E0", "en.2" to "E1", "es.1" to "SP1", "it.1" to "I1", "de.1" to "D1", "fr.1" to "F1", "nl.1" to "N1", "pt.1" to "P1")
         /** Copia diaria de football-data.co.uk para las cinco ligas grandes (dominio público). */
         val DATAHUB = mapOf("premier-league" to "E0", "la-liga" to "SP1", "serie-a" to "I1", "bundesliga" to "D1", "ligue-1" to "F1")

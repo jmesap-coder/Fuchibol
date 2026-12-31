@@ -52,7 +52,7 @@ class SimulacionTest {
     /** Las horas confirmadas de la fuente llegan al calendario sin repetir partidos; las provisionales se ignoran. */
     @Test fun horas() {
         val dir = java.io.File(System.getenv("FUCHIBOL_HORAS") ?: return)
-        val h = dir.listFiles()!!.map { it.nameWithoutExtension to Lector.resumirHoras(it.readText()) }; val b = Estado.construir(::leerDato, Bajados(horas = h))
+        val h = dir.listFiles()!!.map { it.nameWithoutExtension to Lector.resumirLiga(it.readText()) }; val b = Estado.construir(::leerDato, Bajados(ligas = h))
         println("HORAS KB=${h.sumOf { it.second.length } / 1000}")
         fun sin(x: Estado, d: String) = x.partidos.filter { it.div == d && !it.jugado && it.dia in 20819..20839 }.let { l -> "${l.count { it.inicio != null }}/${l.size}" }
         for ((d, t) in h.sortedBy { it.first }) println("HORAS $d lineas=${t.lines().count { it.isNotEmpty() }} antes ${sin(e, d)} ahora ${sin(b, d)}")

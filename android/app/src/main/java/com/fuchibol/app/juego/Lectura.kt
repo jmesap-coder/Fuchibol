@@ -113,3 +113,12 @@ private val LARGA = java.time.format.DateTimeFormatter.ofPattern("d 'de' MMMM 'd
 private val CORTA = java.time.format.DateTimeFormatter.ofPattern("d MMM yy", ES)
 fun fechaLarga(dia: Int): String = LocalDate.ofEpochDay(dia.toLong()).format(LARGA)
 fun fechaCorta(dia: Int): String = LocalDate.ofEpochDay(dia.toLong()).format(CORTA).replace(".", "")
+
+/** Qué se pierde cuando un sitio no responde, para Ajustes. */
+fun noResponden(sitios: Set<String>): String = sitios.sorted().joinToString("\n") {
+    when (it) {
+        "football-data.co.uk" -> "football-data.co.uk no respondió. Casi todas las ligas siguen al día con ESPN; pueden atrasarse Polonia, Rumania, Suiza, Finlandia, Irlanda y la tercera y cuarta de Escocia."
+        "ESPN" -> "ESPN no respondió. Pueden faltar los partidos en vivo, las copas, las horas y la Liga BetPlay."
+        else -> "$it no respondió. Pueden faltar los partidos de selecciones y algunos calendarios."
+    }
+}
