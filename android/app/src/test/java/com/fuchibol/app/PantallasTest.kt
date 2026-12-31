@@ -63,6 +63,16 @@ class PantallasTest {
         assertNotSame(e, m.repo.estado.value); regla.onNodeWithText("Cerrados").assertExists(); regla.onNodeWithText("Por definirse").assertDoesNotExist()
         regla.onRoot().captureRoboImage("build/pantallas/j1_despues.png")
     }
+    /** Con internet: alineaciones y cuotas de un partido ya jugado y de uno por jugar, traídas de la fuente. */
+    private fun previa(n: String, tema: Int, texto: String?, p: (Estado) -> Partido) {
+        org.junit.Assume.assumeTrue(System.getenv("FUCHIBOL_RED") == "1")
+        val m = modelo(); m.ir(Ruta.Partido(p(m.repo.estado.value!!).cruce(m.repo.estado.value!!)))
+        ver(n, m, tema) { regla.waitUntil(40000) { com.fuchibol.app.vivo.Vivos.fichas.value.isNotEmpty() }; if (texto != null) { regla.onNodeWithText(texto).performClick(); regla.waitForIdle(); regla.waitUntil(60000) { regla.onAllNodesWithText("Titular en", substring = true).fetchSemanticsNodes().isNotEmpty() || regla.onAllNodesWithText("Veces de titular", substring = true).fetchSemanticsNodes().isNotEmpty() } } }
+    }
+    private fun de(e: Estado, l: String, v: String) = e.partidos.last { it.div == "E0" && it.local == "ENG|$l" && it.visita == "ENG|$v" }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1500dp-xhdpi") fun alineacionesReales() = previa("o1_once", 2, "Alineaciones") { de(it, "Man United", "Sunderland") }
+    @Test fun alineacionesAntes() = previa("o2_antes", 1, "Alineaciones") { de(it, "Leeds", "Everton") }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1100dp-xhdpi") fun cuotasAntes() = previa("o3_cuotas", 2, null) { de(it, "Leeds", "Everton") }
     @Test fun fichaResumen() = ficha("f1_resumen")
     @Test fun fichaEnJuegoNoche() = ficha("f2_en_juego", 2, true)
     @Test fun fichaEstadisticas() = ficha("f3_estadisticas", texto = "Estadísticas")

@@ -91,12 +91,13 @@ object Vivos {
 
     /** Trae la ficha de un partido. Las de partidos terminados quedan guardadas y no se vuelven a pedir. Falla si no hay red; devuelve null si la fuente no tiene el partido. */
     suspend fun ficha(c: Context, p: Partido): Ficha? = withContext(Dispatchers.IO) {
-        val k = campana(p.local, p.visita, p.dia); val carpeta = File(c.cacheDir, "fichas"); val archivo = File(carpeta, k.replace(Regex("[^\\p{L}0-9]"), "_") + ".json")
+        val k = campana(p.local, p.visita, p.dia); val carpeta = File(c.cacheDir, "fichas2"); val archivo = File(carpeta, k.replace(Regex("[^\\p{L}0-9]"), "_") + ".json")
         fun poner(f: Ficha) = f.also { fichas.value = fichas.value + (k to it) }
         fichas.value[k]?.takeIf { archivo.exists() }?.let { return@withContext it }
         if (archivo.exists()) runCatching { LectorFicha.leer(archivo.readText()) }.onSuccess { return@withContext poner(it) }.onFailure { archivo.delete() }
         val id = p.copa?.id ?: ahora.value["${p.local}>${p.visita}"]?.takeIf { kotlin.math.abs(it.inicio / 86400 - p.dia) <= 1 }?.id ?: buscarId(c, p) ?: return@withContext null
         val texto = LectorFicha.recortar(pedir("summary?event=$id")); val f = LectorFicha.leer(texto)
+        if (f.vivo.estado == "pre" && !f.hayOnces) f.cuotas?.let { Previas.anotar(c, k, it) }
         // los datos se corrigen durante unas horas después del final
         if (f.vivo.terminado && System.currentTimeMillis() / 1000 - f.vivo.inicio > 8 * 3600) runCatching {
             carpeta.mkdirs(); carpeta.listFiles().orEmpty().sortedByDescending { it.lastModified() }.drop(80).forEach { it.delete() }

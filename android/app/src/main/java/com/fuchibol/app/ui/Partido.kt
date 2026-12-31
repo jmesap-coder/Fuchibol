@@ -33,10 +33,11 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
     val p = c.partido?.let { e.buscar(it) }; val jugado = p?.jugado == true
     val registro = remember(e, c) { p?.let { x -> e.registros.firstOrNull { it.partido == x } } }
     val r = remember(e, c) { predecir(e, c) }
-    // relato y estadísticas: solo de partidos que ya empezaron y en ligas que la fuente cubre
+    // relato y estadísticas, de partidos que ya empezaron; alineaciones y cuotas, desde una semana antes. Solo en ligas que la fuente cubre
     val ahora = System.currentTimeMillis() / 1000; val empezo = p != null && !p.aplazado && (jugado || (p.inicio?.let { it < ahora } ?: (p.dia < ahora / 86400)))
-    val cubierto = remember(p) { p != null && Vivos.hayFicha(ctx, p) }; var intento by remember { mutableIntStateOf(0) }; var pestana by rememberSaveable(c.partido) { mutableIntStateOf(0) }
-    val (carga, ficha) = cargarFicha(p, empezo && cubierto, intento)
+    val cubierto = remember(p) { p != null && Vivos.hayFicha(ctx, p) }; var intento by remember { mutableIntStateOf(0) }; var pestana by rememberSaveable(c.partido) { mutableStateOf("") }
+    val cerca = p != null && !p.aplazado && !empezo && p.dia - ahora / 86400 <= 7
+    val (carga, ficha) = cargarFicha(p, (empezo || cerca) && cubierto, intento)
     val vivo = enVivo(p); SeguirMarcadores(p != null && !jugado && p.inicio != null && kotlin.math.abs(p.inicio - System.currentTimeMillis() / 1000) < 4 * 3600)
     // De un partido ya jugado se muestra lo que el modelo decía antes de empezar, no lo que diría hoy.
     val pred = if (jugado) registro?.p else r.p
@@ -66,10 +67,12 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
             }
         }
         val conFicha = p != null && cubierto && (empezo || vivo != null)
-        if (conFicha) Pestanas(listOf("Resumen", "Estadísticas", "Pronóstico"), pestana) { pestana = it }
-        Column(Modifier.fillMaxSize().verticalScroll(remember(pestana) { ScrollState(0) }).navigationBarsPadding()) {
-            if (conFicha && pestana < 2) {
-                if (ficha == null) SinFicha(carga) { intento++ } else if (pestana == 0) LoImportante(e, p, ficha) else Estadisticas(e, p, ficha)
+        val pestanas = if (conFicha) listOf("Resumen", "Estadísticas", "Alineaciones", "Pronóstico") else if (cerca && cubierto) listOf("Pronóstico", "Alineaciones") else emptyList()
+        val ver = pestana.takeIf { it in pestanas } ?: pestanas.firstOrNull() ?: "Pronóstico"
+        if (pestanas.isNotEmpty()) Pestanas(pestanas, pestanas.indexOf(ver)) { pestana = pestanas[it] }
+        Column(Modifier.fillMaxSize().verticalScroll(remember(ver) { ScrollState(0) }).navigationBarsPadding()) {
+            if (p != null && ver != "Pronóstico") {
+                if (ficha == null) SinFicha(carga) { intento++ } else when (ver) { "Resumen" -> LoImportante(e, p, ficha); "Estadísticas" -> Estadisticas(e, p, ficha); else -> Alineaciones(vm, e, p, ficha) }
                 Spacer(Modifier.height(24.dp)); return@Column
             }
             p?.copa?.takeIf { jugado && it.alargue != null }?.let { k ->
@@ -91,6 +94,7 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
                     }
                 }
             }
+            if (p != null && ficha != null) SegunCuotas(e, p, ficha) { pestana = "Alineaciones" }
             if (p != null && !jugado) TuMarcador(vm, e, p, r)
             if (!jugado) {
                 Seccion("Goles") {
