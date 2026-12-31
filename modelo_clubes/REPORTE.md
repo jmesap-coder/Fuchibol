@@ -2,6 +2,40 @@
 
 Mismo rigor que el modelo de selecciones (`modelo_elite/`), pero rehecho para ligas de clubes. Todo lo que aparece aquí fue ejecutado; los números salen de `results/`.
 
+## Versión 3 (31 dic 2026): modelo SIN cuotas
+
+**Pedido:** el modelo no debe usar cuotas de apuestas para predecir, ni siquiera las de partidos anteriores (el rating de mercado de v2). Las cuotas quedan solo como referencia para evaluar. Punto de partida: v1.
+
+**Qué se volvió a medir contra v1** (selección 2014–2022; `results/v3_seleccion_sin_cuotas.csv`, `experimentos_v2/exp10.py`):
+
+| Variable | Δ log-loss frente a v1 (partidos cubiertos) | ¿Entra? |
+|---|---|---|
+| Once titular de Transfermarkt (valor y rotación) | −0,0020 (p < 0,001; 14 ligas europeas) | No: no hay vía al teléfono (ESPN da los onces, pero no los valores, y el dataset terminó en julio de 2026) |
+| Valor de la plantilla | −0,0005 (p = 0,04) | No: misma razón |
+| Plus-minus por jugador | −0,0003 (p = 0,28) | No |
+| Edad del once | 0,0000 | No |
+| Rating por posición de ESPN (previo / con once) | +0,0005 / +0,0005 | No (empeora) |
+| Rating por posición de Fantasy, Premier (previo / con once) | +0,0051 / +0,0031 | No (empeora) |
+| **Ratings de tiros totales y córners** | **−0,0011 en todas las ligas** (2010–2022, p < 0,001) | **Sí** |
+
+**v3 = v1 + ratings Poisson online de tiros totales y de córners** (clase `RatingConteo` en `clubes/features.py`, el mismo esquema que el de tiros a puerta). Ninguna variable usa cuotas. ESPN trae tiros totales y córners (`totalShots`, `wonCorners`), así que el teléfono puede mantenerlos al día.
+
+**Prueba final 2023–2026** (28.679 partidos). Esta prueba ya se usó para evaluar v1 y v2, así que no es del todo virgen para v3. La decisión, sin embargo, se tomó solo con la selección.
+
+| Modelo | Log-loss | Brier | Acierto | Acierto bal. | ECE |
+|---|---|---|---|---|---|
+| v1 (sin cuotas) | 1,0164 | 0,6091 | 48,9% | 42,2% | 0,005 |
+| **v3 (sin cuotas)** | **1,0147** | **0,6081** | **49,3%** | **42,5%** | **0,004** |
+| v2 (cuotas de partidos anteriores) | 1,0079 | 0,6033 | 49,9% | 43,2% | 0,003 |
+| Bet365 (cuotas del propio partido) | 1,0025 | 0,5996 | 50,2% | 43,3% | 0,006 |
+
+- v3 frente a v1: −0,0017 (IC 95% −0,0024 a −0,0010, p < 0,001). En Europa, −0,0019. En Suramérica no cambia, porque allí football-data no trae tiros ni córners. ESPN sí los tiene, así que es una mejora pendiente si se reentrena con esos datos.
+- Alerta de empate: el umbral, fijado en 2010–17, es 0,29. Con ella, precisión de empates 30%, recall 26% y F1-macro 0,43.
+- Sin cuotas no hay forma de acercarse más al mercado con datos gratuitos: lo que le falta al modelo es la información que las casas de apuestas reúnen cerca del partido.
+- Auditoría (`results/v3_auditoria.json`): cambiar los tiros y córners de un partido no altera sus propias variables, solo las posteriores. Todo lo demás también se verificó.
+- Casos de paridad para la app: `results/v3_paridad_200.csv` (variables y probabilidades de 200 partidos recientes de 22 ligas).
+- Modelos guardados: `clubes.joblib` = `clubes_v3.joblib` (v3), `clubes_v2.joblib` y `clubes_v1.joblib`.
+
 ## Versión 2 (diciembre 2026): datos gratuitos adicionales
 
 Objetivo: mejorar el modelo sin pagar por API-Football. Probé siete fuentes o variables nuevas con el mismo protocolo: selección en 2010–2022 (o 2014–2022 donde los datos empiezan en 2012), y una única evaluación en la prueba intocada de jul 2023 a sep 2026. Solo se quedó lo que mejoró de forma significativa en selección. Todo lo de esta sección fue ejecutado; los logs están en `results/v2_*`.
@@ -38,6 +72,45 @@ Objetivo: mejorar el modelo sin pagar por API-Football. Probé siete fuentes o v
 - Calibración (`results/v2_test_calibracion.csv`): cuando dice 16%, ocurre 16,1%; 34% → 34,0%; 54,5% → 54,1%; 74% → 75%. Empates: 28,4% → 29,1%; 31% → 31,6%.
 - Empates (`results/v2_test_empate.csv`): el umbral de la alerta, reelegido en 2010–17 con el modelo v2, sigue en 0,285. Con la alerta: precisión 30%, recall 33%, F1 31,5%, F1-macro 0,44 (v1: 0,43).
 - Con cuotas del propio partido: mezclar mercado y modelo v2 (pesos ajustados en selección) da 1,00202 en la prueba, igual que el mercado afinado (1,00203). Se mantiene la opción de cuotas tal como estaba.
+
+### Intento posterior: rating por jugador (diciembre 2026)
+
+Probé si medir el rendimiento de cada jugador mejora el modelo v2. Datos: Transfermarkt, 80.500 partidos de 2012–2026 (liga, copas y Europa) con onces, cambios, expulsiones y minuto de cada gol (`game_events`). Las dos variantes son causales y se midieron en la selección 2014–2022 (`experimentos_v2/jugadores*.py`, `exp4.py`, `exp5.py`, logs `results/v2_exp4_*` y `v2_exp5_*`):
+
+1. **Plus-minus ajustado online:** cada partido se parte en tramos con los mismos 22 jugadores en cancha. El rating de cada jugador aprende la diferencia de goles de su equipo mientras está en cancha, descontando a compañeros y rivales. Probé 5 combinaciones de tasa de aprendizaje y encogimiento.
+2. **Rating de mercado por jugador:** el rating de mercado de v2, pero repartido entre los 11 titulares de cada partido con cuotas. Si el mercado valora menos a un equipo cuando falta un jugador, ese jugador queda valorado.
+
+Con cada rating construí la fuerza del once titular, la del once habitual (los 11 que más jugaron en los 10 partidos anteriores) y las bajas (once titular menos once habitual).
+
+**Resultado:** ninguna variante mejora al v2. La mejor ("bajas" con el rating de mercado por jugador) da −0,0002 en los partidos cubiertos (IC 95% −0,0006 a +0,0002, p = 0,36). Varias empeoran un poco. Como nada pasó la selección, la prueba final no se tocó y el sistema sigue igual.
+
+Por qué no funciona: con 80 mil partidos y goles tan escasos, el rating de cada jugador es muy ruidoso. Además, el rating de mercado del equipo ya recoge casi todo lo que se sabe de la plantilla. Lo que le falta al modelo frente a las casas de apuestas es información del día (once confirmado, estado físico), y esa información no puede aprenderse bien desde datos históricos gratuitos. Para que los jugadores aporten harían falta métricas por jugador más ricas que los goles, como xG, xA o acciones por partido. Ninguna fuente gratuita accesible desde aquí las trae para tantas ligas y temporadas.
+
+### Intento posterior 2: rating individual por posición (ESPN + Fantasy Premier League) y edad
+
+Después probé un rating basado en lo que hace cada jugador, según su posición (`experimentos_v2/espn_*.py`, `fpl.py`, `edad_xi.py`, `exp6`–`exp9`):
+
+- **ESPN** (API pública del sitio, 15 ligas descargadas desde 2012; usada también por la app). Por jugador trae tiros, tiros al arco, goles, asistencias, faltas, atajadas y tiros recibidos. No trae quites ni pases: vienen en cero, y la API detallada exigiría unas 25 consultas por partido. Rating por posición, por 90 minutos, con decaimiento y encogimiento hacia la media de la posición:
+  - delanteros y medios: tiros al arco y asistencias;
+  - defensas: tiros al arco que recibe el equipo con él en cancha, descontando la fuerza ofensiva del rival;
+  - arqueros: porcentaje de atajadas sobre la media.
+- **Fantasy Premier League** (histórico de vaastav/Fantasy-Premier-League, 2016–2026, solo Premier). Por posición: amenaza ofensiva (delanteros), creatividad (medios) y puntos de bonificación, que suman quites, despejes e intercepciones (defensas y arqueros).
+- **Edad media del once** (fechas de nacimiento de Transfermarkt).
+- **Tiros al arco por equipo** de ESPN para las ligas en las que football-data no los publica (Argentina, Brasil, México, Rumania).
+
+Con cada rating calculé el pronóstico previo (once habitual: los 11 que más jugaron en los 10 partidos anteriores) y el pronóstico con el once confirmado (fuerza del once y bajas frente al habitual).
+
+| Prueba (selección, Δ log-loss frente a v2) | Partidos | Δ | IC 95% |
+|---|---|---|---|
+| ESPN, pronóstico previo | 15.913 | +0,0009 | +0,0004 a +0,0015 |
+| ESPN, con once confirmado | 15.913 | +0,0008 | +0,0003 a +0,0015 |
+| ESPN, previo + bajas | 15.913 | +0,0013 | +0,0006 a +0,0021 |
+| Fantasy, con once confirmado (Premier) | 2.210 | +0,0025 | −0,0009 a +0,0059 |
+| Fantasy, previo + bajas (Premier) | 2.210 | +0,0072 | +0,0022 a +0,0128 |
+| Edad media del once | 32.121 | −0,0001 | −0,0006 a +0,0003 |
+| Tiros al arco de ESPN en ARG, BRA, MEX, ROU | 12.439 | −0,0001 | −0,0005 a +0,0002 |
+
+Ninguna variante mejora. Las de jugadores empeoran: añaden ruido. Los ratings por jugador son coherentes (la suma del once se correlaciona 0,44 con la diferencia de goles), pero se correlacionan 0,9 con el rating de mercado del equipo, que predice mejor (0,48). Las "bajas" no tienen relación medible con el resultado una vez descontado el modelo (|r| < 0,012). Como nada pasó la selección, la prueba final no se tocó y el sistema sigue siendo v2.
 
 ### Qué cambia en el uso
 
