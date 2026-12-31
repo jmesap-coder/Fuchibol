@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -100,8 +101,15 @@ class QaUi1Test {
         regla.waitForIdle()
     }
 
+    /**
+     * Busca por nombre y elige la fila por prefijo. Los equipos usados en esta suite
+     * (Colombia, Real Madrid, Chelsea, Tottenham) tienen nombre único, así que el selector
+     * sobrevive a que UI-3 añada liga/país a los homónimos ("Elegir Liverpool, …").
+     */
     private fun elegirEquipo(nombre: String) {
-        regla.onNodeWithContentDescription("Elegir $nombre").performScrollTo().performClick()
+        regla.onNodeWithContentDescription("Buscar").performTextReplacement(nombre)
+        regla.waitForIdle()
+        regla.onNodeWithContentDescription("Elegir $nombre", substring = true).performScrollTo().performClick()
         regla.waitForIdle()
     }
 
@@ -170,18 +178,18 @@ class QaUi1Test {
         elegirEquipo("Colombia")
         regla.onNodeWithText("Elegidos (1 de 3)").assertExists()
         elegirEquipo("Real Madrid")
-        elegirEquipo("Arsenal")
+        elegirEquipo("Chelsea")
         regla.onNodeWithText("Elegidos (3 de 3)").assertExists()
-        regla.onNodeWithContentDescription("Elegir Liverpool").performScrollTo().performClick()
-        regla.waitForIdle()
+        // Cuarto equipo con nombre único (Tottenham): no entra y se explica el límite.
+        elegirEquipo("Tottenham")
         regla.onNodeWithText("Puedes elegir hasta 3 equipos. Quita uno para agregar otro.").assertExists()
         regla.onNodeWithText("Elegidos (3 de 3)").assertExists()
-        regla.onNodeWithContentDescription("Elegir Liverpool").assertExists()
+        regla.onNodeWithContentDescription("Elegir Tottenham", substring = true).assertExists()
         assertTrue("Nada se guarda hasta Continuar", vm.repo.gustos.favoritos.value.isEmpty())
 
         tocarTexto("Continuar")
         regla.onNodeWithText("Paso 2 de 3").assertExists()
-        assertEquals(setOf("Colombia", "ESP|Real Madrid", "ENG|Arsenal"), vm.repo.gustos.favoritos.value)
+        assertEquals(setOf("Colombia", "ESP|Real Madrid", "ENG|Chelsea"), vm.repo.gustos.favoritos.value)
 
         // 3) El paso 2 explica qué se avisa y pide permiso con contexto, no solo.
         regla.onNodeWithText("Avisos de tus equipos").assertExists()
@@ -219,7 +227,7 @@ class QaUi1Test {
         tocarTexto("Listo")
         regla.onNodeWithText("Paso 3 de 3").assertDoesNotExist()
         assertTrue(vm.repo.gustos.onboardingVisto.value)
-        assertEquals(setOf("Colombia", "ESP|Real Madrid", "ENG|Arsenal"), vm.repo.gustos.favoritos.value)
+        assertEquals(setOf("Colombia", "ESP|Real Madrid", "ENG|Chelsea"), vm.repo.gustos.favoritos.value)
         assertTrue(vm.repo.gustos.avisos.value)
         assertTrue(vm.rutas.none { it == Ruta.Onboarding })
         regla.onNodeWithText("Elige tus equipos y activa avisos").assertDoesNotExist()
@@ -227,7 +235,7 @@ class QaUi1Test {
         // 7) Un relanzamiento (lectura nueva de preferencias) no vuelve a abrir la activación.
         val g2 = Gustos(app)
         assertTrue("Onboarding visto debe persistir", g2.onboardingVisto.value)
-        assertEquals("Los favoritos deben persistir", setOf("Colombia", "ESP|Real Madrid", "ENG|Arsenal"), g2.favoritos.value)
+        assertEquals("Los favoritos deben persistir", setOf("Colombia", "ESP|Real Madrid", "ENG|Chelsea"), g2.favoritos.value)
         assertTrue("Los avisos deben persistir", g2.avisos.value)
         abrirApp(vm)
         regla.onNodeWithText("Paso 1 de 3").assertDoesNotExist()
