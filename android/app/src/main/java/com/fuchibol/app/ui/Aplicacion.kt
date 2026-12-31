@@ -15,7 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.fuchibol.app.R
 
 private val TABS = listOf("Partidos" to R.drawable.ic_partidos, "Predecir" to R.drawable.ic_predecir, "Tablas" to R.drawable.ic_tablas, "Copa" to R.drawable.ic_copa, "Tu juego" to R.drawable.ic_juego)
@@ -29,6 +32,9 @@ fun Aplicacion(vm: Modelo) {
         return
     }
     BackHandler(vm.rutas.isNotEmpty() || vm.pestana != 0) { if (vm.rutas.isNotEmpty()) vm.volver() else vm.pestana = 0 }
+    val dueno = LocalLifecycleOwner.current
+    // un partido recién terminado cierra pronósticos y mueve tablas sin tener que actualizar a mano
+    LaunchedEffect(Unit) { dueno.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.repo.porIncorporar.collect { runCatching { vm.repo.incorporar() } } } }
     val guardado = rememberSaveableStateHolder()
     CompositionLocalProvider(LocalEstado provides e) {
         AnimatedContent(vm.rutas.lastOrNull(), Modifier.fillMaxSize().background(C.fondo), transitionSpec = {

@@ -49,6 +49,8 @@ class Equivalencias(json: String, val equipos: Map<String, String>, copas: Set<S
     private val rutas = o.getValue("ligas").jsonObject.values.associate { it.jsonArray[1].jsonPrimitive.content to it.jsonArray[0].jsonPrimitive.content }
     /** Nombre de una liga en la fuente, para pedir solo sus partidos. */
     fun ruta(div: String) = rutas[div]
+    /** Ids en la fuente de las ligas de la app. */
+    val ligas = o.getValue("ligas").jsonObject.keys
     val divisiones = o.getValue("ligas").jsonObject.values.map { it.jsonArray[1].jsonPrimitive.content }.toSet() + copas
 }
 
@@ -80,6 +82,7 @@ object Vivos {
     fun anotar(c: Context, l: List<EnVivo>) {
         val q = equivalencias(c).equipos
         ahora.value = ahora.value + l.mapNotNull { x -> val a = q[x.local.id]; val b = q[x.visita.id]; if (a == null || b == null) null else "$a>$b" to x }
+        (c.applicationContext as App).repo.anotarFinales(l)
     }
 
     /** Relato y estadísticas de los partidos que se han abierto, por "local>visita>día". */

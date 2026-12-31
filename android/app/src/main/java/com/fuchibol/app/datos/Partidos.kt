@@ -158,7 +158,34 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
 
     private fun club(p: String, n: String) = "$p|$n".let { RENOMBRADOS[it] ?: it }
 
+    /**
+     * Los finales que se vieron en vivo. En una liga cuenta solo si terminó en 90 minutos; en una copa completa el partido ya conocido
+     * ([copas], por id), porque la ronda y el grupo no vienen con el marcador.
+     */
+    fun finales(texto: String, ids: Map<String, String>, ligas: Map<String, String>, copas: Map<String, Partido>): List<Partido> = texto.lineSequence().filter { it.isNotEmpty() }.mapNotNull { l ->
+        runCatching {
+            val c = l.split('\t'); val t = c[2].toLong(); val gl = c[5].toInt(); val gv = c[6].toInt(); val div = ligas[c[1]]
+            if (div != null) {
+                if (c[7].isNotEmpty()) return@runCatching null
+                val dia = Instant.ofEpochSecond(t).atZone(zonas[pais(div)]?.let(ZoneId::of) ?: londres).toLocalDate().toEpochDay().toInt()
+                Partido(div, dia, t, ids.getValue(c[3]), ids.getValue(c[4]), gl, gv)
+            } else copas[c[0]]?.let { p -> conFinal(p, gl, gv, c[7]) }
+        }.getOrNull()
+    }.toList()
+
+    private fun conFinal(p: Partido, gl: Int, gv: Int, final: String): Partido {
+        val k = p.copa!!; val f = final.takeIf { it.isNotEmpty() }?.split(':'); val unico = f != null && p.div in NACIONALES && !Torneo.idaYVuelta(p.div, k.etapa)
+        return p.copy(gl = if (unico) minOf(gl, gv) else gl, gv = if (unico) minOf(gl, gv) else gv, copa = DeCopa(k.id, k.edicion, k.etapa, k.grupo, f?.get(0)?.let(::par), f?.getOrNull(1)?.let(::par)))
+    }
+
     companion object {
+        /** Goles a los 90 minutos y, si hubo alargue o penales, cómo terminó. */
+        fun noventa(x: EnVivo): Triple<Int, Int, String> {
+            var a = x.local.goles; var b = x.visita.goles; val largo = x.detalle == "STATUS_FINAL_AET" || x.detalle == "STATUS_FINAL_PEN"
+            if (largo) for (s in x.sucesos) if (s.seg > 5400 && s.tipo in GOLES) { if (s.lado == 0) a-- else if (s.lado == 1) b-- }
+            return Triple(maxOf(a, 0), maxOf(b, 0), if (largo) "${x.local.goles}-${x.visita.goles}" + (if (x.detalle == "STATUS_FINAL_PEN") ":${x.local.penales ?: 0}-${x.visita.penales ?: 0}" else "") else "")
+        }
+
         /**
          * Los marcadores de una copa en la fuente pesan cien veces más que lo que usa la app. Se resumen al bajarlos para que abrir la app
          * no sea más lento cada mes: id, edición, etapa, grupo, inicio, id y nombre de cada equipo, goles a los 90 y final con alargue o penales.
@@ -172,10 +199,8 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
             }
             return LectorVivo.lista(raiz).mapNotNull { x ->
                 if ("TBD" in x.local.nombre || "TBD" in x.visita.nombre || (x.estado == "post" && !x.terminado)) return@mapNotNull null
-                var a = x.local.goles; var b = x.visita.goles; val largo = x.detalle == "STATUS_FINAL_AET" || x.detalle == "STATUS_FINAL_PEN"
-                if (largo) for (s in x.sucesos) if (s.seg > 5400 && s.tipo in GOLES) { if (s.lado == 0) a-- else if (s.lado == 1) b-- }
-                val final = if (largo) "${x.local.goles}-${x.visita.goles}" + (if (x.detalle == "STATUS_FINAL_PEN") ":${x.local.penales ?: 0}-${x.visita.penales ?: 0}" else "") else ""
-                (listOf(x.id) + (datos[x.id] ?: return@mapNotNull null) + listOf(x.inicio, x.local.id, x.local.nombre, x.visita.id, x.visita.nombre, if (x.terminado) maxOf(a, 0) else "", if (x.terminado) maxOf(b, 0) else "", final)).joinToString("\t")
+                val (a, b, final) = noventa(x)
+                (listOf(x.id) + (datos[x.id] ?: return@mapNotNull null) + listOf(x.inicio, x.local.id, x.local.nombre, x.visita.id, x.visita.nombre, if (x.terminado) a else "", if (x.terminado) b else "", final)).joinToString("\t")
             }.joinToString("\n")
         }
         private val NACIONALES = Fuentes.NACIONALES.map { it.second }.toSet() + Fuentes.SUPERCOPAS.map { it.second }

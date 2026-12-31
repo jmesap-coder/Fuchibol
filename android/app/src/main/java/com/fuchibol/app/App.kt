@@ -14,10 +14,12 @@ import androidx.work.*
 import com.fuchibol.app.datos.*
 import com.fuchibol.app.juego.*
 import kotlinx.coroutines.*
+import com.fuchibol.app.vivo.EnVivo
 import com.fuchibol.app.vivo.Vivos
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
@@ -85,20 +87,47 @@ class Repositorio(private val app: Context) {
     val sincro = MutableStateFlow(Sincro.QUIETO)
     private val fuentes = Fuentes(File(app.filesDir, "fuentes"))
     private val turno = Mutex()
+    private val finales = Finales(File(File(app.filesDir, "fuentes"), Finales.ARCHIVO))
+    /** Sube cada vez que se conoce un final que el estado todavía no tiene. La pantalla lo rehace cuando está a la vista. */
+    val porIncorporar = MutableStateFlow(0)
+    @Volatile private var incorporados = 0
+
+    fun anotarFinales(l: List<EnVivo>) {
+        val ligas = Vivos.equivalencias(app).ligas; val equipos = Vivos.equivalencias(app).equipos; val copas = estado.value?.idsCopa.orEmpty()
+        if (finales.anotar(l) { x -> if (x.liga in ligas) x.detalle == "STATUS_FULL_TIME" && x.local.id in equipos && x.visita.id in equipos else x.id in copas }) porIncorporar.update { it + 1 }
+    }
+
+    /** Pide los días con partidos que ya debieron terminar y siguen sin marcador. No pide nada si no falta ninguno. */
+    suspend fun buscarFinales() = withContext(Dispatchers.IO) {
+        val e = estado.value ?: return@withContext; val eq = Vivos.equivalencias(app)
+        for (d in Finales.diasPendientes(e.partidos, System.currentTimeMillis() / 1000) { it.copa != null || eq.ruta(it.div) != null }) {
+            if (finales.diaListo(d)) continue
+            val l = runCatching { Vivos.dia(d) }.getOrNull() ?: continue
+            anotarFinales(l)
+            // si todos los de ese día ya se definieron (o se aplazaron), no hay que volver a pedirlo
+            if (d < Vivos.hoy() && l.none { it.estado == "in" || (it.estado == "pre" && it.liga in eq.ligas) }) finales.marcarDia(d)
+        }
+    }
+
+    suspend fun incorporar() {
+        if (porIncorporar.value == incorporados || estado.value == null) return
+        turno.withLock { val n = porIncorporar.value; if (n != incorporados) { estado.value = withContext(Dispatchers.Default) { construir() }; incorporados = n } }
+    }
 
     private fun construir() = Estado.construir({ n -> app.assets.open("datos/$n").use { it.reader().readText() } }, fuentes.leer())
 
-    suspend fun cargar() = turno.withLock { if (estado.value == null) estado.value = withContext(Dispatchers.Default) { construir() } }
+    suspend fun cargar() = turno.withLock { if (estado.value == null) { val n = porIncorporar.value; estado.value = withContext(Dispatchers.Default) { construir() }; incorporados = n } }
 
     /** Baja lo nuevo y rehace el estado. Sin [forzar], no molesta a las fuentes más de una vez cada tres horas. */
     suspend fun actualizar(forzar: Boolean = false) {
-        cargar()
+        cargar(); buscarFinales()
         if (!forzar && System.currentTimeMillis() - gustos.revisado < 3 * 3600_000L) return
         turno.withLock {
             sincro.value = Sincro.BAJANDO
             val r = withContext(Dispatchers.IO) { runCatching { fuentes.bajar(LocalDate.now()) }.getOrNull() }
             if (r == null || r.bien == 0) { sincro.value = Sincro.SIN_RED; return }
-            if (r.cambios > 0) estado.value = withContext(Dispatchers.Default) { construir() }
+            val n = porIncorporar.value
+            if (r.cambios > 0 || n != incorporados) { estado.value = withContext(Dispatchers.Default) { construir() }; incorporados = n }
             gustos.revisado = System.currentTimeMillis(); sincro.value = Sincro.LISTO
         }
     }

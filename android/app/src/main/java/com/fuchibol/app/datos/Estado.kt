@@ -27,6 +27,7 @@ class Estado(
     private val jugadosCopa: List<Jugado>,
 ) {
     val torneos get() = copas.torneos
+    val idsCopa: Set<String> by lazy { partidos.mapNotNull { it.copa?.id }.toSet() }
     val ligas get() = motor.ligas
     private val porEquipo: Map<String, List<Jugado>> by lazy { indexar(jugadosClubes + jugadosCopa) }
     private val porSeleccion: Map<String, List<Jugado>> by lazy { indexar(jugadosSel) }
@@ -37,7 +38,10 @@ class Estado(
     }
 
     fun clave(p: Partido) = p.clave(ligas[p.div]?.temporadaUnica(p.dia) ?: -1)
-    fun buscar(clave: String) = porClave[clave]
+    /** Donde el mismo cruce se repite en el año, la clave lleva el día: si la fuente lo corrió un poco, sigue siendo el mismo partido. */
+    fun buscar(clave: String): Partido? = porClave[clave] ?: clave.substringAfterLast('|').toIntOrNull()?.takeIf { it > 10000 }?.let { d ->
+        val base = clave.substringBeforeLast('|'); listOf(1, -1, 2, -2, 3, -3).firstNotNullOfOrNull { porClave["$base|${d + it}"] }
+    }
     fun esSeleccion(clave: String) = '|' !in clave
     fun jugados(clave: String): List<Jugado> = (if (esSeleccion(clave)) porSeleccion else porEquipo)[clave].orEmpty()
     fun nombre(clave: String) = selecciones.equipos[clave]?.nombre ?: equipo(clave).nombre
@@ -121,13 +125,16 @@ class Estado(
             val semillaCopas = lector.copasSemilla(leer("copas.tsv")) + lector.copasSemilla(leer("nacionales.tsv")); val eloAntes = semillaCopas.associate { it.first.copa!!.id to it.second }
             for ((p, _) in semillaCopas) copa[p.copa!!.id] = p
             for (p in bajados.copas.flatMap { (c, t) -> intentar { lector.copa(t, c, ids) } }) if (copa[p.copa!!.id]?.jugado != true && !(copas.torneos.getValue(p.div).nacional && deAficionados(p))) copa[p.copa.id] = p
+            val deEspn = Json.parseToJsonElement(leer("espn.json")).jsonObject.getValue("ligas").jsonObject.mapValues { it.value.jsonArray[1].jsonPrimitive.content }
+            val (finCopa, fin) = intentar { lector.finales(bajados.finales, ids, deEspn, copa) }.partition { it.copa != null }
+            for (p in finCopa) if (copa.getValue(p.copa!!.id).let { !it.jugado }) copa[p.copa.id] = p
             val hoy = LocalDate.now().toEpochDay().toInt()
             for (p in copa.values) torneoDe(copas, p).let { copas.anotarRegion(p.local, it); copas.anotarRegion(p.visita, it) }
             val esp = bajados.espn.flatMap { t -> intentar { lector.espn(t, "COL", ids) } }
             val semillas = Fuentes.SEMILLAS.flatMap { (f, div) -> lector.openfootball(leer("semilla/$f"), div) }
             val copia = Fuentes.DATAHUB.values.flatMap { lector.footballData(leer("semilla/dh_$it.csv"), it) }
             val fijo = lector.semilla(leer("semilla/historico.tsv"))
-            val deLiga = unir(listOf(fd, dh, esp, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
+            val deLiga = unir(listOf(fd, dh, esp, fin.sortedBy { it.dia }, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
 
             val jugados = ArrayList<Jugado>(60000); val registros = ArrayList<Registro>()
             leerHistorial(leer("historial_clubes.tsv"), jugados)
@@ -194,5 +201,5 @@ class Estado(
     }
 }
 
-class Bajados(val footballData: List<String> = emptyList(), val openfootball: List<Pair<String, String>> = emptyList(), val selecciones: String? = null, val datahub: List<Pair<String, String>> = emptyList(), val espn: List<String> = emptyList(), val copas: List<Pair<String, String>> = emptyList())
+class Bajados(val footballData: List<String> = emptyList(), val openfootball: List<Pair<String, String>> = emptyList(), val selecciones: String? = null, val datahub: List<Pair<String, String>> = emptyList(), val espn: List<String> = emptyList(), val copas: List<Pair<String, String>> = emptyList(), val finales: String = "")
 val ZONA: ZoneId get() = ZoneId.systemDefault()

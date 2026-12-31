@@ -74,6 +74,8 @@ fun Juego(vm: Modelo) {
     val e = LocalEstado.current; val g by vm.repo.gustos.pronosticos.collectAsStateWithLifecycle()
     val l = remember(g, e) { g.values.map { it to e.buscar(it.clave) }.sortedByDescending { it.first.dia } }
     val listos = l.filter { it.second?.jugado == true }; val abiertos = l.filter { it.second?.jugado != true }.reversed()
+    val ahora = System.currentTimeMillis() / 1000
+    SeguirMarcadores(abiertos.any { (_, r) -> r?.inicio != null && ahora - r.inicio in -600..4 * 3600 })
     val yo = listos.sumOf { (p, r) -> puntos(p.gl, p.gv, r!!) }; val el = listos.sumOf { (p, r) -> puntos(p.ml, p.mv, r!!) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) {
         item {
@@ -84,7 +86,8 @@ fun Juego(vm: Modelo) {
             }
         }
         if (l.isEmpty()) item { Vacio("Todavía no has jugado", "Entra a un partido que no haya empezado, pon tu marcador y compite contra el modelo.") { Boton("Ver partidos") { vm.pestana = 0 } } }
-        if (abiertos.isNotEmpty()) { item { Text("Por definirse", style = T.seccion, modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 8.dp)) }; items(abiertos, key = { it.first.clave }) { (p, r) -> FilaJuego(p, r) { r?.let { vm.ir(Ruta.Partido(it.cruce(e))) } } } }
+        if (abiertos.isNotEmpty()) { item { Text("Por definirse", style = T.seccion, modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 8.dp)) }; items(abiertos, key = { it.first.clave }) { (p, r) -> FilaJuego(p, r) { r?.let { vm.ir(Ruta.Partido(it.cruce(e))) } } }
+            item { Text("Se cierran solos unos minutos después del final. En las ligas sin marcador en vivo pueden tardar unos días.", style = T.nota, color = C.suave, modifier = Modifier.padding(16.dp, 8.dp)) } }
         if (listos.isNotEmpty()) { item { Text("Cerrados", style = T.seccion, modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 8.dp)) }; items(listos, key = { it.first.clave }) { (p, r) -> FilaJuego(p, r) { r?.let { vm.ir(Ruta.Partido(it.cruce(e))) } } } }
         item { Examen(e) }
     }
@@ -92,12 +95,12 @@ fun Juego(vm: Modelo) {
 
 @Composable
 private fun FilaJuego(p: Pronostico, r: Partido?, alTocar: () -> Unit) {
-    val e = LocalEstado.current; val fin = r?.jugado == true
+    val e = LocalEstado.current; val fin = r?.jugado == true; val vivo = enVivo(r)
     Row(Modifier.fillMaxWidth().background(C.hoja).tocar(alTocar = alTocar).padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Escudo(p.local, 26.dp); Spacer(Modifier.width(4.dp)); Escudo(p.visita, 26.dp); Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text("${e.nombre(p.local)} - ${e.nombre(p.visita)}", style = T.fuerte, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text((if (fin) "Final ${r.gl}-${r.gv}" else fechaCorta(p.dia)) + ". Tú ${p.gl}-${p.gv}, modelo ${p.ml}-${p.mv}", style = T.nota, color = C.suave)
+            Text((if (fin) "Final ${r.gl}-${r.gv}" else if (vivo != null) "${vivo.minuto}, ${vivo.local.goles}-${vivo.visita.goles}" else fechaCorta(p.dia)) + ". Tú ${p.gl}-${p.gv}, modelo ${p.ml}-${p.mv}", style = T.nota, color = C.suave)
         }
         if (fin) { val n = puntos(p.gl, p.gv, r); Text(if (n > 0) "+$n" else "0", style = T.dorsal(26), color = if (n > 0) C.bien else C.suave) }
     }

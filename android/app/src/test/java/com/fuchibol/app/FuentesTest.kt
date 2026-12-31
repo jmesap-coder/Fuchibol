@@ -37,6 +37,22 @@ Mexico,Liga MX,2023/2024,10/01/2024,02:00,Club America,Cruz Azul,0,1,A,1.9,3.5,4
         assertTrue(tabla(b, "E0").completa)
     }
 
+    /** El final visto en vivo cierra el partido, y cuando llega la fuente de siempre no se cuenta otra vez. */
+    @Test fun finalesEnVivo() {
+        fun x(id: String, liga: String, inicio: String, l: String, v: String, gl: Int, gv: Int, detalle: String = "STATUS_FULL_TIME") = com.fuchibol.app.vivo.EnVivo(id, liga, java.time.Instant.parse(inicio).epochSecond, "post", detalle, "90'", com.fuchibol.app.vivo.Bando(l, "", gl, null), com.fuchibol.app.vivo.Bando(v, "", gv, null), emptyList())
+        val ids = Estado.equivalencias(::leerDato).entries.associate { it.value to it.key }; fun id(k: String) = ids.getValue("ENG|$k")
+        val l = listOf(x("1", "700", "2026-12-30T20:15:00Z", id("Fulham"), id("Arsenal"), 1, 2), x("2", "700", "2026-12-30T19:30:00Z", id("Man United"), id("Sunderland"), 2, 0), x("3", "19834", "2026-12-30T19:30:00Z", "1", "2", 2, 0))
+        val dir = java.nio.file.Files.createTempDirectory("fin").toFile(); val f = java.io.File(dir, Finales.ARCHIVO); val g = Finales(f)
+        assertTrue(g.anotar(l) { it.liga == "700" }); assertFalse(g.anotar(l) { it.liga == "700" }); assertFalse(Finales(f).anotar(l) { it.liga == "700" })
+        val a = Estado.construir(::leerDato, Bajados()); val b = Estado.construir(::leerDato, Bajados(finales = f.readText()))
+        val fulham = a.partidos.single { it.local == "ENG|Fulham" && it.visita == "ENG|Arsenal" && it.div == "E0" }; assertFalse(fulham.jugado)
+        val p = b.buscar(a.clave(fulham))!!; assertEquals(1 to 2, p.gl to p.gv); assertEquals(a.registros.size + 2, b.registros.size); assertEquals(1, puntos(0, 2, p)); assertEquals(1, puntos(0, 1, p))
+        val fd = "Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,HST,AST\nE0,30/12/2026,20:15,Fulham,Arsenal,1,2,3,6\n"; val c = Estado.construir(::leerDato, Bajados(listOf(fd), finales = f.readText()))
+        assertEquals(b.registros.size, c.registros.size); assertEquals(b.partidos.size, c.partidos.size); assertEquals(3, c.buscar(a.clave(fulham))!!.tirosL)
+        val t = java.time.Instant.parse("2026-12-31T02:13:00Z").epochSecond
+        assertTrue(LocalDate.of(2026, 12, 30) in Finales.diasPendientes(a.partidos, t) { it.div == "E0" }); assertFalse(LocalDate.of(2026, 12, 30) in Finales.diasPendientes(listOf(p), t) { true })
+    }
+
     @Test fun ligasConVariasVueltas() {
         val csv = "Country,League,Season,Date,Time,Home,Away,HG,AG\nIreland,Premier Division,2026,01/03/2026,19:45,Galway,Bohemians,1,0\nIreland,Premier Division,2026,01/08/2026,19:45,Galway,Bohemians,0,2\n" +
             "Mexico,Liga MX,2026/2027,01/08/2026,02:00,Tigres UANL,Cruz Azul,2,1\n"

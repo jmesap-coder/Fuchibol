@@ -51,6 +51,18 @@ class PantallasTest {
         val p = e.partidos.last { it.jugado && it.div == "COL" }; m.ir(Ruta.Partido(p.cruce(e)))
         ver(nombre, m, tema) { com.fuchibol.app.vivo.Vivos.fichas.value = mapOf(com.fuchibol.app.vivo.Vivos.campana(p.local, p.visita, p.dia) to if (enJuego) f.copy(vivo = f.vivo.copy(estado = "in", detalle = "STATUS_SECOND_HALF"), jugadas = f.jugadas.dropLast(1), tanda = null) else f); if (texto != null) regla.onNodeWithText(texto).performClick() }
     }
+    /** Con internet: dos pronósticos de partidos ya terminados se cierran solos al abrir la app. */
+    @Test fun juegoSeCierra() {
+        org.junit.Assume.assumeTrue(System.getenv("FUCHIBOL_RED") == "1")
+        val m = modelo(); val e = m.repo.estado.value!!; m.pestana = 4
+        fun p(l: String, v: String) = e.partidos.single { it.div == "E0" && it.local == "ENG|$l" && it.visita == "ENG|$v" }
+        for ((q, g) in listOf(p("Fulham", "Arsenal") to listOf(0, 2, 0, 1), p("Man United", "Sunderland") to listOf(3, 2, 2, 1))) { assertFalse(q.jugado); m.repo.gustos.guardar(Pronostico(e.clave(q), q.div, q.local, q.visita, q.dia, g[0], g[1], g[2], g[3])) }
+        ver("j0_antes", m) { regla.onNodeWithText("Por definirse").assertExists(); regla.onRoot().captureRoboImage("build/pantallas/j0_antes.png")
+            kotlinx.coroutines.runBlocking { m.repo.buscarFinales() }
+            val fin = System.currentTimeMillis() + 60000; while (m.repo.estado.value === e && System.currentTimeMillis() < fin) { regla.waitForIdle(); Thread.sleep(200) } }
+        assertNotSame(e, m.repo.estado.value); regla.onNodeWithText("Cerrados").assertExists(); regla.onNodeWithText("Por definirse").assertDoesNotExist()
+        regla.onRoot().captureRoboImage("build/pantallas/j1_despues.png")
+    }
     @Test fun fichaResumen() = ficha("f1_resumen")
     @Test fun fichaEnJuegoNoche() = ficha("f2_en_juego", 2, true)
     @Test fun fichaEstadisticas() = ficha("f3_estadisticas", texto = "Estadísticas")

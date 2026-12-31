@@ -96,6 +96,7 @@ class Fuentes(private val carpeta: File) {
             fs.filter { it.name.startsWith("fd_") }.sortedBy { it.name.startsWith("fd_proximos") }.map(::latino),
             fs.filter { it.name.startsWith("of_") }.mapNotNull { f -> divs[f.nameWithoutExtension.substringAfterLast('_')]?.let { it to f.readText() } },
             File(carpeta, SELECCIONES).takeIf { it.exists() }?.readText(),
+            finales = File(carpeta, Finales.ARCHIVO).takeIf { it.exists() }?.readText().orEmpty(),
             copas = fs.filter { it.name.startsWith("copa_") }.map { it.name.split('_')[1] to it.readText() },
             espn = fs.filter { it.name.startsWith("esp_col_") }.map { it.readText() },
             datahub = fs.filter { it.name.startsWith("dh_") }.map { it.nameWithoutExtension.substringAfterLast('_') to latino(it) },
@@ -103,7 +104,7 @@ class Fuentes(private val carpeta: File) {
     }
 
     companion object {
-        const val AGENTE = "Fuchibol/1.6"
+        const val AGENTE = "Fuchibol/1.7"
         val COPAS = listOf("uefa.champions" to "UCL", "uefa.champions_qual" to "UCL", "uefa.europa" to "UEL", "uefa.europa_qual" to "UEL", "uefa.europa.conf" to "UECL",
             "uefa.europa.conf_qual" to "UECL", "uefa.super_cup" to "USC", "conmebol.libertadores" to "LIB", "conmebol.sudamericana" to "SUD", "conmebol.recopa" to "REC",
             "concacaf.champions" to "CCC", "concacaf.leagues.cup" to "LGC", "afc.champions" to "ACL", "afc.cup" to "AC2", "caf.champions" to "CAF", "fifa.cwc" to "CWC", "fifa.intercontinental_cup" to "INT")

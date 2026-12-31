@@ -58,6 +58,12 @@ antes del primero. La alarma inicia un servicio en primer plano que se apaga al 
 Cada partido tiene su propio grupo de notificaciones (`partido-<id>`): el marcador, que se actualiza en silencio, y sus avisos. El marcador del primer
 partido ocupa el aviso fijo que Android exige al servicio; cuando termina, el siguiente toma su lugar. Tocar un aviso abre ese partido.
 
+## Finales
+
+`datos/Finales.kt` guarda los marcadores finales que se ven en ESPN y con ellos cierra los partidos, los pronósticos y las tablas sin esperar a las
+fuentes de resultados, que tardan días. Al abrir la app se piden solo los días con partidos que ya debieron terminar. Cuando llega la fuente de
+siempre manda ella, y como el estado se rehace completo, nada se cuenta dos veces.
+
 ## Resumen y estadísticas de un partido
 
 `vivo/Ficha.kt` arma el relato (goles, asistencias, cambios, tarjetas, penaltis y revisiones del VAR) y las estadísticas de los dos equipos;
