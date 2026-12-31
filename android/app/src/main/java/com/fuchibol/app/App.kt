@@ -66,6 +66,8 @@ class Gustos(c: Context) {
     var revisado: Long get() = p.getLong("revisado", 0); set(v) = p.edit { putLong("revisado", v) }
     /** Versión de la app con la que se bajaron los datos: una nueva puede necesitar fuentes que la anterior no pedía. */
     var version: Int get() = p.getInt("version", 0); set(v) = p.edit { putInt("version", v) }
+    /** Sitios que no respondieron la última vez. */
+    var caidas: Set<String> get() = p.getStringSet("caidas", emptySet())!!; set(v) = p.edit { putStringSet("caidas", v) }
     var avisados: Set<String> get() = p.getStringSet("avisados", emptySet())!!; set(v) = p.edit { putStringSet("avisados", v) }
     /** La activación inicial ya se mostró (aunque se saltara): no se vuelve a abrir sola. */
     val onboardingVisto = MutableStateFlow(p.getBoolean("onboardingVisto", false))
@@ -103,7 +105,7 @@ class Gustos(c: Context) {
     fun ponerAvisos(v: Boolean) { avisos.value = v; p.edit { putBoolean("avisos", v) } }
 }
 
-const val VERSION = 10
+const val VERSION = 13
 
 enum class Sincro { QUIETO, BAJANDO, LISTO, SIN_RED }
 
@@ -154,7 +156,7 @@ class Repositorio(private val app: Context) {
             if (r == null || r.bien == 0) { sincro.value = Sincro.SIN_RED; return }
             val n = porIncorporar.value
             if (r.cambios > 0 || n != incorporados) { estado.value = withContext(Dispatchers.Default) { construir() }; incorporados = n }
-            gustos.revisado = System.currentTimeMillis(); gustos.version = VERSION; sincro.value = Sincro.LISTO
+            gustos.revisado = System.currentTimeMillis(); gustos.version = VERSION; gustos.caidas = r.caidas; sincro.value = Sincro.LISTO
         }
     }
 }

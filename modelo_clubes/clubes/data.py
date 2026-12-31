@@ -53,6 +53,9 @@ def cargar(ruta='data/Matches.csv', extra=None) -> pd.DataFrame:
     d['y'] = np.select([d.hg > d.ag, d.hg == d.ag], [0, 1], 2)
     # tiros a puerta (solo para actualizar ratings tras el partido)
     d['hst'] = d.HomeTarget; d['ast'] = d.AwayTarget
+    # v3: tiros totales y córners (solo para actualizar ratings tras el partido)
+    for c, s_ in (('HomeShots', 'hsh'), ('AwayShots', 'ash'), ('HomeCorners', 'hco'), ('AwayCorners', 'aco')):
+        d[s_] = d[c] if c in d.columns else np.nan
     # cuotas Bet365 -> probabilidades implícitas normalizadas (benchmark de mercado)
     o = d[['OddHome', 'OddDraw', 'OddAway']].where(lambda x: x > 1.0)
     inv = 1.0 / o
@@ -71,5 +74,5 @@ def cargar(ruta='data/Matches.csv', extra=None) -> pd.DataFrame:
     d = d.drop_duplicates(subset=['date', 'home', 'away'])
     d = d.sort_values(['date', 'time', 'div']).reset_index(drop=True)
     cols = ['date', 'time', 'temporada', 'temp_motor', 'div', 'pais', 'nivel', 'liga', 'region', 'home', 'away',
-            'hg', 'ag', 'y', 'hst', 'ast', 'mk_loc', 'mk_emp', 'mk_vis', 'overround']
+            'hg', 'ag', 'y', 'hst', 'ast', 'hsh', 'ash', 'hco', 'aco', 'mk_loc', 'mk_emp', 'mk_vis', 'overround']
     return d[cols]

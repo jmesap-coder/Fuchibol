@@ -75,6 +75,9 @@ class Estado(
         return claves.filter { it in motor.clubes }.sortedBy { nombre(it) }
     }
 
+    /** Ligas con cinco o más partidos que ya debieron jugarse y siguen sin marcador: la descarga no está llegando. */
+    fun atrasadas(hoy: Int): Set<String> = partidos.filter { !it.jugado && !it.aplazado && it.copa == null && it.dia in hoy - 30..hoy - 4 }.groupingBy { it.div }.eachCount().filter { it.value >= 5 }.keys
+
     fun predecir(p: Partido): Prediccion = if (p.copa != null) copas.predecir(torneos.getValue(p.div).conf, p.local, p.visita, Torneo.neutral(p.div, p.copa.etapa)) else motor.predecir(p.dia, p.div, p.local, p.visita)
 
     companion object {
@@ -132,10 +135,10 @@ class Estado(
             for (p in copa.values) torneoDe(copas, p).let { copas.anotarRegion(p.local, it); copas.anotarRegion(p.visita, it) }
             val esp = bajados.espn.flatMap { t -> intentar { lector.espn(t, "COL", ids) } }
             val semillas = Fuentes.SEMILLAS.flatMap { (f, div) -> lector.openfootball(leer("semilla/$f"), div) }
-            val copia = Fuentes.DATAHUB.values.flatMap { lector.footballData(leer("semilla/dh_$it.csv"), it) }
+            val copia = lector.footballData(leer("semilla/resultados.csv")).filter { it.div in motor.ligas }
             val fijo = lector.semilla(leer("semilla/historico.tsv"))
-            val horas = bajados.horas.flatMap { (div, t) -> intentar { lector.horas(t, div, ids) } }.filter { motor.clubes[it.local]?.div == it.div && motor.clubes[it.visita]?.div == it.div }
-            val deLiga = conHoras(unir(listOf(fd, dh, esp, fin.sortedBy { it.dia }, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }, horas, hoy) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
+            val (deLigas, horas) = bajados.ligas.flatMap { (div, t) -> intentar { lector.liga(t, div, ids) } }.filter { motor.clubes[it.local]?.div == it.div && motor.clubes[it.visita]?.div == it.div }.partition { it.jugado }
+            val deLiga = conHoras(unir(listOf(fd, copia, dh, esp, deLigas, fin.sortedBy { it.dia }, of, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }, horas, hoy) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
 
             val jugados = ArrayList<Jugado>(60000); val registros = ArrayList<Registro>()
             leerHistorial(leer("historial_clubes.tsv"), jugados)
@@ -159,7 +162,7 @@ class Estado(
                 // Colombia ajustó su regresión con estos mismos partidos: no cuentan como examen
                 if (p.div != "COL" || p.dia > COLOMBIA_AJUSTE) registros += Registro(p, pr.p, pr.marcador)
                 jugados += Jugado(p.div, p.dia, p.local, p.visita, p.gl!!, p.gv!!, pr.eloLocal.toInt(), pr.eloVisita.toInt())
-                motor.registrar(p.dia, p.div, p.local, p.visita, p.gl, p.gv, p.tirosL, p.tirosV, p.mercado)
+                motor.registrar(p.dia, p.div, p.local, p.visita, p.gl, p.gv, p.tirosL, p.tirosV, p.remates, p.corners)
             }
             val js = ArrayList<Jugado>(16000); leerHistorial(leer("historial_selecciones.tsv"), js)
             bajados.selecciones?.let { incorporarSelecciones(it, sel, js) }
@@ -202,5 +205,5 @@ class Estado(
     }
 }
 
-class Bajados(val footballData: List<String> = emptyList(), val openfootball: List<Pair<String, String>> = emptyList(), val selecciones: String? = null, val datahub: List<Pair<String, String>> = emptyList(), val espn: List<String> = emptyList(), val copas: List<Pair<String, String>> = emptyList(), val finales: String = "", val horas: List<Pair<String, String>> = emptyList())
+class Bajados(val footballData: List<String> = emptyList(), val openfootball: List<Pair<String, String>> = emptyList(), val selecciones: String? = null, val datahub: List<Pair<String, String>> = emptyList(), val espn: List<String> = emptyList(), val copas: List<Pair<String, String>> = emptyList(), val finales: String = "", val ligas: List<Pair<String, String>> = emptyList())
 val ZONA: ZoneId get() = ZoneId.systemDefault()

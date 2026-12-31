@@ -20,8 +20,8 @@ android {
         applicationId = "com.fuchibol.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "2.1"
+        versionCode = 13
+        versionName = "2.4"
     }
     signingConfigs {
         if (firma.containsKey("almacen")) create("propia") {

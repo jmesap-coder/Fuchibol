@@ -96,12 +96,14 @@ fun Ajustes(vm: Modelo) {
                 val u = gu.revisado
                 Text(when (s) { Sincro.BAJANDO -> "Buscando resultados nuevos…"; Sincro.SIN_RED -> "No hubo conexión. Se intentará de nuevo más tarde."
                     else -> if (u == 0L) "Todavía no se ha actualizado." else "Última revisión: " + Instant.ofEpochMilli(u).atZone(ZONA).format(DateTimeFormatter.ofPattern("d/MM, HH:mm")) + "." }, style = T.medio)
+                val caidas = gu.caidas
+                if (s != Sincro.BAJANDO && s != Sincro.SIN_RED && caidas.isNotEmpty()) Text(noResponden(caidas), style = T.nota)
                 Text("Se actualiza solo varias veces al día cuando hay internet. Los pronósticos se calculan en tu teléfono, también sin conexión.", style = T.nota, color = C.suave)
                 Spacer(Modifier.height(10.dp)); BotonLinea("Actualizar ahora", Modifier.fillMaxWidth(), R.drawable.ic_refrescar) { if (s != Sincro.BAJANDO) vm.actualizar() }
             }
             Seccion("Cómo funciona") {
                 Text("Cada equipo tiene un nivel de fuerza, ataque y defensa que cambia después de cada partido. Con eso, su forma reciente y la localía, el modelo calcula la probabilidad de cada resultado y de cada marcador.")
-                Spacer(Modifier.height(10.dp)); Text("En pruebas con partidos que no conocía acertó el resultado en 61% de los partidos de selecciones y en 50% de los de clubes. Cuando dice 70%, pasa cerca de 7 de cada 10 veces.")
+                Spacer(Modifier.height(10.dp)); Text("En pruebas con partidos que no conocía acertó el resultado en 61% de los partidos de selecciones y en 49% de los de clubes. Cuando dice 70%, pasa cerca de 7 de cada 10 veces.")
                 Spacer(Modifier.height(10.dp)); Text("No sabe de lesiones, alineaciones ni fichajes recientes. Son estimaciones, no consejos para apostar.")
                 Spacer(Modifier.height(14.dp)); Text("Datos: football-data.co.uk, ESPN (marcadores en vivo y Liga BetPlay), datahub.io, openfootball, martj42/international_results y Transfermarkt. Banderas: flag-icons. Letra: Barlow. Íconos: Material Symbols. Fuchibol no tiene relación con ningún club ni liga.", style = T.nota, color = C.suave)
                 Spacer(Modifier.height(8.dp)); Text("Fuchibol ${androidx.compose.ui.platform.LocalContext.current.let { it.packageManager.getPackageInfo(it.packageName, 0).versionName }}", style = T.nota, color = C.suave)

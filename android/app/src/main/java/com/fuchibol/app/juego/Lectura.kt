@@ -75,10 +75,6 @@ fun factores(e: Estado, c: Cruce, r: Prediccion): List<Factor> {
     if (club) {
         val g = f("gd5_h") - f("gd5_a")
         out += Factor("Forma", "Diferencia de gol por partido en los últimos 5: $l ${signo(f("gd5_h"))} y $v ${signo(f("gd5_a"))}.", lado(f("forma_h") - f("forma_a") + 0.25 * g, 1.2))
-        if (c.div != "COL" && abs(f("mkr_d")) > 0.02) {
-            val m = f("mkr_d")
-            out += Factor("Expectativa", "En sus partidos anteriores se esperaba más de ${if (m > 0) l else v} que de ${if (m > 0) v else l}.", lado(m, 0.5))
-        }
         val liga = e.ligas.getValue(c.div!!)
         out += Factor("Localía", "En ${liga.nombre} el local gana ${pct(liga.locales)} de los partidos.", lado(f("ha"), 150.0))
     } else {
@@ -103,6 +99,7 @@ fun aviso(e: Estado, c: Cruce, r: Prediccion, hoy: LocalDate = LocalDate.now()):
     if (c.div != null) {
         val u = e.ligas.getValue(c.div).ultima ?: return null
         if (h - u > 30) return "Los últimos resultados de esta liga son del ${fechaLarga(u)}. Lo que pasó después no está contado."
+        if (c.div in e.atrasadas(h)) return "Faltan resultados recientes de esta liga y el pronóstico es menos preciso. Abre la app con internet para descargarlos."
     }
     return null
 }
@@ -112,3 +109,12 @@ private val LARGA = java.time.format.DateTimeFormatter.ofPattern("d 'de' MMMM 'd
 private val CORTA = java.time.format.DateTimeFormatter.ofPattern("d MMM yy", ES)
 fun fechaLarga(dia: Int): String = LocalDate.ofEpochDay(dia.toLong()).format(LARGA)
 fun fechaCorta(dia: Int): String = LocalDate.ofEpochDay(dia.toLong()).format(CORTA).replace(".", "")
+
+/** Qué se pierde cuando un sitio no responde, para Ajustes. */
+fun noResponden(sitios: Set<String>): String = sitios.sorted().joinToString("\n") {
+    when (it) {
+        "football-data.co.uk" -> "football-data.co.uk no respondió. Casi todas las ligas siguen al día con ESPN; pueden atrasarse Polonia, Rumania, Suiza, Finlandia, Irlanda y la tercera y cuarta de Escocia."
+        "ESPN" -> "ESPN no respondió. Pueden faltar los partidos en vivo, las copas, las horas y la Liga BetPlay."
+        else -> "$it no respondió. Pueden faltar los partidos de selecciones y algunos calendarios."
+    }
+}

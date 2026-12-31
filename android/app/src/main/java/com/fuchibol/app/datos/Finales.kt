@@ -6,7 +6,7 @@ import java.time.*
 
 /**
  * Marcadores finales vistos en la fuente en vivo. Cierran un partido apenas termina, sin esperar a las fuentes de resultados, que tardan días.
- * Cuando esas llegan mandan ellas (traen tiros y cuotas), y como el estado se rehace completo, ningún partido se cuenta dos veces.
+ * Cuando esas llegan mandan ellas (traen tiros al arco), y como el estado se rehace completo, ningún partido se cuenta dos veces.
  * Cada línea: id, liga en la fuente, inicio, id local, id visitante, goles a los 90 y final con alargue o penales.
  */
 class Finales(private val archivo: File) {

@@ -15,8 +15,10 @@ data class Dato(val grupo: String, val nombre: String, val local: Double, val vi
 
 data class Cobro(val jugador: String, val entro: Boolean)
 
-/** Todo lo que se sabe de un partido empezado o terminado: relato, estadísticas y tanda de penales. */
-data class Ficha(val vivo: EnVivo, val jugadas: List<Jugada>, val datos: List<Dato>, val tanda: Pair<List<Cobro>, List<Cobro>>?)
+/** Todo lo que se sabe de un partido: relato, estadísticas, tanda de penales, onces confirmados y cuotas. */
+data class Ficha(val vivo: EnVivo, val jugadas: List<Jugada>, val datos: List<Dato>, val tanda: Pair<List<Cobro>, List<Cobro>>?, val onces: Pair<Once?, Once?> = null to null, val cuotas: Cuotas? = null) {
+    val hayOnces get() = onces.first != null || onces.second != null
+}
 
 object LectorFicha {
     private val anulado = Regex("""GOAL OVERTURNED BY VAR: (.+?) \((.+?)\) """)
@@ -29,6 +31,7 @@ object LectorFicha {
         val o = Json.parseToJsonElement(texto).jsonObject
         return buildJsonObject {
             for (k in listOf("header", "keyEvents", "shootout")) o[k]?.let { put(k, it) }
+            put("rosters", LectorOnces.recortar(o)); put("pickcenter", LectorOnces.recortarCuotas(o))
             putJsonObject("boxscore") { put("teams", o["boxscore"].obj()?.get("teams") ?: JsonArray(emptyList())) }
             put("commentary", JsonArray(o["commentary"].lista().filter { x -> x.obj().s("text").orEmpty().let { "VAR" in it || "Penalty conceded" in it } }.map { JsonObject(it.jsonObject.filterKeys { k -> k == "text" || k == "time" }) }))
         }.toString()
@@ -72,7 +75,8 @@ object LectorFicha {
             val i = jugadas.indexOfLast { it.clave == Clave.CORTE && it.jugador.startsWith("Final") }
             if (i >= 0 && jugadas.drop(i + 1).none { it.clave != Clave.CORTE }) jugadas[i] = jugadas[i].copy(jugador = "Final") else jugadas += Jugada(Clave.CORTE, 9999, "", -1, "Final", van = vivo.local.goles to vivo.visita.goles)
         }
-        return Ficha(vivo, jugadas, datos(o["boxscore"].obj()?.get("teams").lista()), tanda(o["shootout"].lista(), lados))
+        val onces = LectorOnces.onces(o)
+        return Ficha(vivo, jugadas, datos(o["boxscore"].obj()?.get("teams").lista()), tanda(o["shootout"].lista(), lados), onces[vivo.local.id] to onces[vivo.visita.id], LectorOnces.cuotas(o))
     }
 
     private fun jugada(o: JsonObject, lados: Map<String?, Int>): Jugada? {

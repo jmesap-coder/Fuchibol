@@ -19,7 +19,9 @@ data class Partido(
     val gv: Int? = null,
     val tirosL: Int? = null,
     val tirosV: Int? = null,
-    val mercado: DoubleArray? = null,
+    /** Tiros totales y córners de local y visitante. */
+    val remates: Pair<Int, Int>? = null,
+    val corners: Pair<Int, Int>? = null,
     val aplazado: Boolean = false,
     /** Solo en copas internacionales. Los goles de [gl] y [gv] son los de los 90 minutos. */
     val copa: DeCopa? = null,
@@ -114,12 +116,9 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
                 val div = division ?: g("Div") ?: EXTRA.getValue(g("Country")!!)
                 val f = g("Date")!!.let { if ('-' in it) it.split('-').reversed().joinToString("/") else it }.split('/').map { it.toInt() }.let { (d, m, a) -> LocalDate.of(if (a < 100) 2000 + a else a, m, d) }
                 val p = pais(div)
-                fun cuota(vararg k: String) = g(*k)?.toDoubleOrNull()?.takeIf { it > 1 }
-                val o = listOf(cuota("B365H", "B365CH", "AvgH", "AvgCH", "PSCH"), cuota("B365D", "B365CD", "AvgD", "AvgCD", "PSCD"),
-                    cuota("B365A", "B365CA", "AvgA", "AvgCA", "PSCA"))
-                val mk = if (o.all { it != null }) { val inv = o.map { 1 / it!! }; val s = inv.sum(); DoubleArray(3) { inv[it] / s } } else null
+                fun par(a: String, b: String) = g(a)?.toDoubleOrNull()?.let { x -> g(b)?.toDoubleOrNull()?.let { x.toInt() to it.toInt() } }
                 out += Partido(div, f.toEpochDay().toInt(), instante(f, g("Time"), londres), club(p, g("HomeTeam", "Home")!!), club(p, g("AwayTeam", "Away")!!),
-                    g("FTHG", "HG")?.toDouble()?.toInt(), g("FTAG", "AG")?.toDouble()?.toInt(), g("HST")?.toDouble()?.toInt(), g("AST")?.toDouble()?.toInt(), mk)
+                    g("FTHG", "HG")?.toDouble()?.toInt(), g("FTAG", "AG")?.toDouble()?.toInt(), g("HST")?.toDouble()?.toInt(), g("AST")?.toDouble()?.toInt(), par("HS", "AS"), par("HC", "AC"))
             }
         }
         return out
@@ -134,11 +133,15 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
         Partido(div, dia, x.inicio, a, b, x.local.goles.takeIf { x.terminado }, x.visita.goles.takeIf { x.terminado })
     }
 
-    /** Partidos por jugar con la hora ya confirmada, resumidos por [resumirHoras]. */
-    fun horas(resumen: String, div: String, ids: Map<String, String>): List<Partido> = resumen.lineSequence().filter { it.isNotEmpty() }.mapNotNull { l ->
+    /** Un mes de una liga resumido por [resumirLiga]: los terminados, con goles, tiros al arco, tiros totales y córners, y los que ya tienen hora confirmada. */
+    fun liga(resumen: String, div: String, ids: Map<String, String>): List<Partido> = resumen.lineSequence().filter { it.isNotEmpty() }.mapNotNull { l ->
         runCatching {
-            val (t, a, b) = l.split('\t'); val s = t.toLong()
-            Partido(div, Instant.ofEpochSecond(s).atZone(zonas[pais(div)]?.let(ZoneId::of) ?: londres).toLocalDate().toEpochDay().toInt(), s, ids.getValue(a), ids.getValue(b))
+            val c = l.split('\t'); val s = c[0].toLong(); fun n(i: Int) = c.getOrNull(i)?.toIntOrNull()
+            // el modelo solo aprendió con tiros en las ligas donde football-data.co.uk los publica
+            fun par(i: Int) = if (div in Fuentes.PRINCIPALES) n(i)?.let { a -> n(i + 1)?.let { a to it } } else null
+            val tiros = par(5)
+            Partido(div, Instant.ofEpochSecond(s).atZone(zonas[pais(div)]?.let(ZoneId::of) ?: londres).toLocalDate().toEpochDay().toInt(), s, ids.getValue(c[1]), ids.getValue(c[2]),
+                n(3), n(4), tiros?.first, tiros?.second, par(7), par(9))
         }.getOrNull()
     }.toList()
 
@@ -211,11 +214,27 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
                 (listOf(x.id) + (datos[x.id] ?: return@mapNotNull null) + listOf(x.inicio, x.local.id, x.local.nombre, x.visita.id, x.visita.nombre, if (x.terminado) a else "", if (x.terminado) b else "", final)).joinToString("\t")
             }.joinToString("\n")
         }
-        /** De una lista de la fuente deja solo inicio y equipos de los partidos por jugar cuya hora es definitiva: las provisionales vienen marcadas. */
-        fun resumirHoras(texto: String): String {
+        /**
+         * De una lista de la fuente deja los partidos terminados (inicio, equipos, goles, tiros al arco, tiros totales y córners) y los que faltan por jugar con hora
+         * definitiva (inicio y equipos): las horas provisionales vienen marcadas.
+         */
+        fun resumirLiga(texto: String): String {
             val raiz = Json.parseToJsonElement(texto).jsonObject
-            val firmes = raiz.getValue("events").jsonArray.map { it.jsonObject }.filter { o -> (o["competitions"].lista().firstOrNull().obj()?.get("timeValid") as? JsonPrimitive)?.booleanOrNull == true }.mapNotNull { it.s("id") }.toSet()
-            return LectorVivo.lista(raiz).filter { it.id in firmes && it.estado == "pre" && it.detalle == "STATUS_SCHEDULED" }.joinToString("\n") { listOf(it.inicio, it.local.id, it.visita.id).joinToString("\t") }
+            val datos = raiz.getValue("events").jsonArray.map { it.jsonObject }
+            val firmes = datos.filter { o -> (o["competitions"].lista().firstOrNull().obj()?.get("timeValid") as? JsonPrimitive)?.booleanOrNull == true }.mapNotNull { it.s("id") }.toSet()
+            val cuentas = datos.associate { o ->
+                o.s("id") to o["competitions"].lista().firstOrNull().obj()?.get("competitors").lista().mapNotNull { it.obj() }.associate { b ->
+                    b.s("homeAway") to b["statistics"].lista().mapNotNull { it.obj() }.associate { it.s("name") to it.s("displayValue")?.toIntOrNull() } }
+            }
+            return LectorVivo.lista(raiz).mapNotNull { x ->
+                if (x.detalle == "STATUS_FULL_TIME") {
+                    // donde no los cuentan, vienen los dos en cero
+                    listOf(x.inicio, x.local.id, x.visita.id, x.local.goles, x.visita.goles) + listOf("shotsOnTarget", "totalShots", "wonCorners").flatMap { k ->
+                        val a = cuentas[x.id]?.get("home")?.get(k); val b = cuentas[x.id]?.get("away")?.get(k)
+                        if (a != null && b != null && a + b > 0) listOf(a, b) else listOf("", "")
+                    }
+                } else if (x.id in firmes && x.estado == "pre" && x.detalle == "STATUS_SCHEDULED") listOf(x.inicio, x.local.id, x.visita.id) else null
+            }.joinToString("\n") { it.joinToString("\t") }
         }
         private val NACIONALES = Fuentes.NACIONALES.map { it.second }.toSet() + Fuentes.SUPERCOPAS.map { it.second }
         private val GRUPO = Regex("Group [A-L]$")
