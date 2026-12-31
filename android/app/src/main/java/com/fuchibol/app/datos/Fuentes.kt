@@ -21,7 +21,7 @@ class Fuentes(private val carpeta: File) {
         val cruzada = "$a-${(a + 1) % 100}"
         for ((f, div) in EUROPA) out += Fuente("of_${cruzada}_$f.json", "$of/$cruzada/$f.json", div)
         for ((f, div) in ANUALES) out += Fuente("of_${hoy.year}_$f.json", "$of/${hoy.year}/$f.json", div)
-        val fd = "https://www.football-data.co.uk"
+        val fd = "https://football-data.co.uk"
         val t = "%02d%02d".format(a % 100, (a + 1) % 100)
         for ((l, div) in DATAHUB) out += Fuente("dh_${t}_$div.csv", "https://raw.githubusercontent.com/datasets/football-datasets/main/datasets/$l/season-$t.csv", div)
         for (d in PRINCIPALES) out += Fuente("fd_${t}_$d.csv", "$fd/mmz4281/$t/$d.csv")
@@ -66,7 +66,7 @@ class Fuentes(private val carpeta: File) {
     /** Pide solo lo que cambió desde la última vez. Si una fuente falla, se conserva lo que ya había. */
     suspend fun bajar(hoy: LocalDate): Resumen = coroutineScope {
         carpeta.mkdirs(); val cupo = Semaphore(5); val l = lista(hoy)
-        val r = l.map { f -> async(Dispatchers.IO) { cupo.withPermit { runCatching { pedir(f) }.getOrDefault(-1) } } }.awaitAll()
+        val r = l.map { f -> async(Dispatchers.IO) { cupo.withPermit { runCatching { pedir(f) }.getOrDefault(-1).let { r -> if (r != 200 && r != 304 && "//football-data" in f.url) runCatching { pedir(Fuente(f.archivo, f.url.replace("//football-data", "//www.football-data"), f.div)) }.getOrDefault(-1) else r } } } }.awaitAll()
         Resumen(r.count { it == 200 }, r.count { it == 200 || it == 304 }, l.size)
     }
 
@@ -115,7 +115,7 @@ class Fuentes(private val carpeta: File) {
     }
 
     companion object {
-        const val AGENTE = "Fuchibol/2.2"
+        const val AGENTE = "Fuchibol/2.3"
         val COPAS = listOf("uefa.champions" to "UCL", "uefa.champions_qual" to "UCL", "uefa.europa" to "UEL", "uefa.europa_qual" to "UEL", "uefa.europa.conf" to "UECL",
             "uefa.europa.conf_qual" to "UECL", "uefa.super_cup" to "USC", "conmebol.libertadores" to "LIB", "conmebol.sudamericana" to "SUD", "conmebol.recopa" to "REC",
             "concacaf.champions" to "CCC", "concacaf.leagues.cup" to "LGC", "afc.champions" to "ACL", "afc.cup" to "AC2", "caf.champions" to "CAF", "fifa.cwc" to "CWC", "fifa.intercontinental_cup" to "INT")

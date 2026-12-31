@@ -21,7 +21,7 @@ Mexico,Liga MX,2023/2024,10/01/2024,02:00,Club America,Cruz Azul,0,1,A,1.9,3.5,4
 """
 
     @Test fun incorporaResultadosDeFootballData() {
-        fun leerDato(n: String) = if (n.startsWith("semilla/dh_")) "Date,HomeTeam,AwayTeam\n" else com.fuchibol.app.leerDato(n)
+        fun leerDato(n: String) = sinRecientes(n)
         val a = Estado.construir(::leerDato, Bajados()); val b = Estado.construir(::leerDato, Bajados(listOf(e0, "\uFEFF$extra", "<basura>", "")))
         fun buscar(e: Estado, l: String, v: String) = e.partidos.filter { it.div == "E0" && it.local == "ENG|$l" && it.visita == "ENG|$v" }
         assertNull(buscar(a, "Arsenal", "Leeds").single().gl)
@@ -39,6 +39,7 @@ Mexico,Liga MX,2023/2024,10/01/2024,02:00,Club America,Cruz Azul,0,1,A,1.9,3.5,4
 
     /** El final visto en vivo cierra el partido, y cuando llega la fuente de siempre no se cuenta otra vez. */
     @Test fun finalesEnVivo() {
+        fun leerDato(n: String) = com.fuchibol.app.leerDato(n).let { t -> if (n == "semilla/resultados.csv") t.lines().filter { "30/12/2026" !in it }.joinToString("\n") else t }
         fun x(id: String, liga: String, inicio: String, l: String, v: String, gl: Int, gv: Int, detalle: String = "STATUS_FULL_TIME") = com.fuchibol.app.vivo.EnVivo(id, liga, java.time.Instant.parse(inicio).epochSecond, "post", detalle, "90'", com.fuchibol.app.vivo.Bando(l, "", gl, null), com.fuchibol.app.vivo.Bando(v, "", gv, null), emptyList())
         val ids = Estado.equivalencias(::leerDato).entries.associate { it.value to it.key }; fun id(k: String) = ids.getValue("ENG|$k")
         val l = listOf(x("1", "700", "2026-12-30T20:15:00Z", id("Fulham"), id("Arsenal"), 1, 2), x("2", "700", "2026-12-30T19:30:00Z", id("Man United"), id("Sunderland"), 2, 0), x("3", "19834", "2026-12-30T19:30:00Z", "1", "2", 2, 0))
@@ -54,6 +55,7 @@ Mexico,Liga MX,2023/2024,10/01/2024,02:00,Club America,Cruz Azul,0,1,A,1.9,3.5,4
     }
 
     @Test fun ligasConVariasVueltas() {
+        fun leerDato(n: String) = sinRecientes(n)
         val csv = "Country,League,Season,Date,Time,Home,Away,HG,AG\nIreland,Premier Division,2026,01/03/2026,19:45,Galway,Bohemians,1,0\nIreland,Premier Division,2026,01/08/2026,19:45,Galway,Bohemians,0,2\n" +
             "Mexico,Liga MX,2026/2027,01/08/2026,02:00,Tigres UANL,Cruz Azul,2,1\n"
         val e = Estado.construir(::leerDato, Bajados(listOf(csv, csv)))
@@ -81,5 +83,12 @@ Mexico,Liga MX,2023/2024,10/01/2024,02:00,Club America,Cruz Azul,0,1,A,1.9,3.5,4
         val r = Partido("E0", 1, null, "a", "b", 2, 1); assertEquals(listOf(3, 1, 0), listOf(puntos(2, 1, r), puntos(1, 0, r), puntos(1, 1, r)))
         val p = Pronostico("k|\"x", "E0", "a", "b", 5, 1, 2, 3, 4); val q = deTexto(aTexto(listOf(p))).single(); assertEquals(p.clave, q.clave); assertEquals(4, q.mv); assertTrue(deTexto("roto").isEmpty())
         assertEquals(100, pct3(doubleArrayOf(1 / 3.0, 1 / 3.0, 1 / 3.0)).sum())
+    }
+
+    /** La app trae los resultados recientes; si faltan muchos, el pronóstico lo avisa. */
+    @Test fun resultadosAtrasados() {
+        val h = LocalDate.of(2026, 12, 31); val a = Estado.construir(::leerDato, Bajados()); val b = Estado.construir(::sinRecientes, Bajados()); val d = h.toEpochDay().toInt()
+        assertTrue("${a.atrasadas(d)}", "E0" !in a.atrasadas(d)); assertTrue("E0" in b.atrasadas(d))
+        val p = b.partidos.first { !it.jugado && it.div == "E0" && it.dia > d }; assertNotNull(aviso(b, p.cruce(b), b.predecir(p), h)); assertNull(aviso(a, p.cruce(a), a.predecir(p), h))
     }
 }

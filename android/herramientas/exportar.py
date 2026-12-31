@@ -1,6 +1,6 @@
 """Exporta los dos modelos entrenados y su estado a archivos que la app lee en el teléfono.
 
-    python exportar.py --of <clon de openfootball/football.json> --sur <clon de openfootball/south-america> --dh <clon de datasets/football-datasets>
+    python exportar.py --of <clon de openfootball/football.json> --sur <clon de openfootball/south-america>
 
 Escribe app/src/main/assets/datos/ y, para las pruebas de paridad con Python, app/src/test/resources/paridad/.
 """
@@ -19,7 +19,6 @@ from futbol import config as CE
 from fuchibol_api import catalogo
 
 ap = argparse.ArgumentParser(); ap.add_argument('--of', required=True); ap.add_argument('--sur', required=True)
-ap.add_argument('--dh', required=True)
 A = ap.parse_args()
 APP = AQUI.parent / 'app' / 'src'
 OUT = APP / 'main' / 'assets' / 'datos'; PAR = APP / 'test' / 'resources' / 'paridad'
@@ -115,8 +114,7 @@ fijo = J[J['div'].isin(['COL', 'ARG']) | ((J['div'] == 'BRA') & (J.fecha < '2026
     f'{r.div}\t{r.fecha}\t{r.hora}\t{r.local}\t{r.visita}\t{int(r.gl)}\t{int(r.gv)}\n' for r in fijo.itertuples()), encoding='utf8')
 for f in OF: shutil.copy(f'{A.of}/{f}.json', OUT / 'semilla' / (f.replace('/', '_') + '.json'))
 
-for l, d in {'premier-league': 'E0', 'la-liga': 'SP1', 'serie-a': 'I1', 'bundesliga': 'D1', 'ligue-1': 'F1'}.items():
-    shutil.copy(f'{A.dh}/datasets/{l}/season-2627.csv', OUT / 'semilla' / f'dh_{d}.csv')
+# los resultados posteriores al modelo, con tiros al arco, los arma semilla_resultados.py
 
 # --- historial para fichas de equipo: división, día, local, visitante, goles, Elo previo
 H = pd.read_csv(RAIZ / 'app/backend/datos/historial_clubes.csv.gz'); H.columns = [*H.columns]

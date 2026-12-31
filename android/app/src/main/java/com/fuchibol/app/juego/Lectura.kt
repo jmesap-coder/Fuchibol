@@ -103,6 +103,7 @@ fun aviso(e: Estado, c: Cruce, r: Prediccion, hoy: LocalDate = LocalDate.now()):
     if (c.div != null) {
         val u = e.ligas.getValue(c.div).ultima ?: return null
         if (h - u > 30) return "Los últimos resultados de esta liga son del ${fechaLarga(u)}. Lo que pasó después no está contado."
+        if (c.div in e.atrasadas(h)) return "Faltan resultados recientes de esta liga y el pronóstico es menos preciso. Abre la app con internet para descargarlos."
     }
     return null
 }

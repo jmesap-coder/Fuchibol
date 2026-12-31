@@ -10,6 +10,8 @@ import kotlin.math.abs
 import kotlin.math.ln
 
 fun leerDato(n: String) = File("src/main/assets/datos/$n").readText()
+/** Los datos de la app sin los resultados recientes: la referencia para probar cómo se incorporan los que se bajan. */
+fun sinRecientes(n: String) = if (n == "semilla/resultados.csv") "Date,HomeTeam,AwayTeam\n" else leerDato(n)
 
 /** El teléfono debe dar exactamente lo mismo que los modelos de Python. */
 class ParidadTest {
@@ -36,7 +38,7 @@ class ParidadTest {
 
     @Test fun clubesTrasResultadosNuevos() {
         val t = System.nanoTime(); val e = Estado.construir({ n ->
-            if (n.startsWith("semilla/dh_")) "Date,HomeTeam,AwayTeam\n"
+            if (n == "semilla/resultados.csv") sinRecientes(n)
             // la referencia de Python se sacó cuando la liga colombiana llegaba hasta mayo de 2025
             else if (n == "semilla/historico.tsv") leerDato(n).lineSequence().filter { it.isNotEmpty() && (!it.startsWith("COL") || it.split('\t')[1] <= "2025-05-04") }.joinToString("\n")
             else leerDato(n)

@@ -53,6 +53,11 @@ La app tiene tres pestañas: Partidos, Pronósticos y Competiciones. Pronóstico
 `juego/Simulacion.kt` arma ligas, copas, un mundial de 48 y torneos con equipos elegidos, y los juega fecha por fecha desde hoy o desde cero. Quien usa la
 app puede fijar cualquier marcador de la fecha que sigue. Las probabilidades de ser campeón salen de repetir el torneo 600 veces desde donde va.
 
+## Datos que vienen dentro de la app
+
+`herramientas/semilla_resultados.py` guarda en `semilla/resultados.csv` los resultados posteriores al modelo con sus tiros al arco, sin cuotas. Conviene correrlo
+antes de cada versión. Si a una liga le faltan resultados de partidos que ya debieron jugarse, el pronóstico lo avisa.
+
 ## Alineaciones y cuotas
 
 `vivo/Onces.kt` lee el once confirmado de ESPN y lo compara con los últimos 8 partidos de liga del equipo: es habitual quien arrancó en al menos el 60%.
