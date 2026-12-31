@@ -16,9 +16,10 @@ sealed interface Ruta {
     data class Partido(val c: Cruce) : Ruta
     data class Equipo(val clave: String) : Ruta
     data class Jugar(val c: Cruce) : Ruta
-    /** lado: 0 local, 1 visitante, 2 favorito, 100+i puesto i de la copa */
+    /** lado: 0 local, 1 visitante, 2 favorito, 100+i puesto i del torneo propio */
     data class Elegir(val lado: Int) : Ruta
     data object BuscarTabla : Ruta
+    data object ElegirTorneo : Ruta
     data object Ajustes : Ruta
 }
 
@@ -41,13 +42,25 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     var vista by mutableIntStateOf(0)
     /** Edición elegida de una copa: código y año. */
     var edicion by mutableStateOf<Pair<String, Int>?>(null)
-    // Tu juego: 0 pronósticos, 1 aciertos
-    var vistaJuego by mutableIntStateOf(0)
+    /** Pronósticos: 0 partido, 1 torneo, 2 mis marcadores, 3 aciertos. */
+    var vistaPron by mutableIntStateOf(0)
     var mios by mutableStateOf(false)
     var mes by mutableStateOf<java.time.YearMonth?>(null)
     var todosLosMeses by mutableStateOf(false)
-    // Copa
-    var copa by mutableStateOf<Copa?>(null)
+    // Torneo
+    var torneoSim by mutableStateOf("UCL")
+    var simHoy by mutableStateOf(true)
+    var sim by mutableStateOf<Simulacion?>(null)
+    /** Probabilidad de ser campeón antes de jugar nada, para contarla al final. */
+    var previa by mutableStateOf<Map<String, Double>>(emptyMap())
+    /** Campeones de las simulaciones de esta sesión, por torneo. */
+    val palmares = mutableStateMapOf<String, List<String>>()
+    var propioSel by mutableStateOf(false)
+    var propios by mutableStateOf<List<String>>(emptyList())
+    private var tor: Pair<com.fuchibol.app.datos.Estado, Torneador>? = null
+    fun torneador(e: com.fuchibol.app.datos.Estado): Torneador = synchronized(palmares) { tor?.takeIf { it.first === e }?.second ?: Torneador(e).also { tor = e to it } }
+    fun abrirTorneo(cod: String, hoy: Boolean) { torneoSim = cod; simHoy = hoy; sim = null; previa = emptyMap() }
+    fun poner(s: Simulacion) { val antes = sim?.campeon; sim = s; val c = s.campeon; if (c != null && antes == null) palmares[torneoSim] = palmares[torneoSim].orEmpty() + c }
 
     init { viewModelScope.launch { runCatching { repo.cargar() }.onFailure { fallo.value = true } } }
 
@@ -73,11 +86,7 @@ class Modelo(a: Application) : AndroidViewModel(a) {
             0 -> { local = clave; if (visita == clave || !compatibles(clave, visita)) visita = null }
             1 -> { visita = clave; if (local == clave || !compatibles(clave, local)) local = null }
             2 -> repo.gustos.alternar(clave)
-            else -> copa?.let { c ->
-                val l = c.equipos.toMutableList(); val i = lado - 100; val j = l.indexOf(clave)
-                if (j >= 0) l[j] = l[i]
-                l[i] = clave; copa = Copa.nueva(l)
-            }
+            else -> { val l = propios.toMutableList(); val i = lado - 100; val j = l.indexOf(clave); if (j >= 0) l[j] = l[i]; l[i] = clave; propios = l; sim = null }
         }
     }
 

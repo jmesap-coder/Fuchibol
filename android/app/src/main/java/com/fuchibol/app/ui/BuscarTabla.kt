@@ -23,13 +23,13 @@ import com.fuchibol.app.juego.*
 
 /** Bandera del país, o una copa cuando el torneo es de varios. */
 @Composable
-private fun Emblema(bandera: String?, ancho: Dp) = Box(Modifier.width(ancho), Alignment.Center) { if (bandera != null) Bandera(bandera, ancho) else Icono(R.drawable.ic_copa, null, color = C.suave, tam = ancho) }
+internal fun Emblema(bandera: String?, ancho: Dp) = Box(Modifier.width(ancho), Alignment.Center) { if (bandera != null) Bandera(bandera, ancho) else Icono(R.drawable.ic_copa, null, color = C.suave, tam = ancho) }
 
 /** Lo que se está viendo en Tablas. Al tocarlo se abre el menú para buscar otra. */
 @Composable
 fun SelectorTabla(vm: Modelo, d: Destino) {
     val f = RoundedCornerShape(8.dp)
-    Row(Modifier.padding(16.dp, 0.dp, 16.dp, 10.dp).fillMaxWidth().clip(f).background(C.hoja).tocar { vm.ir(Ruta.BuscarTabla) }.semantics(true) { contentDescription = "${d.nombre}, ${d.lugar}. Buscar otra tabla" }.heightIn(min = 54.dp).padding(12.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(16.dp, 0.dp, 16.dp, 10.dp).fillMaxWidth().clip(f).background(C.hoja).tocar { vm.ir(Ruta.BuscarTabla) }.semantics(true) { contentDescription = "${d.nombre}, ${d.lugar}. Buscar otra competición" }.heightIn(min = 54.dp).padding(12.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Emblema(d.bandera, 28.dp); Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(d.nombre, style = T.cifra(16), color = C.tinta, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -47,7 +47,7 @@ fun BuscarTabla(vm: Modelo) {
     fun abrir(k: String) { if (vm.liga != k) { vm.liga = k; vm.vista = 0 }; vm.volver() }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().cancha().statusBarsPadding()) {
-            BarraArriba("Buscar tabla", vm::volver)
+            BarraArriba("Buscar competición", vm::volver)
             CampoBuscar(q, "Liga, copa, país o equipo") { q = it }
         }
         LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
@@ -66,7 +66,7 @@ fun BuscarTabla(vm: Modelo) {
                 item(key = "g" + g.lugar) {
                     Row(Modifier.fillMaxWidth().background(C.hoja).tocar { if (si) abiertos -= g.lugar else abiertos += g.lugar }.semantics(true) { stateDescription = if (si) "Abierto" else "Cerrado" }.heightIn(min = 56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Emblema(g.bandera, 28.dp); Spacer(Modifier.width(14.dp)); Text(g.lugar, style = T.fuerte, modifier = Modifier.weight(1f))
-                        Text(if (g.tablas.size == 1) "1 tabla" else "${g.tablas.size} tablas", style = T.chico, color = C.suave); Spacer(Modifier.width(8.dp)); Icono(R.drawable.ic_abajo, null, Modifier.rotate(if (si) 180f else 0f), C.suave, 22.dp)
+                        Text(if (g.tablas.size == 1) "1 competición" else "${g.tablas.size} competiciones", style = T.chico, color = C.suave); Spacer(Modifier.width(8.dp)); Icono(R.drawable.ic_abajo, null, Modifier.rotate(if (si) 180f else 0f), C.suave, 22.dp)
                     }
                     Linea()
                 }
@@ -77,9 +77,6 @@ fun BuscarTabla(vm: Modelo) {
 }
 
 @Composable
-private fun Titulo(t: String) = Text(t, style = T.seccion, modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 8.dp).semantics { heading() })
-
-@Composable
 private fun FilaDestino(d: Destino, mia: Boolean, actual: Boolean, vm: Modelo, dentro: Boolean = false, alTocar: () -> Unit) {
     Row(Modifier.fillMaxWidth().background(C.hoja).tocar(alTocar = alTocar).heightIn(min = 56.dp).padding(start = if (dentro) 58.dp else 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (!dentro) { Emblema(d.bandera, 28.dp); Spacer(Modifier.width(14.dp)) }
@@ -87,7 +84,7 @@ private fun FilaDestino(d: Destino, mia: Boolean, actual: Boolean, vm: Modelo, d
             Text(d.nombre, style = if (actual) T.fuerte else T.medio, color = if (actual) C.local else C.tinta, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!dentro) Text(d.lugar + (d.por?.let { " · juega $it" } ?: ""), style = T.chico, color = C.suave, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        BotonIcono(if (mia) R.drawable.ic_estrella_llena else R.drawable.ic_estrella, if (mia) "Quitar ${d.nombre} de tus tablas" else "Agregar ${d.nombre} a tus tablas", if (mia) C.local else C.suave) { vm.repo.gustos.alternarTabla(d.codigo) }
+        BotonIcono(if (mia) R.drawable.ic_estrella_llena else R.drawable.ic_estrella, if (mia) "Quitar ${d.nombre} de tus favoritas" else "Agregar ${d.nombre} a tus favoritas", if (mia) C.local else C.suave) { vm.repo.gustos.alternarTabla(d.codigo) }
     }
     Linea()
 }

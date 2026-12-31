@@ -21,7 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.fuchibol.app.R
 
-private val TABS = listOf(Triple("Partidos", R.drawable.ic_partidos, R.drawable.ic_partidos_llena), Triple("Predecir", R.drawable.ic_predecir, R.drawable.ic_predecir_llena), Triple("Tablas", R.drawable.ic_tablas, R.drawable.ic_tablas_llena), Triple("Copa", R.drawable.ic_copa, R.drawable.ic_copa_llena), Triple("Tu juego", R.drawable.ic_juego, R.drawable.ic_juego_llena))
+private val TABS = listOf(Triple("Partidos", R.drawable.ic_partidos, R.drawable.ic_partidos_llena), Triple("Pronósticos", R.drawable.ic_predecir, R.drawable.ic_predecir_llena), Triple("Competiciones", R.drawable.ic_copa, R.drawable.ic_copa_llena))
 
 @Composable
 fun Aplicacion(vm: Modelo) {
@@ -46,7 +46,7 @@ fun Aplicacion(vm: Modelo) {
                     null -> Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) {
                             guardado.SaveableStateProvider("tab${vm.pestana}") {
-                                when (vm.pestana) { 0 -> Partidos(vm); 1 -> Predecir(vm); 2 -> Tablas(vm); 3 -> PantallaCopa(vm); else -> Juego(vm) }
+                                when (vm.pestana) { 0 -> Partidos(vm); 1 -> Pronosticos(vm); else -> Tablas(vm) }
                             }
                         }
                         BarraAbajo(vm)
@@ -55,6 +55,7 @@ fun Aplicacion(vm: Modelo) {
                     is Ruta.Equipo -> PantallaEquipo(vm, r.clave)
                     is Ruta.Jugar -> Jugar(vm, r.c)
                     is Ruta.Elegir -> Elegir(vm, r.lado)
+                    Ruta.ElegirTorneo -> ElegirTorneo(vm)
                     Ruta.BuscarTabla -> BuscarTabla(vm)
                     Ruta.Ajustes -> Ajustes(vm)
                 }

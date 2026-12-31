@@ -134,6 +134,14 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
         Partido(div, dia, x.inicio, a, b, x.local.goles.takeIf { x.terminado }, x.visita.goles.takeIf { x.terminado })
     }
 
+    /** Partidos por jugar con la hora ya confirmada, resumidos por [resumirHoras]. */
+    fun horas(resumen: String, div: String, ids: Map<String, String>): List<Partido> = resumen.lineSequence().filter { it.isNotEmpty() }.mapNotNull { l ->
+        runCatching {
+            val (t, a, b) = l.split('\t'); val s = t.toLong()
+            Partido(div, Instant.ofEpochSecond(s).atZone(zonas[pais(div)]?.let(ZoneId::of) ?: londres).toLocalDate().toEpochDay().toInt(), s, ids.getValue(a), ids.getValue(b))
+        }.getOrNull()
+    }.toList()
+
     /** Un mes de una copa, ya resumido por [resumirCopa]. El marcador que cuenta para el modelo es el de los 90 minutos. */
     fun copa(resumen: String, copa: String, ids: Map<String, String>): List<Partido> = resumen.lineSequence().filter { it.isNotEmpty() }.mapNotNull { l ->
         runCatching {
@@ -203,6 +211,12 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
                 (listOf(x.id) + (datos[x.id] ?: return@mapNotNull null) + listOf(x.inicio, x.local.id, x.local.nombre, x.visita.id, x.visita.nombre, if (x.terminado) a else "", if (x.terminado) b else "", final)).joinToString("\t")
             }.joinToString("\n")
         }
+        /** De una lista de la fuente deja solo inicio y equipos de los partidos por jugar cuya hora es definitiva: las provisionales vienen marcadas. */
+        fun resumirHoras(texto: String): String {
+            val raiz = Json.parseToJsonElement(texto).jsonObject
+            val firmes = raiz.getValue("events").jsonArray.map { it.jsonObject }.filter { o -> (o["competitions"].lista().firstOrNull().obj()?.get("timeValid") as? JsonPrimitive)?.booleanOrNull == true }.mapNotNull { it.s("id") }.toSet()
+            return LectorVivo.lista(raiz).filter { it.id in firmes && it.estado == "pre" && it.detalle == "STATUS_SCHEDULED" }.joinToString("\n") { listOf(it.inicio, it.local.id, it.visita.id).joinToString("\t") }
+        }
         private val NACIONALES = Fuentes.NACIONALES.map { it.second }.toSet() + Fuentes.SUPERCOPAS.map { it.second }
         private val GRUPO = Regex("Group [A-L]$")
         private val GOLES = setOf(Tipo.GOL, Tipo.GOL_PENAL, Tipo.AUTOGOL)
@@ -219,6 +233,23 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
             out += sb.toString(); return out
         }
     }
+}
+
+/**
+ * Pone día y hora confirmados a los partidos por jugar, y agrega los que el calendario no traía. No toca los ya jugados.
+ * Donde el mismo cruce se repite en el año, es el mismo partido si las fechas distan menos de diez días.
+ */
+fun conHoras(l: List<Partido>, horas: List<Partido>, hoy: Int, temporada: (Partido) -> Int): List<Partido> {
+    if (horas.isEmpty()) return l
+    val porCruce = l.withIndex().groupBy { (_, p) -> Triple(p.div, p.local, p.visita) }; val out = l.toMutableList(); val vistos = HashSet<Partido>()
+    for (h in horas) {
+        if (h.dia < hoy - 1 || !vistos.add(h)) continue
+        val t = temporada(h); val mismos = porCruce[Triple(h.div, h.local, h.visita)].orEmpty().filter { (_, p) -> if (t != -1) temporada(p) == t else kotlin.math.abs(p.dia - h.dia) < 10 }
+        if (mismos.any { it.value.jugado }) continue
+        val q = mismos.minByOrNull { kotlin.math.abs(it.value.dia - h.dia) }
+        if (q == null) out += h else out[q.index] = q.value.copy(dia = h.dia, inicio = h.inicio, aplazado = false)
+    }
+    return out.sortedWith(compareBy({ it.dia }, { it.inicio ?: 0L }, { it.div }))
 }
 
 /** Une varias fuentes. Van de mayor a menor prioridad: gana la primera que traiga el marcador, y se conserva la hora que alguna conozca. */

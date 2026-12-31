@@ -54,7 +54,7 @@ class PantallasTest {
     /** Con internet: dos pronósticos de partidos ya terminados se cierran solos al abrir la app. */
     @Test fun juegoSeCierra() {
         org.junit.Assume.assumeTrue(System.getenv("FUCHIBOL_RED") == "1")
-        val m = modelo(); val e = m.repo.estado.value!!; m.pestana = 4
+        val m = modelo(); val e = m.repo.estado.value!!; m.pestana = 1; m.vistaPron = 2
         fun p(l: String, v: String) = e.partidos.single { it.div == "E0" && it.local == "ENG|$l" && it.visita == "ENG|$v" }
         for ((q, g) in listOf(p("Fulham", "Arsenal") to listOf(0, 2, 0, 1), p("Man United", "Sunderland") to listOf(3, 2, 2, 1))) { assertFalse(q.jugado); m.repo.gustos.guardar(Pronostico(e.clave(q), q.div, q.local, q.visita, q.dia, g[0], g[1], g[2], g[3])) }
         ver("j0_antes", m) { regla.onNodeWithText("Por definirse").assertExists(); regla.onRoot().captureRoboImage("build/pantallas/j0_antes.png")
@@ -102,24 +102,44 @@ class PantallasTest {
     @Test fun diaDeCopa() { val m = modelo(); m.dia = LocalDate.of(2027, 1, 20); ver("d1_dia_ucl", m) }
     @Test @Config(sdk = [35], qualifiers = "w400dp-h1900dp-xhdpi") fun partidoDeCopa() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(e.partidos.first { it.div == "UCL" && !it.jugado }.cruce(e))); ver("d2_partido_ucl", m) }
     @Test fun finalConPenales() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(e.partidos.last { it.div == "UCL" && it.copa!!.penales != null }.cruce(e))); ver("d3_penales", m) }
+    @Test fun misMarcadoresVacio() { val m = modelo(); m.pestana = 1; m.vistaPron = 2; ver("8b_vacio", m, 2) }
     @Test fun predecirMixto() { val m = modelo(); m.pestana = 1; m.local = "BRA|Flamengo RJ"; m.visita = "ENG|Arsenal"; ver("d4_mixto", m) }
     @Test fun amistoso() { val m = modelo(); m.ir(Ruta.Partido(Cruce("BRA|Flamengo RJ", "ENG|Arsenal", com.fuchibol.app.motor.Torneo.AMISTOSO, sede = 0))); ver("d5_amistoso", m) }
     @Test fun clubDeCopas() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Equipo(e.soloCopas.first { "Olimpia" in it })); ver("d6_club", m) }
     @Test fun elegirDeCopas() { val m = modelo(); m.pestana = 1; m.ir(Ruta.Elegir(0)); ver("d7_elegir", m) { regla.onNodeWithText("Otros de copas").performClick(); Thread.sleep(500) } }
     @Test fun mundo() { val m = modelo(); m.pestana = 2; m.liga = "MUNDO"; ver("5c_mundo", m) }
     @Test @Config(sdk = [35], qualifiers = "w400dp-h1500dp-xhdpi") fun equipo() { val m = modelo(); m.ir(Ruta.Equipo("ESP|Real Madrid")); ver("6_equipo", m) }
-    @Test fun copa() { val m = modelo(); m.pestana = 3; ver("7_copa", m) }
-    @Test fun copaFinal() { val m = modelo(); m.pestana = 3; val s = m.repo.estado.value!!.selecciones; var c = Copa.nueva(Copa.mejores(s)); while (c.porJugar) c = c.jugarRonda(s, kotlin.random.Random(3)); m.copa = c; ver("7b_copa_final", m) }
+    private fun torneo(n: String, cod: String, hoy: Boolean, tema: Int = 1, hacer: (Modelo) -> Unit = {}) {
+        val m = modelo(); m.pestana = 1; m.vistaPron = 1; m.abrirTorneo(cod, hoy)
+        ver(n, m, tema) { regla.waitUntil(20000) { m.sim != null }; hacer(m); regla.waitForIdle(); Thread.sleep(2500) }
+    }
+    private fun toca(t: String) { regla.onNodeWithText(t).performClick(); regla.waitForIdle() }
+    /** Pone un marcador propio en la fecha que sigue, la juega y comprueba que se respetó. */
+    @Test fun simularLiga() = torneo("s1_liga", "E0", true) { m ->
+        val c = m.sim!!.let { s -> s.tablas.last().let { it.fechas[it.porJugar].first() } }; val e = m.repo.estado.value!!
+        regla.onAllNodesWithText(e.nombre(c.local))[0].performClick(); regla.waitForIdle(); regla.onRoot().captureRoboImage("build/pantallas/s1_poner.png")
+        regla.onNode(hasText("Guardar", substring = true)).performClick(); regla.waitForIdle()
+        val r = m.sim!!.tablas.last().fechas.flatten().single { it.origen == Origen.TUYO }; toca("Jugar ${m.sim!!.turno}")
+        val d = m.sim!!.tablas.last().fechas.flatten().single { it.local == r.local && it.visita == r.visita }; assertEquals(listOf(r.gl, r.gv, Origen.TUYO), listOf(d.gl, d.gv, d.origen))
+    }
+    @Test fun simularLigaTabla() = torneo("s2_tabla", "E0", true, 2) { toca("Tabla") }
+    @Test fun simularCuadro() = torneo("s3_cuadro", "UCL", true, 2) { m -> repeat(3) { toca("Jugar ${m.sim!!.turno}") }; toca("Cuadro") }
+    @Test fun simularTodo() = torneo("s4_campeon", MUNDIAL, false) { m -> toca("Jugar todo"); regla.waitUntil(20000) { m.sim?.campeon != null }; assertEquals(1, m.palmares[MUNDIAL]!!.size); regla.onNodeWithText("Simular de nuevo").assertExists() }
+    @Test fun simularFavoritos() = torneo("s5_favoritos", "COL", false) { toca("Favoritos") }
+    @Test fun simularPropio() = torneo("s6_propio", PROPIO, false) { m -> assertEquals(16, m.propios.size); toca("8 equipos"); assertEquals(8, m.propios.toSet().size) }
+    @Test fun simularPropioFinal() = torneo("s7_propio_fin", PROPIO, false, 2) { m -> toca("Selecciones"); toca("Jugar todo"); regla.waitUntil(20000) { m.sim?.campeon != null } }
+    @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f) fun simularChica() = torneo("s8_chica", "SP1", true, 2)
+    @Test fun elegirTorneo() { val m = modelo(); m.pestana = 1; m.vistaPron = 1; m.ir(Ruta.ElegirTorneo); ver("s9_elegir", m) { Thread.sleep(3000) }; regla.onNodeWithContentDescription("Buscar").performTextInput("libertad"); regla.onNode(hasText("Libertadores", substring = true) and hasClickAction()).performClick(); regla.waitForIdle(); assertEquals("LIB", m.torneoSim); assertTrue(m.rutas.isEmpty()) }
     @Test fun juego() {
         val m = modelo(); val e = m.repo.estado.value!!; val g = m.repo.gustos
         for (p in e.partidos.filter { it.div == "E0" && it.jugado }.takeLast(4) + proximo(e)) g.guardar(Pronostico(e.clave(p), p.div, p.local, p.visita, p.dia, 2, 1, 1, 0))
-        m.pestana = 4; ver("8_juego", m)
+        m.pestana = 1; m.vistaPron = 2; ver("8_juego", m)
     }
-    @Test @Config(sdk = [35], qualifiers = "w400dp-h1500dp-xhdpi") fun aciertos() { val m = modelo(); m.pestana = 4; m.vistaJuego = 1; ver("g1_aciertos", m, 2) { Thread.sleep(1500) } }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1500dp-xhdpi") fun aciertos() { val m = modelo(); m.pestana = 1; m.vistaPron = 3; ver("g1_aciertos", m, 2) { Thread.sleep(1500) } }
     @Test fun aciertosTuyos() {
         val m = modelo(); val e = m.repo.estado.value!!
         for (p in e.partidos.filter { it.div in setOf("E0", "SP1", "UCL") && it.jugado }.takeLast(12)) m.repo.gustos.guardar(Pronostico(e.clave(p), p.div, p.local, p.visita, p.dia, 2, 1, 1, 0))
-        m.pestana = 4; m.vistaJuego = 1; m.mios = true; m.todosLosMeses = true; ver("g2_aciertos_tuyos", m)
+        m.pestana = 1; m.vistaPron = 3; m.mios = true; m.todosLosMeses = true; ver("g2_aciertos_tuyos", m)
     }
     @Test fun jugar() { val m = modelo(); m.ir(Ruta.Jugar(Cruce("Colombia", "Brazil", sede = 1))); ver("9_jugar", m) }
     @Test @Config(sdk = [35], qualifiers = "w400dp-h1900dp-xhdpi") fun ajustes() { val m = modelo(); m.repo.gustos.alternar("COL|Millonarios"); m.repo.gustos.ponerAvisos(true); org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<App>()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS); m.ir(Ruta.Ajustes); ver("99_ajustes", m) }

@@ -60,7 +60,7 @@ fun Partidos(vm: Modelo) {
                 if (sincro == Sincro.BAJANDO && !vm.pedido) item { Text("Buscando resultados nuevos…", style = T.chico, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp)) }
                 if (sincro == Sincro.SIN_RED) item { Text("Sin conexión. Estás viendo lo último que se guardó.", style = T.chico, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp)) }
                 if (l == null) return@LazyColumn
-                if (l.isEmpty()) item { Vacio("No hay partidos en el calendario", "Puedes consultar cualquier partido en Predecir.") }
+                if (l.isEmpty()) item { Vacio("No hay partidos en el calendario", "Puedes predecir cualquier partido en Pronósticos.") }
                 val mios = l.filter { it.p.local in fav || it.p.visita in fav }
                 val estelar = (mios.ifEmpty { l }).filter { !it.p.jugado && !it.p.aplazado }.minWithOrNull(compareBy({ Estado.orden(it.p.div) }, { -(e.copas.fuerza(it.p.local) + e.copas.fuerza(it.p.visita)) }))
                 if (estelar != null) item(key = "estelar") { Estelar(estelar, mios.isNotEmpty()) { vm.ir(Ruta.Partido(estelar.p.cruce(e))) } }

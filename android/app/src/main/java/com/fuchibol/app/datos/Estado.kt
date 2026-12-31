@@ -134,7 +134,8 @@ class Estado(
             val semillas = Fuentes.SEMILLAS.flatMap { (f, div) -> lector.openfootball(leer("semilla/$f"), div) }
             val copia = Fuentes.DATAHUB.values.flatMap { lector.footballData(leer("semilla/dh_$it.csv"), it) }
             val fijo = lector.semilla(leer("semilla/historico.tsv"))
-            val deLiga = unir(listOf(fd, dh, esp, fin.sortedBy { it.dia }, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
+            val horas = bajados.horas.flatMap { (div, t) -> intentar { lector.horas(t, div, ids) } }.filter { motor.clubes[it.local]?.div == it.div && motor.clubes[it.visita]?.div == it.div }
+            val deLiga = conHoras(unir(listOf(fd, dh, esp, fin.sortedBy { it.dia }, of, copia, semillas, fijo)) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }, horas, hoy) { motor.ligas.getValue(it.div).temporadaUnica(it.dia) }
 
             val jugados = ArrayList<Jugado>(60000); val registros = ArrayList<Registro>()
             leerHistorial(leer("historial_clubes.tsv"), jugados)
@@ -201,5 +202,5 @@ class Estado(
     }
 }
 
-class Bajados(val footballData: List<String> = emptyList(), val openfootball: List<Pair<String, String>> = emptyList(), val selecciones: String? = null, val datahub: List<Pair<String, String>> = emptyList(), val espn: List<String> = emptyList(), val copas: List<Pair<String, String>> = emptyList(), val finales: String = "")
+class Bajados(val footballData: List<String> = emptyList(), val openfootball: List<Pair<String, String>> = emptyList(), val selecciones: String? = null, val datahub: List<Pair<String, String>> = emptyList(), val espn: List<String> = emptyList(), val copas: List<Pair<String, String>> = emptyList(), val finales: String = "", val horas: List<Pair<String, String>> = emptyList())
 val ZONA: ZoneId get() = ZoneId.systemDefault()

@@ -175,15 +175,15 @@ fun Linea(modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().height(1.
 
 @Composable
 fun Boton(texto: String, modifier: Modifier = Modifier, activo: Boolean = true, alTocar: () -> Unit) =
-    Button(alTocar, modifier.heightIn(min = 48.dp), activo, RoundedCornerShape(8.dp), ButtonDefaults.buttonColors(C.local, MaterialTheme.colorScheme.onPrimary, C.linea, C.suave), contentPadding = PaddingValues(horizontal = 20.dp)) {
-        Text(texto, style = T.cifra(16))
+    Button(alTocar, modifier.heightIn(min = 48.dp), activo, RoundedCornerShape(8.dp), ButtonDefaults.buttonColors(C.local, MaterialTheme.colorScheme.onPrimary, C.linea, C.suave), contentPadding = PaddingValues(horizontal = 12.dp)) {
+        Nombre(texto, T.cifra(16), LocalContentColor.current, lineas = 1, minimo = 11)
     }
 
 @Composable
 fun BotonLinea(texto: String, modifier: Modifier = Modifier, @DrawableRes icono: Int? = null, color: Color = C.tinta, alTocar: () -> Unit) =
-    OutlinedButton(alTocar, modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, C.linea), contentPadding = PaddingValues(horizontal = 14.dp)) {
+    OutlinedButton(alTocar, modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, C.linea), contentPadding = PaddingValues(horizontal = 12.dp)) {
         if (icono != null) { Icono(icono, null, color = color, tam = 20.dp); Spacer(Modifier.width(8.dp)) }
-        Text(texto, style = T.cifra(15), color = color, maxLines = 1)
+        Nombre(texto, T.cifra(15), color, lineas = 1, minimo = 11)
     }
 
 /** Pestañas de una pantalla: la elegida va subrayada. */

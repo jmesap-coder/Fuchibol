@@ -16,7 +16,7 @@ trae los dos modelos del repositorio y descarga los resultados nuevos por su cue
 | datasets/football-datasets | Copia diaria de las 5 ligas grandes |
 | openfootball/football.json | Calendarios de temporada |
 | martj42/international_results | Selecciones |
-| ESPN (marcadores públicos, sin documentar) | Marcadores en vivo, Liga BetPlay y copas internacionales |
+| ESPN (marcadores públicos, sin documentar) | Marcadores en vivo, horas de los partidos, Liga BetPlay y copas internacionales |
 
 La Liga BetPlay tiene su propia regresión, entrenada con openfootball/south-america hasta mayo de 2025. De ahí en adelante los resultados vienen de ESPN.
 
@@ -43,9 +43,20 @@ Orden: `enlaces.py` (después de `espn.py`), `copas.py` y `nacionales.py`. ESPN 
 python3 -I herramientas/nacionales.py --espn <marcadores de copas nacionales> --elo /tmp/elo.tsv
 ```
 
-## Buscador de tablas
+## Buscador de competiciones
 
-`juego/Buscador.kt` encuentra ligas y copas por nombre, país, apodo o equipo que las juega; `ui/BuscarTabla.kt` es el menú. Las tablas con estrella quedan a la mano en Tablas.
+`juego/Buscador.kt` encuentra ligas y copas por nombre, país, apodo o equipo que las juega; `ui/BuscarTabla.kt` es el menú. Las tablas con estrella quedan a la mano en Competiciones.
+
+## Pronósticos y torneos
+
+La app tiene tres pestañas: Partidos, Pronósticos y Competiciones. Pronósticos reúne el partido suelto, la simulación de torneos, los marcadores propios y los aciertos.
+`juego/Simulacion.kt` arma ligas, copas, un mundial de 48 y torneos con equipos elegidos, y los juega fecha por fecha desde hoy o desde cero. Quien usa la
+app puede fijar cualquier marcador de la fecha que sigue. Las probabilidades de ser campeón salen de repetir el torneo 600 veces desde donde va.
+
+## Horas de los partidos
+
+`Fuentes.HORARIOS` pide a ESPN el calendario del mes de cada liga, porque las otras fuentes casi nunca traen la hora. Solo se guarda la hora confirmada; si no
+la hay, se muestra una raya. También entran así los partidos que faltaban en los otros calendarios.
 
 ## Avisos en vivo
 

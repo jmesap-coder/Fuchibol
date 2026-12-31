@@ -38,7 +38,7 @@ fun Tablas(vm: Modelo) {
     val opciones = if (t?.completa == true) listOf("Posiciones", "Proyección", "Fuerza") else if (vm.liga == "COL") listOf("Posiciones", "Todo el año", "Fuerza") else listOf("Posiciones", "Fuerza")
     val vista = opciones.getOrElse(vm.vista) { opciones[0] }
     Column(Modifier.fillMaxSize()) {
-        Cabecera("Tablas", vm) {
+        Cabecera("Competiciones", vm) {
             b[vm.liga]?.let { SelectorTabla(vm, it) }
             val cerca = b.todas.filter { it.codigo in mias }
             if (cerca.isNotEmpty()) {

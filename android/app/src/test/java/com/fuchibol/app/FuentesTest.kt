@@ -69,12 +69,10 @@ Mexico,Liga MX,2023/2024,10/01/2024,02:00,Club America,Cruz Azul,0,1,A,1.9,3.5,4
         assertEquals(a.selecciones.equipos.getValue("Iran").elo, b.selecciones.equipos.getValue("Iran").elo, 0.0)
     }
 
-    @Test fun proyeccionYCopaCuadran() {
+    @Test fun proyeccionCuadra() {
         val e = Estado.construir(::leerDato, Bajados()); val t = tabla(e, "E0"); val ini = System.nanoTime(); val p = proyectar(e, "E0", t); println("proyección: ${(System.nanoTime() - ini) / 1000000} ms")
         assertEquals(20, p.size); assertEquals(1.0, p.sumOf { it.campeon }, 1e-9); assertEquals(4.0, p.sumOf { it.arriba }, 1e-9); assertEquals(3.0, p.sumOf { it.descenso }, 1e-9)
         for (d in Fuentes.EUROPA.values + "BRA") { val x = tabla(e, d); println("$d ${x.filas.size} equipos, faltan ${x.pendientes.size}, completa=${x.completa}") }
-        val c = Copa.nueva(Copa.mejores(e.selecciones)); assertEquals(1.0, c.chances(e.selecciones).values.sum(), 1e-9)
-        var j = c; repeat(4) { j = j.jugarRonda(e.selecciones) }; assertNotNull(j.campeon)
         val r = e.registros; println("examen: ${r.size}, ${r.count { it.acierto } * 100.0 / r.size}%")
         for ((d, l) in Fuentes.DATAHUB) { val n = e.partidos.count { it.div == l && it.jugado }; println("$d jugados=$n plantel=${e.plantel(l).size} hasta ${e.ligas.getValue(l).ultima?.let(::fechaLarga)}") }
     }

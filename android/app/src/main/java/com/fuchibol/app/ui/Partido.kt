@@ -115,7 +115,7 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
 }
 
 @Composable
-private fun Gran(n: Int, t: String, c: Color, lado: Alignment.Horizontal, m: Modifier) = Column(m, horizontalAlignment = lado) {
+internal fun Gran(n: Int, t: String, c: Color, lado: Alignment.Horizontal, m: Modifier) = Column(m, horizontalAlignment = lado) {
     Text("$n%", style = T.cifra(28), color = c)
     Text(t, style = T.chico, color = C.suave, textAlign = when (lado) { Alignment.Start -> TextAlign.Start; Alignment.End -> TextAlign.End; else -> TextAlign.Center })
 }
@@ -211,7 +211,7 @@ private fun TuMarcador(vm: Modelo, e: Estado, p: Partido, r: Prediccion) {
 }
 
 @Composable
-private fun Pasos(nombre: String, n: Int, cambiar: (Int) -> Unit) {
+internal fun Pasos(nombre: String, n: Int, cambiar: (Int) -> Unit) {
     Row(Modifier.semantics(true) { contentDescription = "Goles de $nombre: $n" }, verticalAlignment = Alignment.CenterVertically) {
         Paso("−", "Un gol menos para $nombre", n > 0) { cambiar(n - 1) }; Text("$n", style = T.cifra(32), textAlign = TextAlign.Center, modifier = Modifier.width(46.dp)); Paso("+", "Un gol más para $nombre", n < 10) { cambiar(n + 1) }
     }

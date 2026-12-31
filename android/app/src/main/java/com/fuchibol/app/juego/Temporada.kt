@@ -17,7 +17,7 @@ class Fila(val clave: String) {
     fun sumar(a: Int, b: Int) { pj++; gf += a; gc += b; when (signoDe(a, b)) { 0 -> g++; 1 -> e++; else -> p++ } }
 }
 
-class Tabla(val filas: List<Fila>, val pendientes: List<Partido>, val hasta: Int?, val completa: Boolean, val soloRegular: Boolean = false)
+class Tabla(val filas: List<Fila>, val pendientes: List<Partido>, val hasta: Int?, val completa: Boolean, val soloRegular: Boolean = false, val jugados: List<Jugado> = emptyList())
 
 /** Chances de cada equipo al final del campeonato. [arriba] es el corte de la columna del medio (cupo directo a la copa principal, ascenso...). */
 class Proyeccion(val clave: String, val campeon: Double, val arriba: Double, val descenso: Double, val puntos: Double)
@@ -28,7 +28,7 @@ fun cupos(div: String): Triple<String, Int, Int> {
     return Triple(nombre, primero?.takeIf { it.zona == Zona.SUBE || it.zona == Zona.ORO }?.hasta ?: 4, l.filter { it.zona == Zona.BAJA && it.directo }.sumOf { it.hasta - it.desde + 1 })
 }
 
-private fun orden(div: String): Comparator<Fila> =
+internal fun orden(div: String): Comparator<Fila> =
     if (div == "BRA") compareBy({ -it.pts }, { -it.g }, { -it.dif }, { -it.gf }) else compareBy({ -it.pts }, { -it.dif }, { -it.gf })
 
 fun tabla(e: Estado, div: String): Tabla {
@@ -50,7 +50,7 @@ fun tabla(e: Estado, div: String): Tabla {
     }
     // Solo se proyecta si el calendario trae el campeonato entero: todos contra todos, ida y vuelta.
     val n = m.size; val completa = pendientes.isNotEmpty() && !l.torneosCortos && m.values.sumOf { it.pj } / 2 + pendientes.size == n * (n - 1)
-    return Tabla(m.values.sortedWith(orden(div).thenBy { e.nombre(it.clave) }), pendientes, u, completa, cortada)
+    return Tabla(m.values.sortedWith(orden(div).thenBy { e.nombre(it.clave) }), pendientes, u, completa, cortada, js)
 }
 
 /** Reclasificación de la liga colombiana: todos los partidos de liga del año, con sus fases finales. */

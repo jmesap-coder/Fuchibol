@@ -63,6 +63,8 @@ class Gustos(c: Context) {
     /** Partidos sueltos marcados con la campana: "local>visita>día". */
     val campanas = MutableStateFlow(p.getStringSet("campanas", emptySet())!!.toSet())
     var revisado: Long get() = p.getLong("revisado", 0); set(v) = p.edit { putLong("revisado", v) }
+    /** Versión de la app con la que se bajaron los datos: una nueva puede necesitar fuentes que la anterior no pedía. */
+    var version: Int get() = p.getInt("version", 0); set(v) = p.edit { putInt("version", v) }
     var avisados: Set<String> get() = p.getStringSet("avisados", emptySet())!!; set(v) = p.edit { putStringSet("avisados", v) }
 
     fun alternar(clave: String) { favoritos.value = favoritos.value.let { if (clave in it) it - clave else it + clave }; p.edit { putStringSet("favoritos", favoritos.value) } }
@@ -78,6 +80,8 @@ class Gustos(c: Context) {
     fun ponerTema(v: Int) { tema.value = v; p.edit { putInt("tema", v) } }
     fun ponerAvisos(v: Boolean) { avisos.value = v; p.edit { putBoolean("avisos", v) } }
 }
+
+const val VERSION = 10
 
 enum class Sincro { QUIETO, BAJANDO, LISTO, SIN_RED }
 
@@ -121,14 +125,14 @@ class Repositorio(private val app: Context) {
     /** Baja lo nuevo y rehace el estado. Sin [forzar], no molesta a las fuentes más de una vez cada tres horas. */
     suspend fun actualizar(forzar: Boolean = false) {
         cargar(); buscarFinales()
-        if (!forzar && System.currentTimeMillis() - gustos.revisado < 3 * 3600_000L) return
+        if (!forzar && gustos.version == VERSION && System.currentTimeMillis() - gustos.revisado < 3 * 3600_000L) return
         turno.withLock {
             sincro.value = Sincro.BAJANDO
             val r = withContext(Dispatchers.IO) { runCatching { fuentes.bajar(LocalDate.now()) }.getOrNull() }
             if (r == null || r.bien == 0) { sincro.value = Sincro.SIN_RED; return }
             val n = porIncorporar.value
             if (r.cambios > 0 || n != incorporados) { estado.value = withContext(Dispatchers.Default) { construir() }; incorporados = n }
-            gustos.revisado = System.currentTimeMillis(); sincro.value = Sincro.LISTO
+            gustos.revisado = System.currentTimeMillis(); gustos.version = VERSION; sincro.value = Sincro.LISTO
         }
     }
 }
