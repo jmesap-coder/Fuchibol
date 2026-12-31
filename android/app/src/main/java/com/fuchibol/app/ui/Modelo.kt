@@ -21,6 +21,8 @@ sealed interface Ruta {
     data object BuscarTabla : Ruta
     data object ElegirTorneo : Ruta
     data object Ajustes : Ruta
+    /** Activación inicial: elegir equipos, explicar avisos y ofrecer una notificación de prueba. */
+    data object Onboarding : Ruta
 }
 
 class Modelo(a: Application) : AndroidViewModel(a) {
@@ -64,13 +66,49 @@ class Modelo(a: Application) : AndroidViewModel(a) {
 
     init { viewModelScope.launch { runCatching { repo.cargar() }.onFailure { fallo.value = true } } }
 
-    fun alAbrir() { viewModelScope.launch { runCatching { repo.actualizar() } } }
+    /** Abre por un aviso: no debe taparse con la activación inicial. */
+    private var abrioAviso = false
+    fun alAbrir() {
+        viewModelScope.launch { runCatching { repo.actualizar() } }
+        abrirSiCorresponde()
+    }
+    /**
+     * Muestra la activación inicial en una instalación limpia, en cuanto los datos están listos.
+     * No se llama desde la composición: solo al abrir la app, para no interrumpir una ruta
+     * (ni un aviso, que tiene prioridad) ni las pruebas que montan la pantalla directamente.
+     */
+    /** Cada apertura de la activación estrena estado de pasos: si se saltó, al volver desde la tarjeta empieza de nuevo. */
+    var onboardingSesion by mutableIntStateOf(0)
+        private set
+    fun abrirSiCorresponde() {
+        viewModelScope.launch {
+            runCatching { repo.estado.filterNotNull().first() }.getOrNull() ?: return@launch
+            val g = repo.gustos
+            // Quien ya tenía equipos no necesita la activación inicial, aunque entre por un aviso;
+            // si más tarde los quita, solo le queda la tarjeta de Inicio, no un onboarding que nunca pidió.
+            if (g.favoritos.value.isNotEmpty()) {
+                if (!g.onboardingVisto.value) g.marcarOnboardingVisto()
+                return@launch
+            }
+            // Un aviso tiene prioridad; otra ruta o pestaña abierta tampoco se interrumpe.
+            if (abrioAviso || rutas.isNotEmpty() || pestana != 0 || g.onboardingVisto.value) return@launch
+            onboardingSesion++; rutas += Ruta.Onboarding
+        }
+    }
+    /** Desde la tarjeta de Inicio. Sirve aunque la activación ya se hubiera saltado antes. */
+    fun abrirOnboarding() { if (Ruta.Onboarding !in rutas) { onboardingSesion++; rutas += Ruta.Onboarding } }
+    /** Fin o "Saltar": la activación no vuelve a abrirse sola, pero la tarjeta sigue si no hay favoritos. */
+    fun cerrarOnboarding() {
+        repo.gustos.marcarOnboardingVisto()
+        if (rutas.lastOrNull() == Ruta.Onboarding) rutas.removeAt(rutas.size - 1)
+    }
     /** Solo gira el indicador si la persona pidió actualizar; la actualización automática no distrae. */
     var pedido by mutableStateOf(false)
     fun actualizar() { viewModelScope.launch { pedido = true; try { runCatching { repo.actualizar(true) } } finally { pedido = false } } }
     /** Desde un aviso: [k] es "local>visita>día". Si los datos aún se están abriendo, espera. */
     fun abrirPartido(k: String) {
         val (a, b, d) = k.split('>').takeIf { it.size == 3 } ?: return
+        abrioAviso = true
         viewModelScope.launch {
             val e = repo.estado.filterNotNull().first()
             val p = e.partidos.filter { it.local == a && it.visita == b }.minByOrNull { kotlin.math.abs(it.dia - (d.toIntOrNull() ?: 0)) } ?: return@launch

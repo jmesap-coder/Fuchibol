@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -66,6 +67,17 @@ class Gustos(c: Context) {
     /** Versión de la app con la que se bajaron los datos: una nueva puede necesitar fuentes que la anterior no pedía. */
     var version: Int get() = p.getInt("version", 0); set(v) = p.edit { putInt("version", v) }
     var avisados: Set<String> get() = p.getStringSet("avisados", emptySet())!!; set(v) = p.edit { putStringSet("avisados", v) }
+    /** La activación inicial ya se mostró (aunque se saltara): no se vuelve a abrir sola. */
+    val onboardingVisto = MutableStateFlow(p.getBoolean("onboardingVisto", false))
+    /**
+     * Ya se pidió el permiso de notificaciones alguna vez: distingue "sin pedir" de "denegado para siempre".
+     * Observable: la pantalla de activación y Ajustes la leen para reaccionar a una denegación.
+     */
+    private val permisoPedidoEstado = mutableStateOf(p.getBoolean("permisoPedido", false))
+    var permisoPedido: Boolean
+        get() = permisoPedidoEstado.value
+        set(v) { permisoPedidoEstado.value = v; p.edit { putBoolean("permisoPedido", v) } }
+    fun marcarOnboardingVisto() { onboardingVisto.value = true; p.edit { putBoolean("onboardingVisto", true) } }
 
     fun alternar(clave: String) { favoritos.value = favoritos.value.let { if (clave in it) it - clave else it + clave }; p.edit { putStringSet("favoritos", favoritos.value) } }
     /** Ligas y copas que la persona quiere tener a la mano en Tablas. */

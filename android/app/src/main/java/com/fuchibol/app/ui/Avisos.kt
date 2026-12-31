@@ -1,11 +1,9 @@
 package com.fuchibol.app.ui
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,23 +28,53 @@ import com.fuchibol.app.vivo.EnVivo
 import com.fuchibol.app.vivo.Vivos
 import kotlinx.coroutines.delay
 
-/** Pide el permiso de notificaciones si hace falta y luego ejecuta la acción. */
+/**
+ * Pide el permiso de notificaciones si hace falta y luego ejecuta la acción.
+ * Si ya está denegado de forma permanente no se vuelve a lanzar la solicitud: se abren los ajustes.
+ */
 @Composable
-private fun conPermiso(vm: Modelo): (() -> Unit) -> Unit {
-    val ctx = LocalContext.current; var luego by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val pedir = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { si -> if (si) { vm.repo.gustos.ponerAvisos(true); luego?.invoke() }; luego = null }
-    return { f -> if (Build.VERSION.SDK_INT >= 33 && !Vivos.puedeAvisar(ctx)) { luego = f; pedir.launch(Manifest.permission.POST_NOTIFICATIONS) } else { vm.repo.gustos.ponerAvisos(true); f() } }
+private fun conPermiso(vm: Modelo, alPedir: () -> Unit = {}, alResultar: () -> Unit = {}): (() -> Unit) -> Unit {
+    val ctx = LocalContext.current; val g = vm.repo.gustos; var luego by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val pedirActual by rememberUpdatedState(alPedir)
+    val resultarActual by rememberUpdatedState(alResultar)
+    // Un contrato estable evita que el launcher se vuelva a registrar en cada recomposición.
+    val contratoPermiso = remember { ActivityResultContracts.RequestPermission() }
+    val pedir = rememberLauncherForActivityResult(contratoPermiso) { si ->
+        if (si) { g.ponerAvisos(true); luego?.invoke() }
+        luego = null
+        resultarActual()
+    }
+    return { f ->
+        when {
+            AvisoPermiso.concedido(ctx) -> { g.ponerAvisos(true); f() }
+            AvisoPermiso.denegadoPermanente(ctx, g) -> AvisoPermiso.abrirAjustes(ctx)
+            else -> { pedirActual(); AvisoPermiso.marcarPedido(g); luego = f; pedir.launch(AvisoPermiso.PERMISO) }
+        }
+    }
 }
 
 @Composable
 fun SeccionAvisos(vm: Modelo) {
-    val g = vm.repo.gustos; val ctx = LocalContext.current; val con = conPermiso(vm)
+    val g = vm.repo.gustos; val ctx = LocalContext.current
     val puestos by g.avisos.collectAsStateWithLifecycle(); val clases by g.clases.collectAsStateWithLifecycle()
-    var libre by remember { mutableStateOf(sinRestriccion(ctx)) }; var permitido by remember { mutableStateOf(Vivos.puedeAvisar(ctx)) }
-    LifecycleResumeEffect(Unit) { libre = sinRestriccion(ctx); permitido = Vivos.puedeAvisar(ctx); onPauseOrDispose { } }
+    var libre by remember { mutableStateOf(sinRestriccion(ctx)) }; var permitido by remember { mutableStateOf(AvisoPermiso.concedido(ctx)) }
+    var bloqueado by remember { mutableStateOf(AvisoPermiso.denegadoPermanente(ctx, g)) }
+    /** Mientras el diálogo del sistema está abierto no se anuncia una denegación que aún no ha ocurrido. */
+    var esperando by remember { mutableStateOf(false) }
+    fun refrescar() { libre = sinRestriccion(ctx); permitido = AvisoPermiso.concedido(ctx); bloqueado = AvisoPermiso.denegadoPermanente(ctx, g) }
+    val con = conPermiso(vm, alPedir = { esperando = true }, alResultar = { esperando = false; refrescar() })
+    LifecycleResumeEffect(Unit) { refrescar(); onPauseOrDispose { } }
     val si = puestos && permitido
     Seccion("Avisos") {
         Interruptor("Avisarme de mis partidos", "De tus equipos y de los partidos que marques con la campana.", si) { if (si) g.ponerAvisos(false) else con {} }
+        if (!permitido && bloqueado) {
+            Spacer(Modifier.height(10.dp))
+            Text("Las notificaciones están bloqueadas para Fuchibol. Actívalas en los ajustes del sistema; aquí no volveremos a pedírtelo.", style = T.nota, color = C.suave)
+            Spacer(Modifier.height(8.dp)); BotonLinea("Abrir ajustes del sistema", Modifier.fillMaxWidth(), R.drawable.ic_campana) { AvisoPermiso.abrirAjustes(ctx) }
+        } else if (!permitido && g.permisoPedido && !esperando) {
+            Spacer(Modifier.height(10.dp))
+            Text("No se concedió el permiso de notificaciones. Puedes intentarlo de nuevo; si el sistema ya no muestra el diálogo, actívalo en los ajustes del sistema.", style = T.nota, color = C.suave)
+        }
         if (si) {
             Linea()
             Interruptor("Goles", "Con el autor y el minuto.", clases and 1 != 0) { g.ponerClase(1, clases and 1 == 0) }

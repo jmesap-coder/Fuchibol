@@ -31,7 +31,9 @@ fun Aplicacion(vm: Modelo) {
         Box(Modifier.fillMaxSize().cancha(), Alignment.Center) { if (fallo) Text("No se pudieron abrir los datos. Reinstala la app.", color = C.cal, modifier = Modifier.padding(32.dp)) }
         return
     }
-    BackHandler(vm.rutas.isNotEmpty() || vm.pestana != 0) { if (vm.rutas.isNotEmpty()) vm.volver() else vm.pestana = 0 }
+    val enOnboarding = vm.rutas.lastOrNull() == Ruta.Onboarding
+    // La activación tiene su propio retroceso (paso anterior o saltar); no debe quedar como una ruta huérfana.
+    BackHandler(enabled = !enOnboarding && (vm.rutas.isNotEmpty() || vm.pestana != 0)) { if (vm.rutas.isNotEmpty()) vm.volver() else vm.pestana = 0 }
     val dueno = LocalLifecycleOwner.current
     // un partido recién terminado cierra pronósticos y mueve tablas sin tener que actualizar a mano
     LaunchedEffect(Unit) { dueno.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { vm.repo.porIncorporar.collect { runCatching { vm.repo.incorporar() } } } }
@@ -41,7 +43,8 @@ fun Aplicacion(vm: Modelo) {
             val adentro = targetState != null && vm.rutas.size > 0
             (fadeIn(tween(160)) + slideInVertically(tween(200)) { if (adentro) it / 24 else 0 }) togetherWith fadeOut(tween(90))
         }, label = "ruta") { r ->
-            guardado.SaveableStateProvider(r?.toString() ?: "inicio") {
+            val clave = when (r) { null -> "inicio"; Ruta.Onboarding -> "onboarding-${vm.onboardingSesion}"; else -> r.toString() }
+            guardado.SaveableStateProvider(clave) {
                 when (r) {
                     null -> Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) {
@@ -58,6 +61,7 @@ fun Aplicacion(vm: Modelo) {
                     Ruta.ElegirTorneo -> ElegirTorneo(vm)
                     Ruta.BuscarTabla -> BuscarTabla(vm)
                     Ruta.Ajustes -> Ajustes(vm)
+                    Ruta.Onboarding -> PantallaOnboarding(vm)
                 }
             }
         }

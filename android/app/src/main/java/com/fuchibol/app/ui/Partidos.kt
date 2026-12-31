@@ -45,6 +45,10 @@ fun renglones(e: Estado, ps: List<Partido>): List<Renglon> {
 @Composable
 fun Partidos(vm: Modelo) {
     val e = LocalEstado.current; val hoy = LocalDate.now(); val sincro by vm.repo.sincro.collectAsStateWithLifecycle(); val fav by vm.repo.gustos.favoritos.collectAsStateWithLifecycle()
+    val desplazamiento = rememberLazyListState()
+    // La tarjeta de activación vive arriba del todo: si se queda sin equipos (o se vuelve del onboarding)
+    // con la lista desplazada, hay que subir para que esté a la vista, no solo en el árbol.
+    LaunchedEffect(fav.isEmpty()) { if (fav.isEmpty()) desplazamiento.scrollToItem(0) }
     val porDia = remember(e, hoy) { e.partidos.groupBy { it.fechaLocal(ZONA) }.filterKeys { ChronoUnit.DAYS.between(it, hoy) in -150..120 }.toSortedMap() }
     val dias = remember(porDia) { porDia.keys.toList() }
     val elegido = vm.dia?.takeIf { it in porDia } ?: dias.firstOrNull { it >= hoy } ?: dias.lastOrNull()
@@ -56,9 +60,10 @@ fun Partidos(vm: Modelo) {
         Cabecera("Fuchibol", vm) { if (elegido != null) TiraDias(dias, elegido, hoy) { vm.dia = it } }
         PullToRefreshBox(vm.pedido, vm::actualizar, Modifier.fillMaxSize()) {
             val l = lista
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), state = desplazamiento, contentPadding = PaddingValues(bottom = 16.dp)) {
                 if (sincro == Sincro.BAJANDO && !vm.pedido) item { Text("Buscando resultados nuevos…", style = T.chico, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp)) }
                 if (sincro == Sincro.SIN_RED) item { Text("Sin conexión. Estás viendo lo último que se guardó.", style = T.chico, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp)) }
+                if (fav.isEmpty()) item(key = "activacion") { TarjetaActivacion(vm) }
                 if (l == null) return@LazyColumn
                 if (l.isEmpty()) item { Vacio("No hay partidos en el calendario", "Puedes predecir cualquier partido en Pronósticos.") }
                 val mios = l.filter { it.p.local in fav || it.p.visita in fav }
