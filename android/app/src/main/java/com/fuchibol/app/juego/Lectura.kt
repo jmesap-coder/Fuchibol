@@ -75,10 +75,6 @@ fun factores(e: Estado, c: Cruce, r: Prediccion): List<Factor> {
     if (club) {
         val g = f("gd5_h") - f("gd5_a")
         out += Factor("Forma", "Diferencia de gol por partido en los últimos 5: $l ${signo(f("gd5_h"))} y $v ${signo(f("gd5_a"))}.", lado(f("forma_h") - f("forma_a") + 0.25 * g, 1.2))
-        if (c.div != "COL" && abs(f("mkr_d")) > 0.02) {
-            val m = f("mkr_d")
-            out += Factor("Expectativa", "En sus partidos anteriores se esperaba más de ${if (m > 0) l else v} que de ${if (m > 0) v else l}.", lado(m, 0.5))
-        }
         val liga = e.ligas.getValue(c.div!!)
         out += Factor("Localía", "En ${liga.nombre} el local gana ${pct(liga.locales)} de los partidos.", lado(f("ha"), 150.0))
     } else {

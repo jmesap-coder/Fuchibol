@@ -19,7 +19,6 @@ data class Partido(
     val gv: Int? = null,
     val tirosL: Int? = null,
     val tirosV: Int? = null,
-    val mercado: DoubleArray? = null,
     val aplazado: Boolean = false,
     /** Solo en copas internacionales. Los goles de [gl] y [gv] son los de los 90 minutos. */
     val copa: DeCopa? = null,
@@ -114,12 +113,8 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
                 val div = division ?: g("Div") ?: EXTRA.getValue(g("Country")!!)
                 val f = g("Date")!!.let { if ('-' in it) it.split('-').reversed().joinToString("/") else it }.split('/').map { it.toInt() }.let { (d, m, a) -> LocalDate.of(if (a < 100) 2000 + a else a, m, d) }
                 val p = pais(div)
-                fun cuota(vararg k: String) = g(*k)?.toDoubleOrNull()?.takeIf { it > 1 }
-                val o = listOf(cuota("B365H", "B365CH", "AvgH", "AvgCH", "PSCH"), cuota("B365D", "B365CD", "AvgD", "AvgCD", "PSCD"),
-                    cuota("B365A", "B365CA", "AvgA", "AvgCA", "PSCA"))
-                val mk = if (o.all { it != null }) { val inv = o.map { 1 / it!! }; val s = inv.sum(); DoubleArray(3) { inv[it] / s } } else null
                 out += Partido(div, f.toEpochDay().toInt(), instante(f, g("Time"), londres), club(p, g("HomeTeam", "Home")!!), club(p, g("AwayTeam", "Away")!!),
-                    g("FTHG", "HG")?.toDouble()?.toInt(), g("FTAG", "AG")?.toDouble()?.toInt(), g("HST")?.toDouble()?.toInt(), g("AST")?.toDouble()?.toInt(), mk)
+                    g("FTHG", "HG")?.toDouble()?.toInt(), g("FTAG", "AG")?.toDouble()?.toInt(), g("HST")?.toDouble()?.toInt(), g("AST")?.toDouble()?.toInt())
             }
         }
         return out

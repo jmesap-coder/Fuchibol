@@ -14,8 +14,6 @@ class Liga(val codigo: String, o: JsonObject) {
     var ha = o.d("ha"); var mu = o.d("mu"); var hadv = o.d("hadv")
     var smu = o.d("smu"); var shadv = o.d("shadv")
     var empates = o.d("empates"); var locales = o.d("locales")
-    var mkH = o.d("mkH")
-    var mkLista: List<String> = o.getValue("mkLista").jsonArray.map { it.jsonPrimitive.content }
     val plantel = LinkedHashMap<String, Int>()
     /** Torneos cortos: el cambio de temporada se detecta por la pausa, no por la fecha. */
     val torneosCortos = codigo == "ARG" || codigo == "MEX" || codigo == "COL"
@@ -42,10 +40,9 @@ class Club(
     var elo: Double, var att: Double, var dfn: Double, var satt: Double, var sdfn: Double, var sn: Int,
     var piH: Double, var piA: Double, var forma: Double, var empates: Double, var ultimo: Int?, var temp: Int,
     var div: String, var previos: Int, var enTemp: Int, var ptsTemp: Double, var gd5: List<Int>,
-    var mk: Double, var mkTemp: Int, var mkUltimo: Int, var recientes: List<Int>,
+    var recientes: List<Int>,
 ) {
-    fun copia() = Club(elo, att, dfn, satt, sdfn, sn, piH, piA, forma, empates, ultimo, temp, div, previos, enTemp, ptsTemp,
-        gd5, mk, mkTemp, mkUltimo, recientes)
+    fun copia() = Club(elo, att, dfn, satt, sdfn, sn, piH, piA, forma, empates, ultimo, temp, div, previos, enTemp, ptsTemp, gd5, recientes)
 }
 
 class MotorClubes(json: JsonObject) {
@@ -63,8 +60,8 @@ class MotorClubes(json: JsonObject) {
         for ((t, v) in json.getValue("equipos").jsonObject) {
             val a = v.jsonArray
             clubes[t] = Club(a.d(0), a.d(1), a.d(2), a.d(3), a.d(4), a.i(5), a.d(6), a.d(7), a.d(8), a.d(9), a.i(10), a.i(11), a.s(12),
-                a.i(13), a.i(14), a.d(15), a[16].jsonArray.map { it.jsonPrimitive.int }, a.d(17), a.i(18), a.i(19),
-                a[20].jsonArray.map { it.jsonPrimitive.int })
+                a.i(13), a.i(14), a.d(15), a[16].jsonArray.map { it.jsonPrimitive.int },
+                a[17].jsonArray.map { it.jsonPrimitive.int })
         }
         for (e in json.getValue("h2h").jsonArray) {
             val a = e.jsonArray
@@ -80,33 +77,14 @@ class MotorClubes(json: JsonObject) {
         return (if (n > 0) s / n else 0.0) to n
     }
 
-    private fun mercadoAlta(t: String, l: Liga, temp: Int, dia: Int) {
-        val c = clubes[t]
-        if (c == null || c.mk.isNaN()) {
-            val m = l.mkLista.takeLast(40).mapNotNull { clubes[it]?.mk }.filter { !it.isNaN() }
-            val v = (if (m.isEmpty()) 0.0 else m.average()) - 60.0
-            if (c == null) nuevos[t] = Triple(v, temp, dia) else { c.mk = v; c.mkTemp = temp; c.mkUltimo = dia }
-        } else {
-            if (c.mkTemp != temp || (temp == -1 && dia - c.mkUltimo > 60)) {
-                val m = l.mkLista.takeLast(60).toSet().mapNotNull { clubes[it]?.mk }.filter { !it.isNaN() }
-                val media = if (m.isEmpty()) 0.0 else m.average()
-                c.mk = media + 0.8 * (c.mk - media); c.mkTemp = temp
-            }
-            c.mkUltimo = dia
-        }
-    }
-
-    /** Rating de mercado de equipos que aún no existen: se fija antes de darlos de alta en el motor. */
-    private val nuevos = HashMap<String, Triple<Double, Int, Int>>()
-
     /** 0 sigue igual, 1 nuevo, 2 ascendido, 3 descendido */
     private fun llega(t: String, l: Liga, temp: Int, dia: Int): Int {
         val c = clubes[t]
         if (c == null) {
-            val (m, n) = mediaLiga(l, dia); val (mk, mt, mu) = nuevos.remove(t)!!
+            val (m, n) = mediaLiga(l, dia)
             val cp = hp.getValue("pois_cambio"); val pc = hp.getValue("pi_cambio")
             clubes[t] = Club(if (n >= 6) m - hp.getValue("elo_new_delta") else 1500.0 - 100 * (l.nivel - 1), -cp, -cp, 0.0, 0.0, 0,
-                -pc, -pc, 0.0, 0.26, null, temp, l.codigo, 0, 0, 0.0, emptyList(), mk, mt, mu, emptyList())
+                -pc, -pc, 0.0, 0.26, null, temp, l.codigo, 0, 0, 0.0, emptyList(), emptyList())
             return 1
         }
         val pausa = c.ultimo?.let { dia - it } ?: 999
@@ -132,9 +110,6 @@ class MotorClubes(json: JsonObject) {
     /** Variables previas al partido. Modifica el estado solo por altas y cambios de temporada. */
     fun variables(dia: Int, div: String, local: String, visita: String): Map<String, Double> {
         val l = ligas.getValue(div); val temp = l.temporada(dia)
-        mercadoAlta(local, l, temp, dia); mercadoAlta(visita, l, temp, dia)
-        val mk = (mkDe(local) - mkDe(visita)) / 400
-        l.mkLista = (l.mkLista + local + visita).takeLast(80)
         val eh = llega(local, l, temp, dia); val ea = llega(visita, l, temp, dia)
         val h = clubes.getValue(local); val a = clubes.getValue(visita)
         val lh = exp(l.mu + l.hadv + h.att - a.dfn); val la = exp(l.mu + a.att - h.dfn)
@@ -157,7 +132,6 @@ class MotorClubes(json: JsonObject) {
             "lg_draw" to l.empates, "lg_home" to l.locales, "lg_goles" to 2 * exp(l.mu),
             "h2h_gd" to gdCruces.coerceIn(-3.0, 3.0) * min(cruces.size, 6) / 6, "inicio_temp" to b(minTemp < 5),
             "asc_d" to b(eh == 2) - b(ea == 2) + b(ea == 3) - b(eh == 3), "nivel" to l.nivel.toDouble(), "sam" to b(l.region == "SAM"),
-            "mkr_d" to mk,
             // para explicar la predicción
             "lam_h" to lh, "lam_a" to la, "elo_h" to h.elo, "elo_a" to a.elo, "ha" to l.ha, "forma_h" to h.forma, "forma_a" to a.forma,
             "gd5_h" to g5(h), "gd5_a" to g5(a), "cruces" to cruces.size.toDouble(), "gd_cruces" to gdCruces,
@@ -165,7 +139,6 @@ class MotorClubes(json: JsonObject) {
         )
     }
 
-    private fun mkDe(t: String) = clubes[t]?.mk ?: nuevos.getValue(t).first
     private fun par(a: String, b: String) = if (a < b) (a to b) to 1 else (b to a) to -1
 
     fun probabilidades(div: String, x: Map<String, Double>) = (if (div == "COL") colombia else general).probabilidades(x)
@@ -173,13 +146,12 @@ class MotorClubes(json: JsonObject) {
     /** Predice sin alterar el estado: lo que cambie por altas o cambios de temporada se restaura al terminar. */
     @Synchronized
     fun predecir(dia: Int, div: String, local: String, visita: String): Prediccion {
-        val l = ligas.getValue(div); val h = clubes[local]?.copia(); val a = clubes[visita]?.copia(); val lista = l.mkLista
+        val l = ligas.getValue(div); val h = clubes[local]?.copia(); val a = clubes[visita]?.copia()
         try {
             return armar(div, local, visita, variables(dia, div, local, visita))
         } finally {
             if (h == null) clubes.remove(local) else clubes[local] = h
             if (a == null) clubes.remove(visita) else clubes[visita] = a
-            l.mkLista = lista; nuevos.clear()
         }
     }
 
@@ -195,15 +167,9 @@ class MotorClubes(json: JsonObject) {
     }
 
     /** Incorpora un resultado. Debe llamarse después de [variables] para el mismo partido. */
-    fun registrar(dia: Int, div: String, local: String, visita: String, gl: Int, gv: Int, tirosL: Int?, tirosV: Int?, mercado: DoubleArray?) {
+    fun registrar(dia: Int, div: String, local: String, visita: String, gl: Int, gv: Int, tirosL: Int?, tirosV: Int?) {
         val l = ligas.getValue(div); val h = clubes.getValue(local); val a = clubes.getValue(visita); val gd = gl - gv
         val e = 1 / (1 + 10.0.pow(-(h.elo + l.ha - a.elo) / 400)); val s = if (gd > 0) 1.0 else if (gd == 0) 0.5 else 0.0
-        // rating de mercado (usa su propia localía); va aparte de los resultados
-        if (mercado != null) {
-            val esperado = mercado[0] + 0.5 * mercado[1]
-            val em = 1 / (1 + 10.0.pow(-(h.mk - a.mk + l.mkH) / 400))
-            h.mk += 200 * (esperado - em); a.mk -= 200 * (esperado - em); l.mkH += 4 * (esperado - em)
-        }
         val k = hp.getValue("elo_k"); val mult = if (gd != 0) ln(1.0 + abs(gd)) + 1 else 1.0
         val delta = k * mult * (s - e); h.elo += delta; a.elo -= delta; l.ha += hp.getValue("elo_ha_eta") * k * (s - e)
         val lh = exp(l.mu + l.hadv + h.att - a.dfn); val la = exp(l.mu + a.att - h.dfn)

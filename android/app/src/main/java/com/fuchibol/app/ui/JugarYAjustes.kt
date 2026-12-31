@@ -103,7 +103,7 @@ fun Ajustes(vm: Modelo) {
             }
             Seccion("Cómo funciona") {
                 Text("Cada equipo tiene un nivel de fuerza, ataque y defensa que cambia después de cada partido. Con eso, su forma reciente y la localía, el modelo calcula la probabilidad de cada resultado y de cada marcador.")
-                Spacer(Modifier.height(10.dp)); Text("En pruebas con partidos que no conocía acertó el resultado en 61% de los partidos de selecciones y en 50% de los de clubes. Cuando dice 70%, pasa cerca de 7 de cada 10 veces.")
+                Spacer(Modifier.height(10.dp)); Text("En pruebas con partidos que no conocía acertó el resultado en 61% de los partidos de selecciones y en 49% de los de clubes. Cuando dice 70%, pasa cerca de 7 de cada 10 veces.")
                 Spacer(Modifier.height(10.dp)); Text("No sabe de lesiones, alineaciones ni fichajes recientes. Son estimaciones, no consejos para apostar.")
                 Spacer(Modifier.height(14.dp)); Text("Datos: football-data.co.uk, ESPN (marcadores en vivo y Liga BetPlay), datahub.io, openfootball, martj42/international_results y Transfermarkt. Banderas: flag-icons. Letra: Barlow. Íconos: Material Symbols. Fuchibol no tiene relación con ningún club ni liga.", style = T.nota, color = C.suave)
                 Spacer(Modifier.height(8.dp)); Text("Fuchibol ${androidx.compose.ui.platform.LocalContext.current.let { it.packageManager.getPackageInfo(it.packageName, 0).versionName }}", style = T.nota, color = C.suave)

@@ -162,7 +162,7 @@ class Estado(
                 // Colombia ajustó su regresión con estos mismos partidos: no cuentan como examen
                 if (p.div != "COL" || p.dia > COLOMBIA_AJUSTE) registros += Registro(p, pr.p, pr.marcador)
                 jugados += Jugado(p.div, p.dia, p.local, p.visita, p.gl!!, p.gv!!, pr.eloLocal.toInt(), pr.eloVisita.toInt())
-                motor.registrar(p.dia, p.div, p.local, p.visita, p.gl, p.gv, p.tirosL, p.tirosV, p.mercado)
+                motor.registrar(p.dia, p.div, p.local, p.visita, p.gl, p.gv, p.tirosL, p.tirosV)
             }
             val js = ArrayList<Jugado>(16000); leerHistorial(leer("historial_selecciones.tsv"), js)
             bajados.selecciones?.let { incorporarSelecciones(it, sel, js) }

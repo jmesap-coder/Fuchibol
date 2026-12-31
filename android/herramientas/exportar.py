@@ -13,7 +13,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from clubes.sistema import Sistema
 from clubes.data import LIGAS, CALENDARIO
-from clubes.models import derivadas as deriv_clubes, TODAS_MK
+from clubes.models import derivadas as deriv_clubes, TODAS
 from futbol.sistema import Predictor
 from futbol import config as CE
 from fuchibol_api import catalogo
@@ -50,6 +50,10 @@ def temporada(div, f):
 
 # ============================================================ clubes
 s = Sistema.cargar(RAIZ / 'modelo_clubes/modelos/clubes.joblib'); m = s.motor
+# La regresión es la de v1, que no usa cuotas de apuestas. El estado de los equipos es idéntico en las dos versiones;
+# v2 solo le agrega el rating de mercado, que aquí se ignora.
+s.modelo = Sistema.cargar(RAIZ / 'modelo_clubes/modelos/clubes_v1.joblib').modelo
+assert s.modelo.miembros['multinomial'].cols == TODAS
 base = copy.deepcopy(m)
 mult = s.modelo.miembros['multinomial'].m
 esc, reg = mult[0], mult[-1]
@@ -59,13 +63,13 @@ ligas = {}
 for d, (pais, niv, nom, region) in LIGAS.items():
     ligas[d] = dict(pais=pais, nivel=niv, nombre=nom, region=region, calendario=d in CALENDARIO, ha=m.ha[d],
                     mu=m.mu.get(d, 0.25), hadv=m.hadv[d], smu=m.smu.get(d), shadv=m.shadv[d],
-                    empates=m.lg_draw[d], locales=m.lg_home[d], mkH=m.mrk.H[d], mkLista=list(m.mrk.lg[d]),
+                    empates=m.lg_draw[d], locales=m.lg_home[d],
                     ultima=dia(s.ultima_por_liga[d]) if d in s.ultima_por_liga else None)
 eq = {}
 for t in m.elo:
     eq[t] = [m.elo[t], m.att[t], m.dfn[t], m.satt[t], m.sdfn[t], m.sn[t], m.piH[t], m.piA[t], m.forma[t], m.drawr[t],
              dia(m.last[t]), m.temp[t], m.div[t][0], m.nprev[t], m.ntemp[t], m.pts_temp[t], list(m.gd5[t]),
-             m.mrk.r[t], m.mrk.tempo[t], dia(m.mrk.last[t]), [dia(x) for x in m.recent[t]][-12:]]
+             [dia(x) for x in m.recent[t]][-12:]]
 corte = s.ultima_fecha - pd.Timedelta(days=7 * 365)   # el modelo mira 5 años; algunas ligas cierran en 2024
 h2h = [[a, b, [[dia(x), g] for x, g in q if x > corte]] for (a, b), q in m.h2h.items() if any(x > corte for x, _ in q)]
 # plantel de cada liga: quién jugó en ella y cuándo por última vez (solo lo que aún puede contar: < 400 días)
@@ -100,7 +104,7 @@ def lineal(cols, escalador, r): return dict(cols=cols, media=escalador.mean_, es
 
 
 guardar(OUT / 'clubes.json', dict(
-    hp=base.hp, umbralEmpate=s.cfg['umbral_empate'], general=lineal(TODAS_MK, esc, reg),
+    hp=base.hp, umbralEmpate=s.cfg['umbral_empate'], general=lineal(TODAS, esc, reg),
     colombia=lineal(COLS_CO, col[0], col[-1]), goles=s.goles.th, rho=s.goles.rho, ligas=ligas, equipos=eq, h2h=h2h,
     planteles=planteles))
 

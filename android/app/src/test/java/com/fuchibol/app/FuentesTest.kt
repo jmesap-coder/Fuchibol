@@ -25,9 +25,9 @@ Mexico,Liga MX,2023/2024,10/01/2024,02:00,Club America,Cruz Azul,0,1,A,1.9,3.5,4
         val a = Estado.construir(::leerDato, Bajados()); val b = Estado.construir(::leerDato, Bajados(listOf(e0, "\uFEFF$extra", "<basura>", "")))
         fun buscar(e: Estado, l: String, v: String) = e.partidos.filter { it.div == "E0" && it.local == "ENG|$l" && it.visita == "ENG|$v" }
         assertNull(buscar(a, "Arsenal", "Leeds").single().gl)
-        val p = buscar(b, "Arsenal", "Leeds").single(); assertEquals(2 to 2, p.gl to p.gv); assertEquals(5, p.tirosL); assertEquals(1.0, p.mercado!!.sum(), 1e-9)
+        val p = buscar(b, "Arsenal", "Leeds").single(); assertEquals(2 to 2, p.gl to p.gv); assertEquals(5, p.tirosL)
         // un partido reprogramado no queda duplicado con la fecha vieja del calendario
-        val q = buscar(b, "Hull", "Everton").single(); assertEquals(LocalDate.of(2026, 11, 12).toEpochDay().toInt(), q.dia); assertNull(q.mercado)
+        val q = buscar(b, "Hull", "Everton").single(); assertEquals(LocalDate.of(2026, 11, 12).toEpochDay().toInt(), q.dia)
         assertFalse(buscar(b, "Fulham", "Arsenal").single().jugado)
         // Arsenal 2-2 siendo favorito: baja; el partido de agosto ya estaba en el modelo y no se cuenta dos veces
         assertTrue(b.motor.clubes.getValue("ENG|Arsenal").elo < a.motor.clubes.getValue("ENG|Arsenal").elo)
