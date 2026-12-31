@@ -83,7 +83,7 @@ class Gustos(c: Context) {
     fun ponerAvisos(v: Boolean) { avisos.value = v; p.edit { putBoolean("avisos", v) } }
 }
 
-const val VERSION = 12
+const val VERSION = 13
 
 enum class Sincro { QUIETO, BAJANDO, LISTO, SIN_RED }
 

@@ -55,7 +55,7 @@ class Fuentes(private val carpeta: File) {
         while (mes <= YearMonth.from(hoy.plusDays(21))) {
             val completo = mes.plusMonths(1).atDay(3).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
             for ((slug, div) in LIGAS) {
-                val f = "liga_%s_%d%02d.tsv".format(div, mes.year, mes.monthValue); val m = File(carpeta, f).lastModified()
+                val f = "ligas_%s_%d%02d.tsv".format(div, mes.year, mes.monthValue); val m = File(carpeta, f).lastModified()
                 if (m < completo && System.currentTimeMillis() - m > 20 * 3600_000L) out += Fuente(f, "https://site.api.espn.com/apis/site/v2/sports/soccer/$slug/scoreboard?dates=%d%02d&limit=300".format(mes.year, mes.monthValue), div)
             }
             mes = mes.plusMonths(1)
@@ -68,7 +68,7 @@ class Fuentes(private val carpeta: File) {
 
     /** Pide solo lo que cambió desde la última vez. Si una fuente falla, se conserva lo que ya había. */
     suspend fun bajar(hoy: LocalDate): Resumen = coroutineScope {
-        carpeta.mkdirs(); carpeta.listFiles().orEmpty().filter { it.name.startsWith("hora_") }.forEach { it.delete() }; val cupo = Semaphore(5); val l = lista(hoy)
+        carpeta.mkdirs(); carpeta.listFiles().orEmpty().filter { it.name.startsWith("hora_") || it.name.startsWith("liga_") }.forEach { it.delete() }; val cupo = Semaphore(5); val l = lista(hoy)
         val r = l.map { f -> async(Dispatchers.IO) { cupo.withPermit { runCatching { pedir(f) }.getOrDefault(-1).let { r -> if (r != 200 && r != 304 && "//football-data" in f.url) runCatching { pedir(Fuente(f.archivo, f.url.replace("//football-data", "//www.football-data"), f.div)) }.getOrDefault(-1) else r } } } }.awaitAll()
         Resumen(r.count { it == 200 }, r.count { it == 200 || it == 304 }, l.size,
             l.indices.groupBy { SITIOS[URL(l[it].url).host] }.filter { (k, v) -> k != null && v.none { r[it] == 200 || r[it] == 304 } }.keys.filterNotNull().toSet())
@@ -91,7 +91,7 @@ class Fuentes(private val carpeta: File) {
                 // un portal cautivo o una página de error no debe reemplazar datos buenos
                 if ("<html" in inicio.lowercase() || "<!doctype" in inicio.lowercase()) { tmp.delete(); return -1 }
                 if (f.archivo.startsWith("copa_")) tmp.writeText(Lector.resumirCopa(tmp.readText()))
-                if (f.archivo.startsWith("liga_")) tmp.writeText(Lector.resumirLiga(tmp.readText()))
+                if (f.archivo.startsWith("ligas_")) tmp.writeText(Lector.resumirLiga(tmp.readText()))
                 // hay fuentes que no avisan si algo cambió: si llegó lo mismo, no hay nada que rehacer
                 if (destino.exists() && destino.length() == tmp.length() && destino.readBytes().contentEquals(tmp.readBytes())) { tmp.delete(); destino.setLastModified(System.currentTimeMillis()); return 304 }
                 if (!tmp.renameTo(destino)) return -1
@@ -113,14 +113,14 @@ class Fuentes(private val carpeta: File) {
             File(carpeta, SELECCIONES).takeIf { it.exists() }?.readText(),
             finales = File(carpeta, Finales.ARCHIVO).takeIf { it.exists() }?.readText().orEmpty(),
             copas = fs.filter { it.name.startsWith("copa_") }.map { it.name.split('_')[1] to it.readText() },
-            ligas = fs.filter { it.name.startsWith("liga_") }.map { it.name.split('_')[1] to it.readText() },
+            ligas = fs.filter { it.name.startsWith("ligas_") }.map { it.name.split('_')[1] to it.readText() },
             espn = fs.filter { it.name.startsWith("esp_col_") }.map { it.readText() },
             datahub = fs.filter { it.name.startsWith("dh_") }.map { it.nameWithoutExtension.substringAfterLast('_') to latino(it) },
         )
     }
 
     companion object {
-        const val AGENTE = "Fuchibol/2.3"
+        const val AGENTE = "Fuchibol/2.4"
         val COPAS = listOf("uefa.champions" to "UCL", "uefa.champions_qual" to "UCL", "uefa.europa" to "UEL", "uefa.europa_qual" to "UEL", "uefa.europa.conf" to "UECL",
             "uefa.europa.conf_qual" to "UECL", "uefa.super_cup" to "USC", "conmebol.libertadores" to "LIB", "conmebol.sudamericana" to "SUD", "conmebol.recopa" to "REC",
             "concacaf.champions" to "CCC", "concacaf.leagues.cup" to "LGC", "afc.champions" to "ACL", "afc.cup" to "AC2", "caf.champions" to "CAF", "fifa.cwc" to "CWC", "fifa.intercontinental_cup" to "INT")

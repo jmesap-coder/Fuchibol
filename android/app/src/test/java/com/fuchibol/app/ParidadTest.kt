@@ -54,6 +54,12 @@ class ParidadTest {
         println("COL ${e.plantel("COL")} BRA ${e.plantel("BRA").size} ARG ${e.plantel("ARG").size} MEX ${e.plantel("MEX").size}")
     }
 
+    /** Con los resultados incluidos en la app: goles, tiros al arco, tiros totales y córners de más de veinte ligas. */
+    @Test fun clubesConResultadosRecientes() {
+        val c = Json.parseToJsonElement(File("src/test/resources/paridad/recientes.json").readText()).jsonArray
+        println("clubes con recientes: ${c.size} casos, error máximo ${clubes(Estado.construir(::leerDato, Bajados()).motor, c)}")
+    }
+
     @Test fun selecciones() {
         val m = MotorSelecciones(Json.parseToJsonElement(leerDato("selecciones.json")).jsonObject); val p = par("selecciones"); var peor = 0.0
         fun revisar(k: String, dia: Int) = p.getValue(k).jsonArray.map { it.jsonArray }.forEach { c ->

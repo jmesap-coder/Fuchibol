@@ -13,7 +13,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from clubes.sistema import Sistema
 from clubes.data import LIGAS, CALENDARIO
-from clubes.models import derivadas as deriv_clubes, TODAS
+from clubes.models import derivadas as deriv_clubes, TODAS_V3
 from futbol.sistema import Predictor
 from futbol import config as CE
 from fuchibol_api import catalogo
@@ -49,11 +49,9 @@ def temporada(div, f):
 
 
 # ============================================================ clubes
-s = Sistema.cargar(RAIZ / 'modelo_clubes/modelos/clubes.joblib'); m = s.motor
-# La regresión es la de v1, que no usa cuotas de apuestas. El estado de los equipos es idéntico en las dos versiones;
-# v2 solo le agrega el rating de mercado, que aquí se ignora.
-s.modelo = Sistema.cargar(RAIZ / 'modelo_clubes/modelos/clubes_v1.joblib').modelo
-assert s.modelo.miembros['multinomial'].cols == TODAS
+s = Sistema.cargar(RAIZ / 'modelo_clubes/modelos/clubes_v3.joblib'); m = s.motor   # v3: sin cuotas de apuestas
+assert s.modelo.miembros['multinomial'].cols == TODAS_V3
+CONTEOS = [m.tiros, m.corners]; assert all(vars(c)[k] == vars(m.tiros)[k] for c in CONTEOS for k in ('eta', 'eta_l', 'reg', 'nmin'))
 base = copy.deepcopy(m)
 mult = s.modelo.miembros['multinomial'].m
 esc, reg = mult[0], mult[-1]
@@ -63,13 +61,14 @@ ligas = {}
 for d, (pais, niv, nom, region) in LIGAS.items():
     ligas[d] = dict(pais=pais, nivel=niv, nombre=nom, region=region, calendario=d in CALENDARIO, ha=m.ha[d],
                     mu=m.mu.get(d, 0.25), hadv=m.hadv[d], smu=m.smu.get(d), shadv=m.shadv[d],
-                    empates=m.lg_draw[d], locales=m.lg_home[d],
+                    empates=m.lg_draw[d], locales=m.lg_home[d], conteos=[[c.mu[d], c.ha[d]] if d in c.mu else None for c in CONTEOS],
                     ultima=dia(s.ultima_por_liga[d]) if d in s.ultima_por_liga else None)
 eq = {}
 for t in m.elo:
     eq[t] = [m.elo[t], m.att[t], m.dfn[t], m.satt[t], m.sdfn[t], m.sn[t], m.piH[t], m.piA[t], m.forma[t], m.drawr[t],
              dia(m.last[t]), m.temp[t], m.div[t][0], m.nprev[t], m.ntemp[t], m.pts_temp[t], list(m.gd5[t]),
-             [dia(x) for x in m.recent[t]][-12:]]
+             [dia(x) for x in m.recent[t]][-12:],
+             [[c.att[t], c.dfn[t], c.n[t], c.tp[t]] if c.tp.get(t) is not None else None for c in CONTEOS]]
 corte = s.ultima_fecha - pd.Timedelta(days=7 * 365)   # el modelo mira 5 años; algunas ligas cierran en 2024
 h2h = [[a, b, [[dia(x), g] for x, g in q if x > corte]] for (a, b), q in m.h2h.items() if any(x > corte for x, _ in q)]
 # plantel de cada liga: quién jugó en ella y cuándo por última vez (solo lo que aún puede contar: < 400 días)
@@ -104,7 +103,7 @@ def lineal(cols, escalador, r): return dict(cols=cols, media=escalador.mean_, es
 
 
 guardar(OUT / 'clubes.json', dict(
-    hp=base.hp, umbralEmpate=s.cfg['umbral_empate'], general=lineal(TODAS, esc, reg),
+    hp=base.hp, umbralEmpate=s.cfg['umbral_empate'], conteo={k: vars(m.tiros)[k] for k in ('eta', 'eta_l', 'reg', 'nmin')}, general=lineal(TODAS_V3, esc, reg),
     colombia=lineal(COLS_CO, col[0], col[-1]), goles=s.goles.th, rho=s.goles.rho, ligas=ligas, equipos=eq, h2h=h2h,
     planteles=planteles))
 
@@ -148,6 +147,20 @@ def casos(motor, dvs, n, f0):
 
 guardar(PAR / 'clubes.json', dict(base=casos(base, s.ultima_por_liga, 2, None),
                                   luego=casos(m, ['COL', 'BRA', 'ARG', 'E0', 'SP1', 'I1', 'D1', 'F1', 'N1', 'P1', 'E1'], 6, None)))
+
+# --- paridad con los resultados incluidos en la app (goles, tiros al arco, tiros totales y córners)
+R = pd.read_csv(OUT / 'semilla/resultados.csv', dtype={'Time': str}); R = R[R.HS.notna() | R.HST.notna()]
+R['f'] = pd.to_datetime(R.Date, format='%d/%m/%Y'); R['Time'] = R.Time.fillna('')
+R = R.sort_values(['f', 'Time', 'Div'], kind='stable'); mr = copy.deepcopy(base); ultimos = {}
+for r in R.itertuples():
+    pais, niv, _, region = LIGAS[r.Div]
+    if r.f <= s.ultima_por_liga[r.Div]: continue
+    h, a = f'{pais}|{r.HomeTeam}', f'{pais}|{r.AwayTeam}'
+    mr.features(r.f, r.Div, niv, h, a, temporada(r.Div, r.f)); mr.actualizar(r.f, r.Div, h, a, r.FTHG, r.FTAG, r.HST, r.AST)
+    mr.tiros.actualizar(r.Div, h, a, r.HS, r.AS); mr.corners.actualizar(r.Div, h, a, r.HC, r.AC)
+rec = [caso_club(mr, 'E0', 'ENG|Leeds', 'ENG|Everton', pd.Timestamp('2027-01-01'))]
+for d in sorted(set(R.Div)): rec += casos(mr, [d], 3, pd.Timestamp('2027-01-05'))
+guardar(PAR / 'recientes.json', rec); print('Leeds - Everton:', rec[0][4:7])
 
 # ============================================================ selecciones
 pr = Predictor.cargar(RAIZ / 'modelo_elite/modelos/predictor.joblib'); me = pr.motor
