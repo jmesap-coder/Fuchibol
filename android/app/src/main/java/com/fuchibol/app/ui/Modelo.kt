@@ -128,6 +128,7 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     private fun <T> MutableList<T>.removeLastOrNull(): T? = if (isEmpty()) null else removeAt(size - 1)
 
     fun elegir(lado: Int, clave: String) {
+        repo.gustos.registrarReciente(clave)
         when (lado) {
             0 -> { local = clave; if (visita == clave || !compatibles(clave, visita)) visita = null }
             1 -> { visita = clave; if (local == clave || !compatibles(clave, local)) local = null }

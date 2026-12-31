@@ -82,6 +82,12 @@ class Gustos(c: Context) {
     private var ultimoDia: Long get() = p.getLong("ultimoDia", Long.MIN_VALUE); set(v) = p.edit { putLong("ultimoDia", v) }
     fun diaGuardado(): LocalDate? = ultimoDia.takeIf { it != Long.MIN_VALUE }?.let { LocalDate.ofEpochDay(it) }
     fun guardarDia(d: LocalDate) { ultimoDia = d.toEpochDay() }
+    /** Últimos equipos elegidos en el selector, del más reciente al más antiguo. Clave propia, tope 10. */
+    val recientes = MutableStateFlow(p.getString("recientes", "").orEmpty().split('\n').filter { it.isNotBlank() })
+    fun registrarReciente(clave: String) {
+        recientes.value = (listOf(clave) + recientes.value.filter { it != clave }).take(10)
+        p.edit { putString("recientes", recientes.value.joinToString("\n")) }
+    }
 
     fun alternar(clave: String) { favoritos.value = favoritos.value.let { if (clave in it) it - clave else it + clave }; p.edit { putStringSet("favoritos", favoritos.value) } }
     /** Ligas y copas que la persona quiere tener a la mano en Tablas. */

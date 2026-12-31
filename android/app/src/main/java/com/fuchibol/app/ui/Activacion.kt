@@ -98,6 +98,7 @@ fun PantallaOnboarding(vm: Modelo) {
     BackHandler { if (paso > 0) paso-- else vm.cerrarOnboarding() }
 
     val indice = remember(e) { indiceDeEquipos(e) }
+    val duplicados = remember(indice) { nombresDuplicados(e, indice.map { it.first }) }
     val porClave = remember(indice) { indice.toMap() }
     val busqueda = normal(q.trim())
     val resultados = remember(busqueda, indice) { if (busqueda.isEmpty()) emptyList() else indice.filter { busqueda in it.second }.map { it.first }.take(40) }
@@ -141,7 +142,7 @@ fun PantallaOnboarding(vm: Modelo) {
                         Text("Elegidos (${elegidos.size} de 3)", style = T.chico, color = C.suave)
                         Spacer(Modifier.height(6.dp))
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for (k in elegidos) ChipElegido(k) { alternarEquipo(k) }
+                            for (k in elegidos) ChipElegido(k, duplicados) { alternarEquipo(k) }
                         }
                         Spacer(Modifier.height(12.dp))
                     }
@@ -158,7 +159,7 @@ fun PantallaOnboarding(vm: Modelo) {
                             Column(Modifier.background(C.hoja)) {
                                 for ((i, k) in resultados.withIndex()) {
                                     if (i > 0) Linea()
-                                    FilaElegir(k, k in elegidos) { alternarEquipo(k) }
+                                    FilaElegir(k, k in elegidos, duplicados) { alternarEquipo(k) }
                                 }
                             }
                         }
@@ -169,7 +170,7 @@ fun PantallaOnboarding(vm: Modelo) {
                             Column(Modifier.background(C.hoja)) {
                                 for ((i, k) in sugiSelecciones.withIndex()) {
                                     if (i > 0) Linea()
-                                    FilaElegir(k, k in elegidos) { alternarEquipo(k) }
+                                    FilaElegir(k, k in elegidos, duplicados) { alternarEquipo(k) }
                                 }
                             }
                             Spacer(Modifier.height(16.dp))
@@ -180,7 +181,7 @@ fun PantallaOnboarding(vm: Modelo) {
                             Column(Modifier.background(C.hoja)) {
                                 for ((i, k) in sugiClubes.withIndex()) {
                                     if (i > 0) Linea()
-                                    FilaElegir(k, k in elegidos) { alternarEquipo(k) }
+                                    FilaElegir(k, k in elegidos, duplicados) { alternarEquipo(k) }
                                 }
                             }
                             Spacer(Modifier.height(16.dp))
@@ -286,11 +287,11 @@ private fun Pie(contenido: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun ChipElegido(clave: String, quitar: () -> Unit) {
+private fun ChipElegido(clave: String, duplicados: Set<String>, quitar: () -> Unit) {
     val e = LocalEstado.current
     Row(
         Modifier.clip(RoundedCornerShape(8.dp)).background(C.tinta).tocar { quitar() }
-            .semantics(true) { contentDescription = "Quitar ${e.nombre(clave)} de tus equipos" }
+            .semantics(true) { contentDescription = descripcionEquipo(e, clave, duplicados, "Quitar") + " de tus equipos" }
             .padding(start = 8.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -301,11 +302,11 @@ private fun ChipElegido(clave: String, quitar: () -> Unit) {
 }
 
 @Composable
-private fun FilaElegir(clave: String, elegido: Boolean, alTocar: () -> Unit) {
+private fun FilaElegir(clave: String, elegido: Boolean, duplicados: Set<String>, alTocar: () -> Unit) {
     val e = LocalEstado.current
     Row(
         Modifier.fillMaxWidth().tocar(Role.Checkbox) { alTocar() }
-            .semantics(true) { contentDescription = (if (elegido) "Quitar " else "Elegir ") + e.nombre(clave); selected = elegido }
+            .semantics(true) { contentDescription = descripcionEquipo(e, clave, duplicados, if (elegido) "Quitar" else "Elegir"); selected = elegido }
             .heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
