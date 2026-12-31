@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cesped">#0C6B3B</color>
+    <color name="cesped">#153527</color>
     <style name="Tema.Fuchibol" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/cesped</item>
     </style>

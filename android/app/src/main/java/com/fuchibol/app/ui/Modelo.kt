@@ -41,6 +41,11 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     var vista by mutableIntStateOf(0)
     /** Edición elegida de una copa: código y año. */
     var edicion by mutableStateOf<Pair<String, Int>?>(null)
+    // Tu juego: 0 pronósticos, 1 aciertos
+    var vistaJuego by mutableIntStateOf(0)
+    var mios by mutableStateOf(false)
+    var mes by mutableStateOf<java.time.YearMonth?>(null)
+    var todosLosMeses by mutableStateOf(false)
     // Copa
     var copa by mutableStateOf<Copa?>(null)
 

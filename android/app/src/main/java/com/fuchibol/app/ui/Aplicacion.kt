@@ -21,7 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.fuchibol.app.R
 
-private val TABS = listOf("Partidos" to R.drawable.ic_partidos, "Predecir" to R.drawable.ic_predecir, "Tablas" to R.drawable.ic_tablas, "Copa" to R.drawable.ic_copa, "Tu juego" to R.drawable.ic_juego)
+private val TABS = listOf(Triple("Partidos", R.drawable.ic_partidos, R.drawable.ic_partidos_llena), Triple("Predecir", R.drawable.ic_predecir, R.drawable.ic_predecir_llena), Triple("Tablas", R.drawable.ic_tablas, R.drawable.ic_tablas_llena), Triple("Copa", R.drawable.ic_copa, R.drawable.ic_copa_llena), Triple("Tu juego", R.drawable.ic_juego, R.drawable.ic_juego_llena))
 
 @Composable
 fun Aplicacion(vm: Modelo) {
@@ -68,10 +68,10 @@ private fun BarraAbajo(vm: Modelo) {
     Column(Modifier.background(C.hoja)) {
         Linea()
         Row(Modifier.fillMaxWidth().navigationBarsPadding().height(60.dp)) {
-            TABS.forEachIndexed { i, (n, ic) ->
+            TABS.forEachIndexed { i, (n, ic, lleno) ->
                 val si = i == vm.pestana; val c = if (si) C.local else C.suave
                 Column(Modifier.weight(1f).fillMaxHeight().selectable(si, role = Role.Tab) { vm.pestana = i }, Arrangement.Center, Alignment.CenterHorizontally) {
-                    Icono(ic, null, color = c); Text(n, style = T.dorsal(15, if (si) FontWeight.Bold else FontWeight.SemiBold), color = c)
+                    Icono(if (si) lleno else ic, null, color = c); Spacer(Modifier.height(2.dp)); Text(n, style = T.cifra(12, if (si) FontWeight.Bold else FontWeight.SemiBold), color = c)
                 }
             }
         }
@@ -83,7 +83,7 @@ private fun BarraAbajo(vm: Modelo) {
 fun Cabecera(titulo: String, vm: Modelo, extra: @Composable ColumnScope.() -> Unit = {}) {
     Column(Modifier.fillMaxWidth().cancha().statusBarsPadding()) {
         Row(Modifier.padding(start = 16.dp, end = 4.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(titulo, style = T.dorsal(32), color = C.cal, modifier = Modifier.weight(1f))
+            Text(titulo, style = T.titulo, color = C.cal, modifier = Modifier.weight(1f))
             BotonIcono(R.drawable.ic_ajustes, "Ajustes", C.cal) { vm.ir(Ruta.Ajustes) }
         }
         extra()

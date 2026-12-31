@@ -71,6 +71,16 @@ siempre manda ella, y como el estado se rehace completo, nada se cuenta dos vece
 En partidos de liga se busca primero el id en la lista del día. Las ligas menores traen menos estadísticas, o ninguna.
 `FichaRedTest` (con `FUCHIBOL_RED=1`, después de `RedTest`) comprueba partidos ya jugados de cada liga y copa.
 
+## Aspecto
+
+`ui/Tema.kt` define los colores (superficies neutras y el verde como único acento), la letra y los tamaños; `ui/Piezas.kt`, la cancha, las
+camisetas y los controles. El amarillo se reserva para tarjetas y advertencias.
+
+## Recuento de aciertos
+
+`juego/Aciertos.kt` cuenta los aciertos del modelo y los de la persona por mes, en total y por liga o torneo; `ui/Aciertos.kt` los muestra en Tu juego.
+Los del modelo salen solo de partidos posteriores al entrenamiento, con el pronóstico de antes de jugarse.
+
 ## Compilar
 
 Requiere JDK 21, el SDK de Android 36 y Gradle 8.14.
@@ -85,4 +95,4 @@ Sin ese archivo se firma con la clave de depuración. Para actualizar una app ya
 
 ## Créditos
 
-Letra Saira (SIL OFL), banderas de flag-icons (MIT). Las probabilidades son estimaciones, no consejos de apuestas.
+Letra Barlow (SIL OFL), íconos Material Symbols (Apache 2.0), banderas de flag-icons (MIT). Las probabilidades son estimaciones, no consejos de apuestas.

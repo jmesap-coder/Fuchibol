@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -46,26 +47,26 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
                 if (p != null && !jugado) Campana(vm, p)
                 if (!jugado) BotonIcono(R.drawable.ic_compartir, "Compartir", C.cal) {
                     val q = pct3(r.p); val m = r.marcador
-                    val t = "${e.nombre(c.local)} vs. ${e.nombre(c.visita)}\n\nGana ${e.nombre(c.local)}: ${q[0]}%\nEmpate: ${q[1]}%\nGana ${e.nombre(c.visita)}: ${q[2]}%\n\nMi marcador según Fuchibol: ${m.local}-${m.visita}"
+                    val t = "${e.nombre(c.local)} vs. ${e.nombre(c.visita)}\n\nGana ${e.nombre(c.local)}: ${q[0]}%\nEmpate: ${q[1]}%\nGana ${e.nombre(c.visita)}: ${q[2]}%\n\nMarcador más probable según Fuchibol: ${m.local}-${m.visita}"
                     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null))
                 }
             }
             Row(Modifier.padding(8.dp, 0.dp, 8.dp, 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Lado(c.local, Modifier.weight(1f).tocar { vm.ir(Ruta.Equipo(c.local)) }, 84)
+                Lado(c.local, Modifier.weight(1f).tocar { vm.ir(Ruta.Equipo(c.local)) }, 72)
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val m = if (jugado) Marcador(p.gl!!, p.gv!!, 0.0) else r.marcador
-                    if (vivo != null) Tablero("${vivo.local.goles}", "${vivo.visita.goles}", 58, color = C.cal) else Tablero("${m.local}", "${m.visita}", 58, color = if (jugado) C.cal else C.amarilla)
+                    if (vivo != null) Tablero("${vivo.local.goles}", "${vivo.visita.goles}", 40) else Tablero("${m.local}", "${m.visita}", 40, color = if (jugado) C.cal else C.cal.copy(alpha = .82f))
                     Spacer(Modifier.height(4.dp))
-                    Text(if (vivo != null) vivo.minuto else if (jugado) "Final" else "Pronóstico", style = T.dorsal(18, FontWeight.Bold), color = C.cal)
+                    Text(if (vivo != null) vivo.minuto else if (jugado) "Final" else "Pronóstico", style = T.cifra(14), color = C.cal)
                     val f = p?.let { fechaCorta(it.fechaLocal(ZONA).toEpochDay().toInt()) + (it.hora(ZONA)?.takeIf { !jugado }?.let { h -> ", $h" } ?: "") }
                     if (vivo != null) Text("Pronóstico ${m.local}-${m.visita}", style = T.chico, color = C.cal)
                     else Text(f ?: if ((c.div == null || c.deCopa(e)) && c.sede == 0) "Cancha neutral" else "En casa de ${if (c.div == null && c.sede == -1) e.nombre(c.visita) else e.nombre(c.local)}", style = T.chico, color = C.cal, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 124.dp))
                 }
-                Lado(c.visita, Modifier.weight(1f).tocar { vm.ir(Ruta.Equipo(c.visita)) }, 84)
+                Lado(c.visita, Modifier.weight(1f).tocar { vm.ir(Ruta.Equipo(c.visita)) }, 72)
             }
         }
         val conFicha = p != null && cubierto && (empezo || vivo != null)
-        if (conFicha) Pestanas(listOf("Resumen", "Estadísticas", "Pronóstico"), pestana, Modifier.background(C.hoja).padding(16.dp, 12.dp)) { pestana = it }
+        if (conFicha) Pestanas(listOf("Resumen", "Estadísticas", "Pronóstico"), pestana) { pestana = it }
         Column(Modifier.fillMaxSize().verticalScroll(remember(pestana) { ScrollState(0) }).navigationBarsPadding()) {
             if (conFicha && pestana < 2) {
                 if (ficha == null) SinFicha(carga) { intento++ } else if (pestana == 0) LoImportante(e, p, ficha) else Estadisticas(e, p, ficha)
@@ -75,19 +76,18 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
                 val (x, y) = k.alargue!!; Hoja { Text(k.penales?.let { (a, b) -> "Terminó $x-$y y ganó ${e.nombre(if (a > b) c.local else c.visita)} en los penales, ${maxOf(a, b)}-${minOf(a, b)}." } ?: "Terminó $x-$y en el alargue.", style = T.fuerte); Text("El marcador de arriba es el de los 90 minutos, que es lo que se pronostica.", style = T.nota, color = C.suave) }
             }
             if (pred != null) {
-                BarraTres(pred, 12.dp)
                 Hoja {
                     val q = pct3(pred)
                     Row(Modifier.semantics(true) { contentDescription = describir(e, c.local, c.visita, pred) }) {
                         Gran(q[0], "Gana ${e.nombre(c.local)}", C.local, Alignment.Start, Modifier.weight(1f)); Gran(q[1], "Empate", C.suave, Alignment.CenterHorizontally, Modifier.weight(.7f)); Gran(q[2], "Gana ${e.nombre(c.visita)}", C.visita, Alignment.End, Modifier.weight(1f))
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(10.dp)); BarraTres(pred, 6.dp); Spacer(Modifier.height(14.dp))
                     if (jugado) Text(if (registro!!.exacto) "El modelo acertó el marcador exacto." else if (registro.acierto) "El modelo acertó el resultado. Decía ${registro.marcador.local}-${registro.marcador.visita}." else "El modelo falló. Decía ${registro.marcador.local}-${registro.marcador.visita}.", style = T.fuerte)
                     if (!jugado) {
-                        Text(titular(e, r), style = T.fuerte.copy(fontSize = T.seccion.fontSize * .78f, lineHeight = T.seccion.fontSize * 1.08f))
-                        aviso(e, c, r)?.let { Spacer(Modifier.height(8.dp)); Row { Box(Modifier.padding(top = 3.dp).size(9.dp, 13.dp).background(C.amarilla, RoundedCornerShape(1.5.dp))); Spacer(Modifier.width(9.dp)); Text(it, style = T.nota, color = C.suave) } }
+                        Text(titular(e, r), style = T.fuerte)
+                        aviso(e, c, r)?.let { Spacer(Modifier.height(8.dp)); Row { Icono(R.drawable.ic_aviso, null, color = C.amarilla, tam = 18.dp); Spacer(Modifier.width(8.dp)); Text(it, style = T.nota, color = C.suave) } }
                         Spacer(Modifier.height(14.dp))
-                        BotonLinea("Jugar este partido", Modifier.fillMaxWidth(), R.drawable.ic_partidos) { vm.ir(Ruta.Jugar(c)) }
+                        BotonLinea("Simular partido", Modifier.fillMaxWidth(), R.drawable.ic_simular) { vm.ir(Ruta.Jugar(c)) }
                     }
                 }
             }
@@ -101,7 +101,7 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
                     Medida("Se define por dos goles o más", r.suma { i, j -> kotlin.math.abs(i - j) >= 2 })
                 }
                 Seccion("Marcador exacto") { Marcadores(e, r) }
-                Seccion("Qué inclina la cancha") {
+                Seccion("Factores del pronóstico") {
                     Row(Modifier.fillMaxWidth()) { Text(e.nombre(c.local), style = T.chico, color = C.local, modifier = Modifier.weight(1f)); Text(e.nombre(c.visita), style = T.chico, color = C.visita, textAlign = TextAlign.End, modifier = Modifier.weight(1f)) }
                     for (f in factores(e, c, r)) Inclina(f)
                 }
@@ -116,19 +116,19 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
 
 @Composable
 private fun Gran(n: Int, t: String, c: Color, lado: Alignment.Horizontal, m: Modifier) = Column(m, horizontalAlignment = lado) {
-    Text("$n%", style = T.dorsal(48), color = c)
+    Text("$n%", style = T.cifra(28), color = c)
     Text(t, style = T.chico, color = C.suave, textAlign = when (lado) { Alignment.Start -> TextAlign.Start; Alignment.End -> TextAlign.End; else -> TextAlign.Center })
 }
 
 @Composable
-private fun Dato(n: String, t: String, m: Modifier) = Row(m, verticalAlignment = Alignment.CenterVertically) { Text(n, style = T.dorsal(38)); Spacer(Modifier.width(10.dp)); Text(t, style = T.nota, color = C.suave) }
+private fun Dato(n: String, t: String, m: Modifier) = Row(m, verticalAlignment = Alignment.CenterVertically) { Text(n, style = T.cifra(26)); Spacer(Modifier.width(10.dp)); Text(t, style = T.nota, color = C.suave) }
 
 @Composable
 private fun Medida(t: String, p: Double) {
     Column(Modifier.padding(vertical = 6.dp).semantics(true) { }) {
-        Row { Text(t, modifier = Modifier.weight(1f)); Text(pct(p), style = T.dorsal(20, FontWeight.Bold)) }
-        Spacer(Modifier.height(4.dp)); val c = C.tinta
-        Box(Modifier.fillMaxWidth().height(5.dp).background(C.linea)) { Box(Modifier.fillMaxWidth(p.toFloat()).fillMaxHeight().background(c)) }
+        Row { Text(t, modifier = Modifier.weight(1f)); Text(pct(p), style = T.cifra(15)) }
+        Spacer(Modifier.height(5.dp))
+        Medidor(p)
     }
 }
 
@@ -139,13 +139,13 @@ private fun Marcadores(e: Estado, r: Prediccion) {
     Text("$si, lo más probable es ${mejor.local}-${mejor.visita} (${pct(mejor.p)})." + if (top == mejor) " Es también el marcador que más se repite." else " El que más se repite en total es ${top.local}-${top.visita} (${pct(top.p)}).", style = T.normal)
     Spacer(Modifier.height(12.dp))
     Text("Goles de ${e.nombre(r.visita)}", style = T.chico, color = C.visita, modifier = Modifier.padding(start = 30.dp))
-    Row(Modifier.fillMaxWidth()) { Spacer(Modifier.width(28.dp)); for (j in 0..5) Text("$j", style = T.dorsal(17, FontWeight.Bold), textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) }
+    Row(Modifier.fillMaxWidth()) { Spacer(Modifier.width(28.dp)); for (j in 0..5) Text("$j", style = T.cifra(13), textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) }
     for (i in 0..5) Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("$i", style = T.dorsal(17, FontWeight.Bold), textAlign = TextAlign.Center, modifier = Modifier.width(28.dp))
+        Text("$i", style = T.cifra(13), textAlign = TextAlign.Center, modifier = Modifier.width(28.dp))
         for (j in 0..5) {
             val x = r.matriz[i][j]; val f = (x / max).toFloat(); val fondo = lerp(C.fondo, when (signoDe(i, j)) { 0 -> C.local; 1 -> C.empate; else -> C.visita }, .08f + .92f * f)
             val clara = fondo.luminancia() > .38f
-            Box(Modifier.weight(1f).padding(horizontal = 1.dp).height(36.dp).background(fondo).then(if (i == mejor.local && j == mejor.visita) Modifier.border(2.5.dp, C.amarilla) else Modifier)
+            Box(Modifier.weight(1f).padding(horizontal = 1.dp).height(36.dp).background(fondo).then(if (i == mejor.local && j == mejor.visita) Modifier.border(2.dp, C.tinta) else Modifier)
                 .semantics { contentDescription = "$i a $j: ${pct(x)}" }, Alignment.Center) {
                 Text(if (x >= .005) "${(x * 100).toInt().let { n -> if (x * 100 - n >= .5) n + 1 else n }}" else "·", style = T.chico, color = if (clara) Color(0xFF0B1F16) else Color.White, modifier = Modifier.clearAndSetSemantics { })
             }
@@ -161,7 +161,7 @@ private fun Inclina(f: Factor) {
     val cl = C.local; val cv = C.visita; val eje = C.suave; val base = C.linea
     Column(Modifier.padding(vertical = 9.dp).semantics(true) { }) {
         Text(f.titulo, style = T.fuerte); Spacer(Modifier.height(5.dp))
-        Canvas(Modifier.fillMaxWidth().height(9.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(6.dp)) {
             drawRect(base, Offset(0f, size.height * .33f), Size(size.width, size.height * .34f)); val m = size.width / 2; val w = m * kotlin.math.abs(f.peso).toFloat()
             if (f.peso > 0) drawRect(cl, Offset(m - w, 0f), Size(w, size.height)) else drawRect(cv, Offset(m, 0f), Size(w, size.height))
             drawRect(eje, Offset(m - 1.dp.toPx(), -3.dp.toPx()), Size(2.dp.toPx(), size.height + 6.dp.toPx()))
@@ -187,7 +187,7 @@ fun Resultado(e: Estado, j: Jugado, foco: String? = null) {
     Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(fechaCorta(j.dia), style = T.chico, color = C.suave, modifier = Modifier.width(66.dp))
         Text(e.nombre(j.local), style = if (foco == j.local || (foco == null && j.gl > j.gv)) T.fuerte else T.normal, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
-        Text("${j.gl}-${j.gv}", style = T.dorsal(21), modifier = Modifier.padding(horizontal = 10.dp))
+        Text("${j.gl}-${j.gv}", style = T.cifra(16), modifier = Modifier.padding(horizontal = 10.dp))
         Text(e.nombre(j.visita), style = if (foco == j.visita || (foco == null && j.gv > j.gl)) T.fuerte else T.normal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (foco != null) Ficha(letra(j, foco), 20.dp)
     }
@@ -199,24 +199,24 @@ private fun TuMarcador(vm: Modelo, e: Estado, p: Partido, r: Prediccion) {
     val cerrado = p.inicio?.let { it * 1000 <= System.currentTimeMillis() } ?: (p.dia < java.time.LocalDate.now().toEpochDay())
     if (cerrado && g == null) return
     var a by rememberSaveable(k) { mutableIntStateOf(g?.gl ?: 1) }; var b by rememberSaveable(k) { mutableIntStateOf(g?.gv ?: 1) }
-    Seccion("Tu marcador") {
-        if (cerrado) { Text("Dijiste ${g!!.gl}-${g.gv}. El modelo dijo ${g.ml}-${g.mv}. Falta que llegue el resultado."); return@Seccion }
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly, Alignment.CenterVertically) { Pasos(e.nombre(p.local), a) { a = it }; Text("-", style = T.dorsal(40), color = C.suave); Pasos(e.nombre(p.visita), b) { b = it } }
+    Seccion("Tu pronóstico") {
+        if (cerrado) { Text("Tu pronóstico: ${g!!.gl}-${g.gv}. Modelo: ${g.ml}-${g.mv}. Pendiente del resultado final."); return@Seccion }
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly, Alignment.CenterVertically) { Pasos(e.nombre(p.local), a) { a = it }; Text("-", style = T.cifra(24, FontWeight.Normal), color = C.suave); Pasos(e.nombre(p.visita), b) { b = it } }
         Spacer(Modifier.height(12.dp)); val igual = g != null && g.gl == a && g.gv == b
         Boton(if (igual) "Guardado" else if (g != null) "Cambiar a $a-$b" else "Guardar $a-$b", Modifier.fillMaxWidth(), !igual) {
             vm.repo.gustos.guardar(Pronostico(k, p.div, p.local, p.visita, p.dia, a, b, r.marcador.local, r.marcador.visita))
         }
-        Spacer(Modifier.height(8.dp)); Text("Marcador exacto, 3 puntos. Solo el resultado, 1 punto. El modelo juega con ${r.marcador.local}-${r.marcador.visita}.", style = T.nota, color = C.suave)
+        Spacer(Modifier.height(8.dp)); Text("3 puntos por el marcador exacto y 1 por acertar el resultado. El modelo pronostica ${r.marcador.local}-${r.marcador.visita}.", style = T.nota, color = C.suave)
     }
 }
 
 @Composable
 private fun Pasos(nombre: String, n: Int, cambiar: (Int) -> Unit) {
     Row(Modifier.semantics(true) { contentDescription = "Goles de $nombre: $n" }, verticalAlignment = Alignment.CenterVertically) {
-        Paso("−", "Un gol menos para $nombre", n > 0) { cambiar(n - 1) }; Text("$n", style = T.dorsal(48), textAlign = TextAlign.Center, modifier = Modifier.width(46.dp)); Paso("+", "Un gol más para $nombre", n < 10) { cambiar(n + 1) }
+        Paso("−", "Un gol menos para $nombre", n > 0) { cambiar(n - 1) }; Text("$n", style = T.cifra(32), textAlign = TextAlign.Center, modifier = Modifier.width(46.dp)); Paso("+", "Un gol más para $nombre", n < 10) { cambiar(n + 1) }
     }
 }
 
 @Composable
 private fun Paso(t: String, d: String, activo: Boolean, alTocar: () -> Unit) =
-    Box(Modifier.size(48.dp).border(1.5.dp, C.linea, RoundedCornerShape(6.dp)).clickable(activo, onClickLabel = d, role = Role.Button, onClick = alTocar).semantics { contentDescription = d }, Alignment.Center) { Text(t, style = T.dorsal(26, FontWeight.Bold), color = if (activo) C.tinta else C.linea) }
+    Box(Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).border(1.dp, C.linea, RoundedCornerShape(8.dp)).clickable(activo, onClickLabel = d, role = Role.Button, onClick = alTocar).semantics { contentDescription = d }, Alignment.Center) { Text(t, style = T.cifra(20), color = if (activo) C.tinta else C.linea) }

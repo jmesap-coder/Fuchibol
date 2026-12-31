@@ -87,7 +87,7 @@ fun Campana(vm: Modelo, p: Partido) {
     if (remember(p) { p.div !in Vivos.equivalencias(ctx).divisiones || p.aplazado || (p.inicio ?: 0) < System.currentTimeMillis() / 1000 - 3 * 3600 }) return
     val campanas by g.campanas.collectAsStateWithLifecycle(); val fav by g.favoritos.collectAsStateWithLifecycle(); val puestos by g.avisos.collectAsStateWithLifecycle()
     val k = Vivos.campana(p.local, p.visita, p.dia); val marcado = k in campanas; val mio = p.local in fav || p.visita in fav; val si = puestos && (marcado || mio); val con = conPermiso(vm)
-    BotonIcono(if (si) R.drawable.ic_campana_llena else R.drawable.ic_campana, if (si) "Quitar los avisos de este partido" else "Avisarme de goles, penaltis y rojas de este partido", if (si) C.amarilla else C.cal) {
+    BotonIcono(if (si) R.drawable.ic_campana_llena else R.drawable.ic_campana, if (si) "Quitar los avisos de este partido" else "Avisarme de goles, penaltis y rojas de este partido", C.cal) {
         if (!si) con { if (!marcado && !mio) g.alternarCampana(k) } else if (marcado) g.alternarCampana(k) else vm.ir(Ruta.Ajustes)
     }
 }
@@ -113,4 +113,4 @@ fun enVivo(p: Partido?): EnVivo? {
 }
 
 @Composable
-fun Minuto(x: EnVivo, color: androidx.compose.ui.graphics.Color, tam: Int = 18) = Text(x.minuto, style = T.dorsal(tam, FontWeight.Bold), color = color, maxLines = 1)
+fun Minuto(x: EnVivo, color: androidx.compose.ui.graphics.Color, tam: Int = 18) = Text(x.minuto, style = T.cifra(tam, FontWeight.Bold), color = color, maxLines = 1)

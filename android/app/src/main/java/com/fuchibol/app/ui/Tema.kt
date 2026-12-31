@@ -11,43 +11,44 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.fuchibol.app.R
 
-/** De día es la cancha a las 3 de la tarde; de noche, la misma cancha con reflectores. */
+/** Superficies neutras y un solo color propio, el verde. El azul solo distingue al visitante. */
 class Paleta(
     val fondo: Color, val hoja: Color, val tinta: Color, val suave: Color, val linea: Color,
     val cesped: Color, val cespedClaro: Color, val local: Color, val empate: Color, val visita: Color,
     val bien: Color, val mal: Color, val noche: Boolean,
 ) {
-    val cal = Color(0xFFF7FAF5)
-    val amarilla = Color(0xFFFFC91F)
-    val tablero = if (noche) Color(0xFF050B08) else Color(0xFF0B1F16)
+    /** Texto y líneas sobre la cancha. */
+    val cal = Color(0xFFF1F4F2)
+    /** Solo para tarjetas amarillas y advertencias. */
+    val amarilla = Color(0xFFD9AE3C)
 }
 
 private val Dia = Paleta(
-    Color(0xFFEDF1EA), Color(0xFFFFFFFF), Color(0xFF0B1F16), Color(0xFF56675D), Color(0xFFD5DDD2),
-    Color(0xFF0C6B3B), Color(0xFF0F7A45), Color(0xFF0C7A42), Color(0xFFA3AEA6), Color(0xFF1D4FA3),
-    Color(0xFF0C7A42), Color(0xFFC62B36), false,
+    Color(0xFFF2F4F3), Color(0xFFFFFFFF), Color(0xFF151A18), Color(0xFF5C6661), Color(0xFFE1E5E3),
+    Color(0xFF17392A), Color(0xFF1A3F2F), Color(0xFF1F7550), Color(0xFFAEB6B2), Color(0xFF3B5E9B),
+    Color(0xFF1F7550), Color(0xFFB23A42), false,
 )
 private val Noche = Paleta(
-    Color(0xFF0A1410), Color(0xFF12201A), Color(0xFFEAF2EA), Color(0xFF93A69A), Color(0xFF24362D),
-    Color(0xFF0A4F2D), Color(0xFF0C5933), Color(0xFF34B36E), Color(0xFF62736A), Color(0xFF6C9BF0),
-    Color(0xFF45C47F), Color(0xFFF0676F), true,
+    Color(0xFF0B0E0D), Color(0xFF141817), Color(0xFFE9ECEA), Color(0xFF97A19C), Color(0xFF242A28),
+    Color(0xFF10251B), Color(0xFF132B20), Color(0xFF56B286), Color(0xFF59625E), Color(0xFF82A0D4),
+    Color(0xFF56B286), Color(0xFFDB6C72), true,
 )
 
 val LocalPaleta = staticCompositionLocalOf { Dia }
 val C: Paleta @Composable @ReadOnlyComposable get() = LocalPaleta.current
 
-private val Dorsal = FontFamily(Font(R.font.saira_extra_semibold, FontWeight.SemiBold), Font(R.font.saira_extra_bold, FontWeight.Bold), Font(R.font.saira_extra_extrabold, FontWeight.ExtraBold))
-private val Cuerpo = FontFamily(Font(R.font.saira_semi_regular, FontWeight.Normal), Font(R.font.saira_semi_medium, FontWeight.Medium), Font(R.font.saira_semi_semibold, FontWeight.SemiBold), Font(R.font.saira_semi_bold, FontWeight.Bold))
+private val Letra = FontFamily(Font(R.font.barlow_regular, FontWeight.Normal), Font(R.font.barlow_medium, FontWeight.Medium), Font(R.font.barlow_semibold, FontWeight.SemiBold), Font(R.font.barlow_bold, FontWeight.Bold))
 
-/** Dos voces: la de los números en la espalda y la del programa del partido. */
+/** Una sola familia y pocos tamaños. Las cifras son de ancho fijo para que las columnas queden alineadas. */
 object T {
-    fun dorsal(tam: Int, peso: FontWeight = FontWeight.ExtraBold) = TextStyle(fontFamily = Dorsal, fontWeight = peso, fontSize = tam.sp, lineHeight = (tam * 1.08f).sp, fontFeatureSettings = "tnum")
-    private fun c(tam: Float, peso: FontWeight, alto: Float) = TextStyle(fontFamily = Cuerpo, fontWeight = peso, fontSize = tam.sp, lineHeight = alto.sp, fontFeatureSettings = "tnum")
-    val seccion = dorsal(23, FontWeight.Bold)
-    val fuerte = c(15.5f, FontWeight.SemiBold, 20f)
+    fun cifra(tam: Int, peso: FontWeight = FontWeight.SemiBold) = c(tam.toFloat(), peso, tam * 1.22f)
+    private fun c(tam: Float, peso: FontWeight, alto: Float) = TextStyle(fontFamily = Letra, fontWeight = peso, fontSize = tam.sp, lineHeight = alto.sp, fontFeatureSettings = "tnum")
+    val titulo = c(20f, FontWeight.SemiBold, 25f)
+    val seccion = c(16f, FontWeight.SemiBold, 21f)
+    val fuerte = c(15f, FontWeight.SemiBold, 20f)
     val normal = c(15f, FontWeight.Normal, 21f)
     val medio = c(15f, FontWeight.Medium, 20f)
-    val chico = c(13f, FontWeight.Medium, 17f)
+    val chico = c(12.5f, FontWeight.Medium, 16f)
     val nota = c(13f, FontWeight.Normal, 18f)
 }
 
@@ -56,7 +57,7 @@ fun Tema(modo: Int, contenido: @Composable () -> Unit) {
     val noche = when (modo) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
     val p = if (noche) Noche else Dia
     val esquema = (if (noche) darkColorScheme() else lightColorScheme()).copy(
-        primary = p.local, onPrimary = if (noche) Color(0xFF06140D) else Color.White, background = p.fondo, onBackground = p.tinta,
+        primary = p.local, onPrimary = if (noche) Color(0xFF07130D) else Color.White, background = p.fondo, onBackground = p.tinta,
         surface = p.hoja, onSurface = p.tinta, onSurfaceVariant = p.suave, outline = p.suave, outlineVariant = p.linea,
         secondaryContainer = p.linea, onSecondaryContainer = p.tinta, surfaceVariant = p.linea, surfaceContainerHighest = p.linea,
         surfaceContainer = p.hoja, surfaceContainerHigh = p.hoja, surfaceContainerLow = p.hoja, error = p.mal,

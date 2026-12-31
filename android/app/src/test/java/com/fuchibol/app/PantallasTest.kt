@@ -115,6 +115,12 @@ class PantallasTest {
         for (p in e.partidos.filter { it.div == "E0" && it.jugado }.takeLast(4) + proximo(e)) g.guardar(Pronostico(e.clave(p), p.div, p.local, p.visita, p.dia, 2, 1, 1, 0))
         m.pestana = 4; ver("8_juego", m)
     }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1500dp-xhdpi") fun aciertos() { val m = modelo(); m.pestana = 4; m.vistaJuego = 1; ver("g1_aciertos", m, 2) { Thread.sleep(1500) } }
+    @Test fun aciertosTuyos() {
+        val m = modelo(); val e = m.repo.estado.value!!
+        for (p in e.partidos.filter { it.div in setOf("E0", "SP1", "UCL") && it.jugado }.takeLast(12)) m.repo.gustos.guardar(Pronostico(e.clave(p), p.div, p.local, p.visita, p.dia, 2, 1, 1, 0))
+        m.pestana = 4; m.vistaJuego = 1; m.mios = true; m.todosLosMeses = true; ver("g2_aciertos_tuyos", m)
+    }
     @Test fun jugar() { val m = modelo(); m.ir(Ruta.Jugar(Cruce("Colombia", "Brazil", sede = 1))); ver("9_jugar", m) }
     @Test @Config(sdk = [35], qualifiers = "w400dp-h1900dp-xhdpi") fun ajustes() { val m = modelo(); m.repo.gustos.alternar("COL|Millonarios"); m.repo.gustos.ponerAvisos(true); org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<App>()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS); m.ir(Ruta.Ajustes); ver("99_ajustes", m) }
     @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.4f) fun pantallaChicaLetraGrande() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(proximo(e).cruce(e))); ver("a_chica", m) }

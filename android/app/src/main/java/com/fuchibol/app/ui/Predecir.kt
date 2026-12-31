@@ -32,7 +32,7 @@ fun Predecir(vm: Modelo) {
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().cancha(true)) {
             Row(Modifier.statusBarsPadding().padding(start = 16.dp, end = 4.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Arma el partido", style = T.dorsal(32), color = C.cal, modifier = Modifier.weight(1f)); BotonIcono(R.drawable.ic_ajustes, "Ajustes", C.cal) { vm.ir(Ruta.Ajustes) }
+                Text("Predecir", style = T.titulo, color = C.cal, modifier = Modifier.weight(1f)); BotonIcono(R.drawable.ic_ajustes, "Ajustes", C.cal) { vm.ir(Ruta.Ajustes) }
             }
             Row(Modifier.padding(8.dp, 12.dp, 8.dp, 26.dp), verticalAlignment = Alignment.CenterVertically) {
                 Puesto(vm.local, "Local", Modifier.weight(1f)) { vm.ir(Ruta.Elegir(0)) }
@@ -41,23 +41,23 @@ fun Predecir(vm: Modelo) {
             }
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Pestanas(listOf("Clubes", "Selecciones"), if (vm.modoSeleccion) 1 else 0) { if ((it == 1) != vm.modoSeleccion) { vm.modoSeleccion = it == 1; vm.local = null; vm.visita = null; vm.sede = 0 } }
+            Segmentos(listOf("Clubes", "Selecciones"), if (vm.modoSeleccion) 1 else 0) { if ((it == 1) != vm.modoSeleccion) { vm.modoSeleccion = it == 1; vm.local = null; vm.visita = null; vm.sede = 0 } }
             val a = vm.local; val b = vm.visita; val mismaLiga = a != null && b != null && !vm.modoSeleccion && e.ligaDe(a) != null && e.ligaDe(a) == e.ligaDe(b)
             if (vm.modoSeleccion) {
-                Text("¿Dónde se juega?", style = T.fuerte)
-                Pestanas(listOf(a?.let { e.nombre(it) } ?: "Local", "Neutral", b?.let { e.nombre(it) } ?: "Visitante"), 1 - vm.sede) { vm.sede = 1 - it }
-                Text("¿Qué se juega?", style = T.fuerte)
+                Text("Sede", style = T.fuerte)
+                Segmentos(listOf(a?.let { e.nombre(it) } ?: "Local", "Neutral", b?.let { e.nombre(it) } ?: "Visitante"), 1 - vm.sede) { vm.sede = 1 - it }
+                Text("Competencia", style = T.fuerte)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(e.selecciones.torneos.take(9)) { (k, n) -> Opcion(n, k == vm.torneo) { vm.torneo = k } } }
             } else if (a != null && b != null && !mismaLiga) {
-                Text("¿Dónde se juega?", style = T.fuerte)
-                Pestanas(listOf("En casa de ${e.nombre(a)}", "Neutral"), if (vm.sede == 0) 1 else 0) { vm.sede = 1 - it }
+                Text("Sede", style = T.fuerte)
+                Segmentos(listOf("En casa de ${e.nombre(a)}", "Neutral"), if (vm.sede == 0) 1 else 0) { vm.sede = 1 - it }
                 Text(if (e.copas.conf(a, b) in e.copas.nacional) "Son del mismo país pero de divisiones distintas. Se predice como un partido de copa." else "Son de ligas distintas. Se comparan por lo que han hecho los clubes de cada país en copas internacionales.", style = T.nota, color = C.suave)
-            } else Text("Elige dos clubes cualesquiera: de la misma liga, de países distintos o de los que juegan copas.", style = T.nota, color = C.suave)
+            } else Text("Elige dos clubes, de la misma liga o de ligas distintas.", style = T.nota, color = C.suave)
             Boton("Predecir", Modifier.fillMaxWidth(), a != null && b != null) {
                 if (vm.modoSeleccion) vm.ir(Ruta.Partido(Cruce(a!!, b!!, sede = vm.sede, torneo = vm.torneo))) else vm.ir(Ruta.Partido(if (mismaLiga) Cruce(a!!, b!!, e.ligaDe(a)!!.codigo) else Cruce(a!!, b!!, Torneo.AMISTOSO, sede = if (vm.sede == 0) 0 else 1)))
             }
             if (a == null && b == null) {
-                Text("Para empezar", style = T.seccion)
+                Text("Sugerencias", style = T.seccion)
                 val ideas = if (vm.modoSeleccion) listOf("Colombia" to "Argentina", "Brazil" to "France", "Spain" to "England", "Mexico" to "United States")
                 else listOf("COL|Millonarios" to "COL|Atletico Nacional", "ESP|Real Madrid" to "ESP|Barcelona", "ENG|Arsenal" to "BRA|Flamengo RJ", "ARG|Boca Juniors" to "ARG|River Plate")
                 Column(Modifier.background(C.hoja)) {
@@ -76,10 +76,10 @@ fun Predecir(vm: Modelo) {
 
 @Composable
 fun Opcion(t: String, si: Boolean, bandera: String? = null, alTocar: () -> Unit) {
-    val f = RoundedCornerShape(6.dp)
-    Row(Modifier.heightIn(min = 44.dp).clip(f).background(if (si) C.tinta else C.hoja).border(1.5.dp, if (si) C.tinta else C.linea, f).tocar(Role.RadioButton, alTocar).semantics { selected = si }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    val f = RoundedCornerShape(8.dp)
+    Row(Modifier.heightIn(min = 40.dp).clip(f).background(if (si) C.tinta else C.hoja).border(1.dp, if (si) C.tinta else C.linea, f).tocar(Role.RadioButton, alTocar).semantics { selected = si }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (bandera != null) { Bandera(bandera, 20.dp); Spacer(Modifier.width(8.dp)) }
-        Text(t, style = T.dorsal(18, FontWeight.Bold), color = if (si) C.hoja else C.tinta, maxLines = 1)
+        Text(t, style = T.cifra(14, FontWeight.Medium), color = if (si) C.hoja else C.tinta, maxLines = 1)
     }
 }
 
@@ -87,9 +87,9 @@ fun Opcion(t: String, si: Boolean, bandera: String? = null, alTocar: () -> Unit)
 private fun Puesto(clave: String?, vacio: String, m: Modifier, alTocar: () -> Unit) {
     val e = LocalEstado.current
     Column(m.tocar(alTocar = alTocar).padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (clave != null) Escudo(clave, 96.dp) else Box(Modifier.size(96.dp), Alignment.Center) { Icono(R.drawable.ic_juego, null, color = C.cal.copy(alpha = .75f), tam = 92.dp) }
+        if (clave != null) Escudo(clave, 76.dp) else Box(Modifier.size(76.dp), Alignment.Center) { Box(Modifier.size(60.dp).border(1.2.dp, C.cal.copy(alpha = .4f), androidx.compose.foundation.shape.CircleShape), Alignment.Center) { Text("+", style = T.cifra(26, FontWeight.Normal), color = C.cal.copy(alpha = .8f)) } }
         Spacer(Modifier.height(6.dp))
-        Nombre(clave?.let { e.nombre(it) } ?: "Elegir ${vacio.lowercase()}", T.dorsal(24, FontWeight.Bold), if (clave == null) C.amarilla else C.cal, Modifier.fillMaxWidth().padding(horizontal = 4.dp).heightIn(min = 28.dp), minimo = 16)
+        Nombre(clave?.let { e.nombre(it) } ?: "Elegir ${vacio.lowercase()}", T.cifra(16), if (clave == null) C.cal.copy(alpha = .8f) else C.cal, Modifier.fillMaxWidth().padding(horizontal = 4.dp).heightIn(min = 28.dp), minimo = 13)
     }
 }
 
@@ -110,12 +110,12 @@ fun Elegir(vm: Modelo, lado: Int) {
     }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().cancha().statusBarsPadding()) {
-            BarraArriba(when { lado == 0 -> "Equipo local"; lado == 1 -> "Equipo visitante"; lado == 2 -> "Tus equipos"; else -> "Cambiar selección" }, vm::volver) { if (lado == 2) TextButton(vm::volver) { Text("Listo", style = T.dorsal(20, FontWeight.Bold), color = C.amarilla) } }
+            BarraArriba(when { lado == 0 -> "Equipo local"; lado == 1 -> "Equipo visitante"; lado == 2 -> "Tus equipos"; else -> "Cambiar selección" }, vm::volver) { if (lado == 2) TextButton(vm::volver) { Text("Listo", style = T.cifra(15), color = C.cal) } }
             CampoBuscar(q, if (sel) "Buscar selección" else "Buscar equipo") { q = it }
         }
         if (!sel && q.isBlank()) LazyRow(contentPadding = PaddingValues(16.dp, 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { item { Opcion("Otros de copas", liga == COPAS) { liga = COPAS } }; items(ligas, key = { it.codigo }) { l -> Opcion(l.nombre, l.codigo == liga, e.paisDe(l).first) { liga = l.codigo } } }
         LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
-            if (lista.isEmpty()) item { Vacio("Nadie con ese nombre", "Prueba con menos letras.") }
+            if (lista.isEmpty()) item { Vacio("Sin resultados", "Prueba con otro nombre.") }
             items(lista, key = { it }) { k ->
                 Row(Modifier.fillMaxWidth().background(C.hoja).tocar { vm.elegir(lado, k); if (lado != 2) vm.volver() }.padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Escudo(k, 34.dp); Spacer(Modifier.width(12.dp))

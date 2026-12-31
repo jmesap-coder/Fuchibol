@@ -53,14 +53,14 @@ fun Partidos(vm: Modelo) {
     SeguirMarcadores(elegido == hoy && lista.orEmpty().any { !it.p.jugado })
 
     Column(Modifier.fillMaxSize()) {
-        Cabecera("FUCHIBOL", vm) { if (elegido != null) TiraDias(dias, elegido, hoy) { vm.dia = it } }
+        Cabecera("Fuchibol", vm) { if (elegido != null) TiraDias(dias, elegido, hoy) { vm.dia = it } }
         PullToRefreshBox(vm.pedido, vm::actualizar, Modifier.fillMaxSize()) {
             val l = lista
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 if (sincro == Sincro.BAJANDO && !vm.pedido) item { Text("Buscando resultados nuevos…", style = T.chico, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp)) }
                 if (sincro == Sincro.SIN_RED) item { Text("Sin conexión. Estás viendo lo último que se guardó.", style = T.chico, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp)) }
                 if (l == null) return@LazyColumn
-                if (l.isEmpty()) item { Vacio("No hay partidos en el calendario", "Mientras tanto, arma tú un partido en Predecir.") }
+                if (l.isEmpty()) item { Vacio("No hay partidos en el calendario", "Puedes consultar cualquier partido en Predecir.") }
                 val mios = l.filter { it.p.local in fav || it.p.visita in fav }
                 val estelar = (mios.ifEmpty { l }).filter { !it.p.jugado && !it.p.aplazado }.minWithOrNull(compareBy({ Estado.orden(it.p.div) }, { -(e.copas.fuerza(it.p.local) + e.copas.fuerza(it.p.visita)) }))
                 if (estelar != null) item(key = "estelar") { Estelar(estelar, mios.isNotEmpty()) { vm.ir(Ruta.Partido(estelar.p.cruce(e))) } }
@@ -89,7 +89,7 @@ private fun Procedencia(l: List<Renglon>, hoy: LocalDate) {
 @Composable
 fun Vacio(titulo: String, texto: String, accion: @Composable () -> Unit = {}) {
     Column(Modifier.fillMaxWidth().padding(32.dp, 56.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(titulo, style = T.dorsal(26, FontWeight.Bold), textAlign = TextAlign.Center); Text(texto, color = C.suave, textAlign = TextAlign.Center); Spacer(Modifier.height(8.dp)); accion()
+        Text(titulo, style = T.cifra(20), textAlign = TextAlign.Center); Text(texto, color = C.suave, textAlign = TextAlign.Center); Spacer(Modifier.height(8.dp)); accion()
     }
 }
 
@@ -103,9 +103,9 @@ private fun TiraDias(dias: List<LocalDate>, elegido: LocalDate, hoy: LocalDate, 
             val si = d == elegido
             Column(Modifier.width(ancho).tocar(Role.Tab) { alElegir(d) }.semantics { selected = si }.padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 val nombre = when (ChronoUnit.DAYS.between(hoy, d)) { 0L -> "Hoy"; 1L -> "Mañana"; -1L -> "Ayer"; else -> d.format(DIA).replace(".", "").replaceFirstChar { it.uppercase() } }
-                Text(nombre, style = T.dorsal(17, FontWeight.Bold), color = if (si) C.amarilla else C.cal)
-                Text(d.format(MES).replace(".", ""), style = T.chico, color = C.cal.copy(alpha = if (si) 1f else .8f))
-                Spacer(Modifier.height(6.dp)); Box(Modifier.fillMaxWidth().height(4.dp).background(if (si) C.amarilla else androidx.compose.ui.graphics.Color.Transparent))
+                Text(nombre, style = T.cifra(13), color = if (si) C.cal else C.cal.copy(alpha = .65f))
+                Text(d.format(MES).replace(".", ""), style = T.chico, color = C.cal.copy(alpha = if (si) .9f else .5f))
+                Spacer(Modifier.height(6.dp)); Box(Modifier.fillMaxWidth().height(2.dp).background(if (si) C.cal else androidx.compose.ui.graphics.Color.Transparent))
             }
         }
     }
@@ -121,29 +121,29 @@ private fun Estelar(r: Renglon, mio: Boolean, alTocar: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Lado(p.local, Modifier.weight(1f))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (vivo != null) Tablero("${vivo.local.goles}", "${vivo.visita.goles}", 46, color = C.cal) else Tablero("${r.marcador!!.local}", "${r.marcador.visita}", 46)
-                    Spacer(Modifier.height(6.dp)); Text(vivo?.minuto ?: p.hora(ZONA) ?: "Hora por definir", style = T.dorsal(18, FontWeight.Bold), color = C.cal)
+                    if (vivo != null) Tablero("${vivo.local.goles}", "${vivo.visita.goles}", 34) else Tablero("${r.marcador!!.local}", "${r.marcador.visita}", 34, color = C.cal.copy(alpha = .82f))
+                    Spacer(Modifier.height(6.dp)); Text(vivo?.minuto ?: p.hora(ZONA) ?: "Hora por definir", style = T.cifra(14), color = C.cal); if (vivo == null) Text("Pronóstico", style = T.chico, color = C.cal.copy(alpha = .75f))
                 }
                 Lado(p.visita, Modifier.weight(1f))
             }
         }
-        BarraTres(r.pred, 10.dp)
-        Row(Modifier.padding(16.dp, 8.dp, 16.dp, 0.dp).semantics(true) { contentDescription = describir(e, p.local, p.visita, r.pred) }) {
-            Porcentaje(q[0], "Gana", C.local, Alignment.Start, Modifier.weight(1f)); Porcentaje(q[1], "Empatan", C.suave, Alignment.CenterHorizontally, Modifier.weight(1f)); Porcentaje(q[2], "Gana", C.visita, Alignment.End, Modifier.weight(1f))
+        BarraTres(r.pred, 4.dp)
+        Row(Modifier.padding(16.dp, 10.dp, 16.dp, 0.dp).semantics(true) { contentDescription = describir(e, p.local, p.visita, r.pred) }) {
+            Porcentaje(q[0], "Gana ${e.nombre(p.local)}", C.local, Alignment.Start, Modifier.weight(1f)); Porcentaje(q[1], "Empate", C.suave, Alignment.CenterHorizontally, Modifier.weight(1f)); Porcentaje(q[2], "Gana ${e.nombre(p.visita)}", C.visita, Alignment.End, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
 fun Porcentaje(n: Int, texto: String, color: androidx.compose.ui.graphics.Color, lado: Alignment.Horizontal, modifier: Modifier) =
-    Column(modifier, horizontalAlignment = lado) { Text("$n%", style = T.dorsal(34), color = color); Text(texto, style = T.chico, color = C.suave) }
+    Column(modifier, horizontalAlignment = lado) { Text("$n%", style = T.cifra(22), color = color); Text(texto, style = T.chico, color = C.suave, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 
 @Composable
-fun Lado(clave: String, modifier: Modifier, tam: Int = 72) {
+fun Lado(clave: String, modifier: Modifier, tam: Int = 60) {
     val e = LocalEstado.current
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Escudo(clave, tam.dp); Spacer(Modifier.height(4.dp))
-        Nombre(e.nombre(clave), T.dorsal(22, FontWeight.Bold), C.cal, Modifier.fillMaxWidth().padding(horizontal = 4.dp).heightIn(min = 26.dp), minimo = 16)
+        Nombre(e.nombre(clave), T.cifra(15), C.cal, Modifier.fillMaxWidth().padding(horizontal = 4.dp).heightIn(min = 26.dp), minimo = 12)
     }
 }
 
@@ -164,19 +164,19 @@ fun FilaPartido(r: Renglon, alTocar: () -> Unit) {
         Box(Modifier.width(60.dp), Alignment.Center) {
             if (p.jugado) Column(horizontalAlignment = Alignment.CenterHorizontally) { Text("Final", style = T.chico, color = C.suave); if (p.copa?.alargue != null) Text(p.copa.penales?.let { (a, b) -> "pen. $a-$b" } ?: "alarg. ${p.copa.alargue.first}-${p.copa.alargue.second}", style = T.chico, color = C.suave) }
             else if (vivo != null) Minuto(vivo, if (vivo.terminado) C.suave else C.local, if (vivo.minuto.length > 6) 15 else 18)
-            else Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(p.hora(ZONA) ?: "–", style = T.dorsal(18, FontWeight.Bold)); if (p.aplazado) Text("Aplazado", style = T.chico, color = C.suave) else if (pasado) Text("sin dato", style = T.chico, color = C.suave) }
+            else Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(p.hora(ZONA) ?: "–", style = T.cifra(14)); if (p.aplazado) Text("Aplazado", style = T.chico, color = C.suave) else if (pasado) Text("sin dato", style = T.chico, color = C.suave) }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             for ((t, k) in listOf(p.local to 0, p.visita to 2)) Row(verticalAlignment = Alignment.CenterVertically) {
                 Escudo(t, 24.dp); Spacer(Modifier.width(9.dp))
                 Text(e.nombre(t), style = if (real == k || (real == null && r.pred != null && r.pred.indices.maxBy { r.pred[it] } == k)) T.fuerte else T.normal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                if (vivo != null) Text("${if (k == 0) vivo.local.goles else vivo.visita.goles}", style = T.dorsal(22), color = if (vivo.terminado) C.tinta else C.local, modifier = Modifier.padding(horizontal = 10.dp))
-                if (p.jugado) Text("${if (k == 0) p.gl else p.gv}", style = T.dorsal(22), modifier = Modifier.padding(horizontal = 10.dp))
+                if (vivo != null) Text("${if (k == 0) vivo.local.goles else vivo.visita.goles}", style = T.cifra(16), color = if (vivo.terminado) C.tinta else C.local, modifier = Modifier.padding(horizontal = 10.dp))
+                if (p.jugado) Text("${if (k == 0) p.gl else p.gv}", style = T.cifra(16), modifier = Modifier.padding(horizontal = 10.dp))
             }
         }
         if (q != null) Column(Modifier.width(if (p.jugado) 74.dp else 84.dp).semantics(true) { contentDescription = describir(e, p.local, p.visita, r.pred) }, horizontalAlignment = Alignment.End) {
             if (!p.jugado) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(C.local, C.suave, C.visita).forEachIndexed { i, c -> Text("${q[i]}", style = T.dorsal(19, if (q[i] == q.max()) FontWeight.ExtraBold else FontWeight.SemiBold), color = c) } }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (n in q) Text("$n", style = T.cifra(13, if (n == q.max()) FontWeight.SemiBold else FontWeight.Normal), color = if (n == q.max()) C.tinta else C.suave) }
                 Spacer(Modifier.height(4.dp))
             } else {
                 val ok = r.pred.indices.maxBy { r.pred[it] } == real
@@ -186,7 +186,7 @@ fun FilaPartido(r: Renglon, alTocar: () -> Unit) {
                 }
                 Spacer(Modifier.height(6.dp))
             }
-            BarraTres(r.pred, 5.dp)
+            if (!p.jugado) BarraTres(r.pred, 3.dp)
         }
     }
 }

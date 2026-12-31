@@ -27,6 +27,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.fuchibol.app.datos.Equipo
 import com.fuchibol.app.datos.Estado
@@ -35,47 +36,65 @@ import com.fuchibol.app.juego.pct3
 val LocalEstado = staticCompositionLocalOf<Estado> { error("sin estado") }
 
 private val TELAS = mapOf(
-    "ro" to 0xFFCF2230, "bl" to 0xFFFAFAF7, "az" to 0xFF1D55B0, "am" to 0xFF14234B, "ce" to 0xFF79B7E6, "ne" to 0xFF1B1B1D, "ve" to 0xFF0C8A45,
-    "ye" to 0xFFFFD021, "na" to 0xFFF27A1A, "gr" to 0xFF7A1733, "mo" to 0xFF5B2C8C, "rs" to 0xFFF2A3BC, "gi" to 0xFF9AA0A4, "mr" to 0xFF6B3F24, "ma" to 0xFF5A3522,
+    "ro" to 0xFFB9232F, "bl" to 0xFFF0F1EF, "az" to 0xFF234F99, "am" to 0xFF14234B, "ce" to 0xFF7FB0D6, "ne" to 0xFF1B1B1D, "ve" to 0xFF17744A,
+    "ye" to 0xFFE8BE34, "na" to 0xFFDB7426, "gr" to 0xFF7A1733, "mo" to 0xFF573485, "rs" to 0xFFE0A2B5, "gi" to 0xFF9AA0A4, "mr" to 0xFF6B3F24, "ma" to 0xFF5A3522,
 )
-private fun tela(k: String) = if (k.startsWith('#')) Color(0xFF000000 or (k.drop(1).toLongOrNull(16) ?: 0xB9C4BC)) else Color(TELAS[k] ?: 0xFFB9C4BC)
+private fun tela(k: String) = if (k.startsWith('#')) Color(0xFF000000 or (k.drop(1).toLongOrNull(16) ?: 0xC3C9C6)) else Color(TELAS[k] ?: 0xFFC3C9C6)
 
-private fun DrawScope.siluetaCamiseta(): Path {
-    val w = size.width; val h = size.height
+/** Mitad izquierda y su espejo: hombros caídos, manga corta y cuerpo apenas entallado. */
+private fun DrawScope.silueta(): Path {
+    val w = size.width / 100f; val h = size.height / 100f
     return Path().apply {
-        moveTo(w * .34f, h * .06f); lineTo(w * .02f, h * .24f); lineTo(w * .13f, h * .47f); lineTo(w * .25f, h * .41f); lineTo(w * .25f, h * .95f)
-        lineTo(w * .75f, h * .95f); lineTo(w * .75f, h * .41f); lineTo(w * .87f, h * .47f); lineTo(w * .98f, h * .24f); lineTo(w * .66f, h * .06f)
-        cubicTo(w * .60f, h * .19f, w * .40f, h * .19f, w * .34f, h * .06f); close()
+        moveTo(36f * w, 7f * h)
+        cubicTo(29f * w, 10.5f * h, 22f * w, 12.5f * h, 17f * w, 16.5f * h); cubicTo(11f * w, 22f * h, 6f * w, 33f * h, 3f * w, 43f * h)
+        lineTo(19f * w, 49.5f * h); cubicTo(21f * w, 45f * h, 23f * w, 41.5f * h, 25.5f * w, 38f * h)
+        cubicTo(26.5f * w, 56f * h, 26f * w, 76f * h, 24.5f * w, 92f * h); cubicTo(40f * w, 95.5f * h, 60f * w, 95.5f * h, 75.5f * w, 92f * h)
+        cubicTo(74f * w, 76f * h, 73.5f * w, 56f * h, 74.5f * w, 38f * h); cubicTo(77f * w, 41.5f * h, 79f * w, 45f * h, 81f * w, 49.5f * h)
+        lineTo(97f * w, 43f * h); cubicTo(94f * w, 33f * h, 89f * w, 22f * h, 83f * w, 16.5f * h); cubicTo(78f * w, 12.5f * h, 71f * w, 10.5f * h, 64f * w, 7f * h)
+        cubicTo(60f * w, 16f * h, 40f * w, 16f * h, 36f * w, 7f * h); close()
     }
 }
 
-/** La camiseta del equipo, dibujada con su patrón y colores. Sin colores conocidos, camiseta de entrenamiento con sus iniciales. */
+private fun lado(der: Boolean, v: Float): Float = if (der) { 1f - v } else { v }
+
+/** La camiseta del equipo con su patrón y colores, con costuras y caída de tela. Sin colores conocidos, una neutra con sus iniciales. */
 @Composable
 fun Camiseta(e: Equipo, tam: Dp, modifier: Modifier = Modifier) {
-    val borde = C.suave; val medir = rememberTextMeasurer()
+    val noche = C.noche; val medir = rememberTextMeasurer()
     Canvas(modifier.size(tam)) {
-        val w = size.width; val h = size.height; val s = siluetaCamiseta(); val a = tela(e.c1); val b = tela(e.c2)
+        val w = size.width; val h = size.height; val s = silueta(); val a = tela(e.c1); val b = tela(e.c2); val detalle = tam >= 40.dp
+        fun manga(der: Boolean) = Path().apply { val x = { v: Float -> lado(der, v) * w }; moveTo(x(.33f), 0f); quadraticTo(x(.24f), h * .2f, x(.255f), h * .42f); lineTo(x(.255f), h * .6f); lineTo(x(-.02f), h * .6f); lineTo(x(-.02f), 0f); close() }
         clipPath(s) {
             drawRect(a)
             when (e.patron) {
-                'R' -> for (i in 0..2) drawRect(b, Offset(w * (.315f + i * .15f), 0f), Size(w * .07f, h))
-                'H' -> for (i in 0..3) drawRect(b, Offset(0f, h * (.18f + i * .21f)), Size(w, h * .105f))
+                'R' -> for (i in 0..2) drawRect(b, Offset(w * (.305f + i * .155f), 0f), Size(w * .08f, h))
+                'H' -> for (i in 0..3) drawRect(b, Offset(0f, h * (.2f + i * .2f)), Size(w, h * .1f))
                 'M' -> drawRect(b, Offset(w / 2, 0f), Size(w / 2, h))
-                'F' -> drawRect(b, Offset(0f, h * .43f), Size(w, h * .2f))
-                'V' -> drawRect(b, Offset(w * .4f, 0f), Size(w * .2f, h))
-                'B' -> drawLine(b, Offset(w * .2f, h * .12f), Offset(w * .8f, h * .9f), w * .15f)
-                'G' -> { drawRect(b, Offset(0f, 0f), Size(w * .25f, h)); drawRect(b, Offset(w * .75f, 0f), Size(w * .25f, h)) }
-                'L' -> {
-                    drawPath(Path().apply { moveTo(w * .34f, h * .06f); cubicTo(w * .40f, h * .19f, w * .60f, h * .19f, w * .66f, h * .06f) }, b, style = Stroke(w * .075f))
-                    drawLine(b, Offset(w * .02f, h * .24f), Offset(w * .13f, h * .47f), w * .09f); drawLine(b, Offset(w * .98f, h * .24f), Offset(w * .87f, h * .47f), w * .09f)
-                }
+                'F' -> drawRect(b, Offset(0f, h * .42f), Size(w, h * .17f))
+                'V' -> drawRect(b, Offset(w * .41f, 0f), Size(w * .18f, h))
+                'B' -> drawLine(b, Offset(w * .2f, h * .1f), Offset(w * .82f, h * .92f), w * .13f)
+                'G' -> { drawPath(manga(false), b); drawPath(manga(true), b) }
             }
-            drawRect(Color.Black.copy(alpha = .10f), Offset(w * .66f, 0f), Size(w * .09f, h))
+            if (e.patron == 'L') { drawLine(b, Offset(w * .02f, h * .41f), Offset(w * .21f, h * .488f), w * .07f); drawLine(b, Offset(w * .98f, h * .41f), Offset(w * .79f, h * .488f), w * .07f) }
+            // la luz entra por la izquierda y el cuerpo se oscurece hacia los costados
+            drawRect(Brush.horizontalGradient(.0f to Color.Black.copy(.20f), .22f to Color.Black.copy(.04f), .40f to Color.White.copy(.09f), .62f to Color.Transparent, .78f to Color.Black.copy(.16f), 1f to Color.Black.copy(.28f)))
+            drawRect(Brush.verticalGradient(0f to Color.Transparent, .7f to Color.Transparent, 1f to Color.Black.copy(.14f)))
+            if (detalle) {
+                val hilo = Stroke(maxOf(1f, w * .011f), cap = StrokeCap.Round); val sombra = Color.Black.copy(.20f)
+                for (der in listOf(false, true)) { val x = { v: Float -> lado(der, v) * w }
+                    drawPath(Path().apply { moveTo(x(.315f), h * .095f); quadraticTo(x(.245f), h * .22f, x(.255f), h * .385f) }, sombra, style = hilo)
+                    drawPath(Path().apply { moveTo(x(.262f), h * .42f); quadraticTo(x(.33f), h * .52f, x(.31f), h * .66f) }, Color.Black.copy(.09f), style = Stroke(w * .03f, cap = StrokeCap.Round)) }
+            }
         }
-        drawPath(s, borde.copy(alpha = .75f), style = Stroke(maxOf(1f, w * .022f), join = StrokeJoin.Round))
+        // cuello: el interior de la espalda y el ribete
+        val ribete = if (e.patron in "LRHFVB" && e.c2.isNotEmpty()) b else lerp(a, if (a.luminance() > .4f) Color.Black else Color.White, .16f)
+        val abajo = Path().apply { moveTo(w * .36f, h * .07f); cubicTo(w * .40f, h * .16f, w * .60f, h * .16f, w * .64f, h * .07f) }
+        drawPath(Path().apply { addPath(abajo); cubicTo(w * .57f, h * .045f, w * .43f, h * .045f, w * .36f, h * .07f); close() }, lerp(a, Color.Black, .45f))
+        drawPath(abajo, ribete, style = Stroke(w * .042f, cap = StrokeCap.Round))
+        drawPath(s, if (noche) Color.White.copy(.16f) else Color.Black.copy(.22f), style = Stroke(maxOf(1f, w * .012f), join = StrokeJoin.Round))
         if (e.patron == 'N') {
-            val t = medir.measure(e.abr, T.dorsal(1).copy(fontSize = (w * .27f).toSp(), lineHeight = (w * .3f).toSp(), color = Color(0xFF24332B)))
-            drawText(t, topLeft = Offset((w - t.size.width) / 2, h * .37f))
+            val t = medir.measure(e.abr, T.cifra(1).copy(fontSize = (w * .19f).toSp(), lineHeight = (w * .22f).toSp(), color = Color(0xFF2A312E)))
+            drawText(t, topLeft = Offset((w - t.size.width) / 2, h * .4f))
         }
     }
 }
@@ -91,26 +110,28 @@ private val cache = HashMap<String, ImageBitmap?>()
 
 @Composable
 fun Bandera(codigo: String?, ancho: Dp, modifier: Modifier = Modifier) {
-    val ctx = LocalContext.current; val forma = RoundedCornerShape(ancho * .06f)
+    val ctx = LocalContext.current; val forma = RoundedCornerShape(ancho * .08f)
     val img = remember(codigo) { codigo?.let { cache.getOrPut(it) { runCatching { ctx.assets.open("banderas/$it.webp").use(BitmapFactory::decodeStream).asImageBitmap() }.getOrNull() } } }
-    val m = modifier.size(ancho, ancho * .75f).clip(forma).border(.8.dp, C.suave.copy(alpha = .45f), forma)
+    val m = modifier.size(ancho, ancho * .75f).clip(forma).border(.5.dp, C.suave.copy(alpha = .35f), forma)
     if (img != null) Image(img, null, m, contentScale = ContentScale.Crop) else Box(m.background(C.linea))
 }
 
-/** Césped cortado a franjas; opcionalmente con las líneas de cal del mediocampo. */
+/** La cancha vista desde arriba: corte del césped apenas visible, luz suave y, si se pide, las líneas del mediocampo y las áreas. */
 @Composable
 fun Modifier.cancha(lineas: Boolean = false): Modifier {
-    val a = C.cesped; val b = C.cespedClaro; val cal = C.cal.copy(alpha = .22f)
+    val a = C.cesped; val b = C.cespedClaro; val cal = C.cal.copy(alpha = .13f)
     return drawBehind {
-        drawRect(a); val f = 34.dp.toPx(); var x = f
-        while (x < size.width) { drawRect(b, Offset(x, 0f), Size(f, size.height)); x += 2 * f }
+        drawRect(a); val n = maxOf(1, (size.width / 46.dp.toPx()).toInt() or 1); val f = size.width / n
+        for (i in 0 until n step 2) drawRect(b, Offset(i * f, 0f), Size(f, size.height))
+        drawRect(Brush.verticalGradient(listOf(Color.White.copy(.035f), Color.Transparent, Color.Black.copy(.16f))))
         if (lineas) clipRect {
-            val g = 1.6.dp.toPx(); val cx = size.width / 2; val cy = size.height * .47f; val r = 62.dp.toPx()
-            drawLine(cal, Offset(cx, 0f), Offset(cx, cy - r), g); drawLine(cal, Offset(cx, cy + r), Offset(cx, size.height), g)
-            drawCircle(cal, r, Offset(cx, cy), style = Stroke(g))
+            val g = 1.2.dp.toPx(); val cx = size.width / 2; val cy = size.height * .52f; val r = 64.dp.toPx(); val trazo = Stroke(g)
+            drawLine(cal, Offset(cx, 0f), Offset(cx, size.height), g); drawCircle(cal, r, Offset(cx, cy), style = trazo)
             for (i in 0..1) {
-                val aw = 38.dp.toPx(); val ah = 150.dp.toPx(); val x0 = if (i == 0) -g else size.width - aw + g
-                drawRect(cal, Offset(x0, cy - ah / 2), Size(aw, ah), style = Stroke(g))
+                val aw = 52.dp.toPx(); val ah = 156.dp.toPx(); val cw = 18.dp.toPx(); val ch = 76.dp.toPx()
+                drawRect(cal, Offset(if (i == 0) -g else size.width - aw + g, cy - ah / 2), Size(aw, ah), style = trazo)
+                drawRect(cal, Offset(if (i == 0) -g else size.width - cw + g, cy - ch / 2), Size(cw, ch), style = trazo)
+                val d = 22.dp.toPx(); drawArc(cal, if (i == 0) -90f else 90f, 180f, false, Offset((if (i == 0) aw else size.width - aw) - d / 2, cy - d), Size(d, 2 * d), style = trazo)
             }
         }
     }
@@ -121,7 +142,7 @@ fun BarraTres(p: DoubleArray, alto: Dp, modifier: Modifier = Modifier) {
     val c = listOf(C.local, C.empate, C.visita)
     Canvas(modifier.fillMaxWidth().height(alto)) {
         val hueco = 2.dp.toPx(); val util = size.width - 2 * hueco; var x = 0f
-        for (i in 0..2) { val w = (util * p[i]).toFloat(); drawRect(c[i], Offset(x, 0f), Size(w, size.height)); x += w + hueco }
+        for (i in 0..2) { val w = (util * p[i]).toFloat(); drawRoundRect(c[i], Offset(x, 0f), Size(w, size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 4)); x += w + hueco }
     }
 }
 
@@ -154,25 +175,42 @@ fun Linea(modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().height(1.
 
 @Composable
 fun Boton(texto: String, modifier: Modifier = Modifier, activo: Boolean = true, alTocar: () -> Unit) =
-    Button(alTocar, modifier.heightIn(min = 52.dp), activo, RoundedCornerShape(6.dp), ButtonDefaults.buttonColors(C.amarilla, Color(0xFF0B1F16), C.linea, C.suave), contentPadding = PaddingValues(horizontal = 20.dp)) {
-        Text(texto, style = T.dorsal(21, androidx.compose.ui.text.font.FontWeight.Bold))
+    Button(alTocar, modifier.heightIn(min = 48.dp), activo, RoundedCornerShape(8.dp), ButtonDefaults.buttonColors(C.local, MaterialTheme.colorScheme.onPrimary, C.linea, C.suave), contentPadding = PaddingValues(horizontal = 20.dp)) {
+        Text(texto, style = T.cifra(16))
     }
 
 @Composable
 fun BotonLinea(texto: String, modifier: Modifier = Modifier, @DrawableRes icono: Int? = null, color: Color = C.tinta, alTocar: () -> Unit) =
-    OutlinedButton(alTocar, modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(6.dp), border = BorderStroke(1.5.dp, color.copy(alpha = .55f)), contentPadding = PaddingValues(horizontal = 14.dp)) {
+    OutlinedButton(alTocar, modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, C.linea), contentPadding = PaddingValues(horizontal = 14.dp)) {
         if (icono != null) { Icono(icono, null, color = color, tam = 20.dp); Spacer(Modifier.width(8.dp)) }
-        Text(texto, style = T.dorsal(19, androidx.compose.ui.text.font.FontWeight.Bold), color = color, maxLines = 1)
+        Text(texto, style = T.cifra(15), color = color, maxLines = 1)
     }
 
-/** Selector de dos o más opciones, como las pestañas de un tablero. */
+/** Pestañas de una pantalla: la elegida va subrayada. */
 @Composable
 fun Pestanas(opciones: List<String>, elegida: Int, modifier: Modifier = Modifier, alElegir: (Int) -> Unit) {
-    Row(modifier.fillMaxWidth().border(1.5.dp, C.linea, RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp)).background(C.hoja)) {
+    Column(modifier.fillMaxWidth().background(C.hoja)) {
+        Row(Modifier.fillMaxWidth()) {
+            opciones.forEachIndexed { i, o ->
+                val si = i == elegida; val c = C.local
+                Box(Modifier.weight(1f).heightIn(min = 48.dp).clickable(role = Role.Tab) { alElegir(i) }.semantics { selected = si }.drawBehind { if (si) drawRect(c, Offset(0f, size.height - 2.dp.toPx()), Size(size.width, 2.dp.toPx())) }.padding(horizontal = 4.dp), Alignment.Center) {
+                    Nombre(o, T.cifra(14, if (si) FontWeight.SemiBold else FontWeight.Medium), if (si) C.tinta else C.suave, lineas = 1, minimo = 10)
+                }
+            }
+        }
+        Linea()
+    }
+}
+
+/** Elección corta dentro de un formulario. */
+@Composable
+fun Segmentos(opciones: List<String>, elegida: Int, modifier: Modifier = Modifier, alElegir: (Int) -> Unit) {
+    val f = RoundedCornerShape(8.dp)
+    Row(modifier.fillMaxWidth().clip(f).background(C.linea).padding(3.dp)) {
         opciones.forEachIndexed { i, o ->
-            val si = i == elegida
-            Box(Modifier.weight(1f).heightIn(min = 46.dp).background(if (si) C.tinta else C.hoja).clickable(role = Role.Tab) { alElegir(i) }.semantics { selected = si }, Alignment.Center) {
-                Text(o, style = T.dorsal(18, androidx.compose.ui.text.font.FontWeight.Bold), color = if (si) C.hoja else C.suave, maxLines = 1)
+            val si = i == elegida; val g = RoundedCornerShape(6.dp)
+            Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(g).background(if (si) (if (C.noche) C.fondo else C.hoja) else Color.Transparent).clickable(role = Role.RadioButton) { alElegir(i) }.semantics { selected = si }.padding(horizontal = 6.dp), Alignment.Center) {
+                Text(o, style = T.cifra(14, if (si) FontWeight.SemiBold else FontWeight.Medium), color = if (si) C.tinta else C.suave, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -187,27 +225,24 @@ fun Nombre(texto: String, estilo: TextStyle, color: Color, modifier: Modifier = 
 /** Ficha de resultado: G, E o P. */
 @Composable
 fun Ficha(letra: Char, tam: Dp = 22.dp) {
-    val c = when (letra) { 'G' -> C.bien; 'P' -> C.mal; else -> C.empate }
-    Box(Modifier.size(tam).background(c, RoundedCornerShape(3.dp)).semantics { contentDescription = when (letra) { 'G' -> "Ganó"; 'P' -> "Perdió"; else -> "Empató" } }, Alignment.Center) {
-        Text(letra.toString(), style = T.dorsal((tam.value * .72f).toInt(), androidx.compose.ui.text.font.FontWeight.Bold), color = if (C.noche || letra == 'E') Color(0xFF0B1F16) else Color.White, modifier = Modifier.clearAndSetSemantics { })
+    val c = when (letra) { 'G' -> C.bien; 'P' -> C.mal; else -> C.suave }
+    Box(Modifier.size(tam).background(c.copy(alpha = if (C.noche) .20f else .13f), RoundedCornerShape(4.dp)).semantics { contentDescription = when (letra) { 'G' -> "Ganó"; 'P' -> "Perdió"; else -> "Empató" } }, Alignment.Center) {
+        Text(letra.toString(), style = T.cifra((tam.value * .55f).toInt()), color = c, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
-/** Marcador de estadio: números claros sobre tablero oscuro. */
+/** El marcador, en cifras sobrias. Un pronóstico va más tenue que un resultado. */
 @Composable
-fun Tablero(a: String, b: String, tam: Int, modifier: Modifier = Modifier, color: Color = C.amarilla) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy((tam / 14).dp)) {
-        for (n in listOf(a, b)) Box(Modifier.background(C.tablero, RoundedCornerShape(4.dp)).widthIn(min = (tam * .72f).dp).padding(horizontal = (tam / 9).dp), Alignment.Center) {
-            Text(n, style = T.dorsal(tam), color = color)
-        }
+fun Tablero(a: String, b: String, tam: Int, modifier: Modifier = Modifier, color: Color = C.cal) =
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(a, style = T.cifra(tam), color = color); Text("-", style = T.cifra((tam * .8f).toInt(), FontWeight.Normal), color = color.copy(alpha = color.alpha * .55f), modifier = Modifier.padding(horizontal = (tam / 4).dp)); Text(b, style = T.cifra(tam), color = color)
     }
-}
 
 @Composable
 fun BarraArriba(titulo: String, atras: () -> Unit, acciones: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         BotonIcono(com.fuchibol.app.R.drawable.ic_atras, "Volver", C.cal, atras)
-        Text(titulo, style = T.dorsal(21, androidx.compose.ui.text.font.FontWeight.Bold), color = C.cal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
+        Text(titulo, style = T.cifra(17), color = C.cal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
         acciones()
     }
 }

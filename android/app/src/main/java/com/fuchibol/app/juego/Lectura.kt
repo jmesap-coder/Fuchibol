@@ -38,15 +38,15 @@ private fun signo(x: Double) = (if (abs(x) < .05) "" else if (x > 0) "+" else "�
 
 fun titular(e: Estado, r: Prediccion): String {
     val k = r.signo; val q = "${pct3(r.p)[k]}%"
-    if (k == 1) return "Huele a empate: es lo más probable, con $q."
+    if (k == 1) return "El empate es el resultado más probable, con $q."
     val fav = e.nombre(if (k == 0) r.local else r.visita)
     val t = when {
-        r.p[k] >= 0.70 -> "$fav es amplio favorito: gana $q de las veces."
-        r.p[k] >= 0.55 -> "$fav es favorito: gana $q de las veces."
-        r.p[k] >= 0.42 -> "$fav llega mejor, pero solo gana $q de las veces."
-        else -> "Partido parejo. $fav tiene una leve ventaja, con $q."
+        r.p[k] >= 0.70 -> "$fav es amplio favorito, con $q."
+        r.p[k] >= 0.55 -> "$fav es favorito, con $q."
+        r.p[k] >= 0.42 -> "$fav llega con ventaja, con $q."
+        else -> "Partido parejo, con leve ventaja para $fav ($q)."
     }
-    return if (r.alertaEmpate) "$t Ojo con el empate." else t
+    return if (r.alertaEmpate) "$t El empate también es muy posible." else t
 }
 
 /** peso: -1 (todo a favor del visitante) a 1 (todo a favor del local). */

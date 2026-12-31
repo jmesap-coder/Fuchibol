@@ -28,14 +28,14 @@ private fun Emblema(bandera: String?, ancho: Dp) = Box(Modifier.width(ancho), Al
 /** Lo que se está viendo en Tablas. Al tocarlo se abre el menú para buscar otra. */
 @Composable
 fun SelectorTabla(vm: Modelo, d: Destino) {
-    val f = RoundedCornerShape(6.dp)
+    val f = RoundedCornerShape(8.dp)
     Row(Modifier.padding(16.dp, 0.dp, 16.dp, 10.dp).fillMaxWidth().clip(f).background(C.hoja).tocar { vm.ir(Ruta.BuscarTabla) }.semantics(true) { contentDescription = "${d.nombre}, ${d.lugar}. Buscar otra tabla" }.heightIn(min = 54.dp).padding(12.dp, 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Emblema(d.bandera, 28.dp); Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(d.nombre, style = T.dorsal(22, FontWeight.Bold), color = C.tinta, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(d.nombre, style = T.cifra(16), color = C.tinta, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(d.lugar, style = T.chico, color = C.suave, maxLines = 1)
         }
-        Icono(R.drawable.ic_buscar, null, color = C.local, tam = 22.dp); Spacer(Modifier.width(6.dp)); Text("Buscar", style = T.dorsal(18, FontWeight.Bold), color = C.local)
+        Icono(R.drawable.ic_buscar, null, color = C.local, tam = 22.dp); Spacer(Modifier.width(6.dp)); Text("Buscar", style = T.cifra(14), color = C.local)
     }
 }
 
@@ -52,13 +52,13 @@ fun BuscarTabla(vm: Modelo) {
         }
         LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
             if (q.isNotBlank()) {
-                if (hallado.isEmpty()) item { Vacio("No encontré esa tabla", "Prueba con el país o con un equipo que la juegue.") }
+                if (hallado.isEmpty()) item { Vacio("Sin resultados", "Busca por país o por un equipo que la juegue.") }
                 items(hallado, key = { it.codigo }) { FilaDestino(it, it.codigo in mias, it.codigo == vm.liga, vm) { abrir(it.codigo) } }
                 return@LazyColumn
             }
             val m = b.todas.filter { it.codigo in mias }
-            item { Titulo("Tus tablas") }
-            if (m.isEmpty()) item { Text("Toca la estrella de una liga o copa y te queda a la mano aquí y arriba de Tablas.", style = T.nota, color = C.suave, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 8.dp)) }
+            item { Titulo("Favoritas") }
+            if (m.isEmpty()) item { Text("Marca con la estrella las ligas y copas que quieras tener aquí.", style = T.nota, color = C.suave, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 8.dp)) }
             items(m, key = { "m" + it.codigo }) { FilaDestino(it, true, it.codigo == vm.liga, vm) { abrir(it.codigo) } }
             item { Titulo("Todas") }
             for (g in b.grupos) {
@@ -95,7 +95,7 @@ private fun FilaDestino(d: Destino, mia: Boolean, actual: Boolean, vm: Modelo, d
 /** Campo de búsqueda de las pantallas de elegir. */
 @Composable
 fun CampoBuscar(q: String, pista: String, cambiar: (String) -> Unit) {
-    Row(Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp).fillMaxWidth().background(C.hoja, RoundedCornerShape(6.dp)).padding(horizontal = 12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp).fillMaxWidth().background(C.hoja, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Icono(R.drawable.ic_buscar, null, color = C.suave, tam = 20.dp); Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f)) {
             if (q.isEmpty()) Text(pista, color = C.suave)

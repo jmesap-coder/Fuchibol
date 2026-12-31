@@ -33,6 +33,8 @@ fun Tablas(vm: Modelo) {
     val mundo = vm.liga == MUNDO; val esCopa = vm.liga in e.torneos
     val t by produceState<Tabla?>(null, e, vm.liga) { value = null; if (!mundo && !esCopa) value = withContext(Dispatchers.Default) { tabla(e, vm.liga) } }
     val proy by produceState<List<Proyeccion>?>(null, t) { value = null; t?.takeIf { it.completa }?.let { x -> value = withContext(Dispatchers.Default) { proyectar(e, vm.liga, x) } } }
+    // se leen antes de armar la lista: así no cambia mientras se mide
+    val lista = t; val ps = proy
     val opciones = if (t?.completa == true) listOf("Posiciones", "Proyección", "Fuerza") else if (vm.liga == "COL") listOf("Posiciones", "Todo el año", "Fuerza") else listOf("Posiciones", "Fuerza")
     val vista = opciones.getOrElse(vm.vista) { opciones[0] }
     Column(Modifier.fillMaxSize()) {
@@ -52,8 +54,8 @@ fun Tablas(vm: Modelo) {
                 itemsIndexed(r, key = { _, s -> s.clave }) { i, s -> FilaFuerza(i + 1, s.clave, s.elo, r.first().elo, r.last().elo) { vm.ir(Ruta.Equipo(s.clave)) } }
                 return@LazyColumn
             }
-            val x = t ?: return@LazyColumn
-            item { Pestanas(opciones, opciones.indexOf(vista), Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp)) { vm.vista = it } }
+            val x = lista ?: return@LazyColumn
+            item { Pestanas(opciones, opciones.indexOf(vista)) { vm.vista = it } }
             val viejo = x.hasta?.takeIf { LocalDate.now().toEpochDay() - it > 14 }
             when (vista) {
                 "Posiciones" -> {
@@ -68,8 +70,8 @@ fun Tablas(vm: Modelo) {
                     posiciones("", filas, null, fav, vm)
                 }
                 "Proyección" -> {
-                    val (n, _, _) = cupos(vm.liga); val ps = proy
-                    item { Nota("Se juegan 4.000 veces los ${x.pendientes.size} partidos que faltan. Así termina cada equipo${if (viejo != null) ", con resultados hasta el ${fechaLarga(viejo)}" else ""}.") }
+                    val (n, _, _) = cupos(vm.liga)
+                    item { Nota("Resultado de simular 4.000 veces los ${x.pendientes.size} partidos que faltan${if (viejo != null) ", con resultados hasta el ${fechaLarga(viejo)}" else ""}.") }
                     if (ps == null) item { Box(Modifier.fillMaxWidth().padding(40.dp), Alignment.Center) { CircularProgressIndicator(color = C.local) } }
                     else {
                         item { FilaTabla("", null, listOf("Pts", "Campeón", n, "Descenso"), titulo = true, ancho = 58.dp) }
@@ -97,13 +99,13 @@ internal fun Nota(t: String) = Text(t, style = T.nota, color = C.suave, modifier
 @Composable
 internal fun FilaTabla(n: String, clave: String?, celdas: List<String>, mio: Boolean = false, titulo: Boolean = false, ancho: Dp? = null, corto: Boolean = false, tramo: Tramo? = null, alTocar: () -> Unit = {}) {
     val e = LocalEstado.current
-    Row(Modifier.fillMaxWidth().background(if (titulo) C.fondo else C.hoja).background(if (mio) C.amarilla.copy(alpha = .20f) else androidx.compose.ui.graphics.Color.Transparent).then(if (titulo) Modifier else Modifier.tocar(alTocar = alTocar)).padding(end = 12.dp).heightIn(min = if (titulo) 30.dp else 46.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(6.dp).height(if (titulo) 1.dp else 46.dp).background(tramo?.color() ?: androidx.compose.ui.graphics.Color.Transparent))
-        Text(n, style = T.dorsal(18, FontWeight.Bold), color = C.suave, textAlign = TextAlign.Center, modifier = Modifier.width(32.dp))
+    Row(Modifier.fillMaxWidth().background(if (titulo) C.fondo else C.hoja).background(if (mio) C.local.copy(alpha = .12f) else androidx.compose.ui.graphics.Color.Transparent).then(if (titulo) Modifier else Modifier.tocar(alTocar = alTocar)).padding(end = 12.dp).heightIn(min = if (titulo) 30.dp else 46.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(3.dp).height(if (titulo) 1.dp else 46.dp).background(tramo?.color() ?: androidx.compose.ui.graphics.Color.Transparent))
+        Text(n, style = T.cifra(14), color = C.suave, textAlign = TextAlign.Center, modifier = Modifier.width(32.dp))
         if (clave != null) { Escudo(clave, 26.dp); Spacer(Modifier.width(8.dp)); Text(if (corto) e.equipo(clave).let { if (it.c1.isEmpty()) it.nombre else it.nombre } else e.nombre(clave), style = if (mio) T.fuerte else T.medio, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)) } else Spacer(Modifier.weight(1f))
         celdas.forEachIndexed { i, c ->
             val fin = i == celdas.lastIndex
-            Text(c, style = if (titulo) T.chico else if (ancho == null && fin || ancho != null && i == 0) T.dorsal(20) else T.dorsal(18, FontWeight.SemiBold), color = if (titulo || (!titulo && c == "–")) C.suave else C.tinta, textAlign = TextAlign.End, maxLines = 1,
+            Text(c, style = if (titulo) T.chico else if (ancho == null && fin || ancho != null && i == 0) T.cifra(15) else T.cifra(14, FontWeight.Medium), color = if (titulo || (!titulo && c == "–")) C.suave else C.tinta, textAlign = TextAlign.End, maxLines = 1,
                 modifier = Modifier.width(if (ancho != null) (if (i == 0) 32.dp else ancho) else if (c.length > 2 || i >= 4) 34.dp else 26.dp))
         }
     }
@@ -114,9 +116,9 @@ internal fun FilaTabla(n: String, clave: String?, celdas: List<String>, mio: Boo
 internal fun FilaFuerza(n: Int, clave: String, elo: Double, max: Double, min: Double, alTocar: () -> Unit) {
     val e = LocalEstado.current; val f = ((elo - min) / (max - min).coerceAtLeast(1.0)).toFloat() * .92f + .08f
     Row(Modifier.fillMaxWidth().background(C.hoja).tocar(alTocar = alTocar).padding(12.dp, 8.dp, 16.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("$n", style = T.dorsal(18, FontWeight.Bold), color = C.suave, textAlign = TextAlign.Center, modifier = Modifier.width(30.dp)); Escudo(clave, 28.dp); Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) { Text(e.nombre(clave), style = T.medio, maxLines = 1, overflow = TextOverflow.Ellipsis); Spacer(Modifier.height(4.dp)); Box(Modifier.fillMaxWidth(f).height(4.dp).background(C.local)) }
-        Spacer(Modifier.width(12.dp)); Text("${elo.roundToInt()}", style = T.dorsal(22))
+        Text("$n", style = T.cifra(14), color = C.suave, textAlign = TextAlign.Center, modifier = Modifier.width(30.dp)); Escudo(clave, 28.dp); Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) { Text(e.nombre(clave), style = T.medio, maxLines = 1, overflow = TextOverflow.Ellipsis); Spacer(Modifier.height(4.dp)); Medidor(f.toDouble()) }
+        Spacer(Modifier.width(12.dp)); Text("${elo.roundToInt()}", style = T.cifra(16))
     }
     Linea()
 }
@@ -137,14 +139,14 @@ fun PantallaEquipo(vm: Modelo, clave: String) {
             Column(Modifier.fillMaxWidth().cancha(true).statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
                 BarraArriba(if (sel != null) "Selección" else e.lugar(clave), vm::volver) {
                     val si = clave in fav
-                    BotonIcono(if (si) R.drawable.ic_estrella_llena else R.drawable.ic_estrella, if (si) "Quitar de tus equipos" else "Agregar a tus equipos", if (si) C.amarilla else C.cal) { vm.repo.gustos.alternar(clave) }
+                    BotonIcono(if (si) R.drawable.ic_estrella_llena else R.drawable.ic_estrella, if (si) "Quitar de tus equipos" else "Agregar a tus equipos", C.cal) { vm.repo.gustos.alternar(clave) }
                 }
-                Escudo(clave, 112.dp); Spacer(Modifier.height(6.dp)); Nombre(e.nombre(clave), T.dorsal(36), C.cal, Modifier.fillMaxWidth().padding(horizontal = 24.dp).heightIn(min = 40.dp)); Spacer(Modifier.height(14.dp))
+                Escudo(clave, 88.dp); Spacer(Modifier.height(6.dp)); Nombre(e.nombre(clave), T.cifra(22), C.cal, Modifier.fillMaxWidth().padding(horizontal = 24.dp).heightIn(min = 40.dp)); Spacer(Modifier.height(14.dp))
             }
         }
         if (elo != null) item {
             Seccion("Fuerza", puesto?.let { "$it.º ${if (sel != null) "del mundo" else "de su liga"}" } ?: "Escala internacional") {
-                Text("${elo.roundToInt()}", style = T.dorsal(48)); val s = js.takeLast(if (sel != null) 60 else 90).map { if (it.local == clave) it.eloL else it.eloV } + elo.roundToInt()
+                Text("${elo.roundToInt()}", style = T.cifra(28)); val s = js.takeLast(if (sel != null) 60 else 90).map { if (it.local == clave) it.eloL else it.eloV } + elo.roundToInt()
                 if (s.size > 4 && (sel != null || club != null)) { Curva(s); Row { Text(fechaCorta(js[maxOf(0, js.size - s.size + 1)].dia), style = T.chico, color = C.suave, modifier = Modifier.weight(1f)); Text(fechaCorta(js.last().dia), style = T.chico, color = C.suave) } }
             }
         }
@@ -155,7 +157,7 @@ fun PantallaEquipo(vm: Modelo, clave: String) {
                 Spacer(Modifier.height(10.dp)); Text("$gf ${if (gf == 1) "gol" else "goles"} a favor y $gc en contra.", color = C.suave)
             }
         }
-        if (prox.isNotEmpty()) { item { Spacer(Modifier.height(8.dp)); Column(Modifier.fillMaxWidth().background(C.hoja).padding(16.dp, 14.dp, 16.dp, 4.dp)) { Text("Lo que viene", style = T.seccion) } }
+        if (prox.isNotEmpty()) { item { Spacer(Modifier.height(8.dp)); Column(Modifier.fillMaxWidth().background(C.hoja).padding(16.dp, 14.dp, 16.dp, 4.dp)) { Text("Próximos partidos", style = T.seccion) } }
             items(prox, key = { "p" + e.clave(it.p) }) { r -> Text(fechaLarga(r.p.dia), style = T.chico, color = C.suave, modifier = Modifier.fillMaxWidth().background(C.hoja).padding(start = 16.dp, top = 8.dp)); FilaPartido(r) { vm.ir(Ruta.Partido(r.p.cruce(e))) }; Linea() } }
         item { Seccion("Resultados") { if (js.isEmpty()) Text("Sin partidos registrados.", color = C.suave); js.takeLast(15).reversed().forEachIndexed { i, j -> if (i > 0) Linea(); Resultado(e, j, clave) } }; Spacer(Modifier.height(20.dp)) }
     }

@@ -328,5 +328,5 @@ class Seguimiento : Service() {
             .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_EVENT).setOnlyAlertOnce(true).setAutoCancel(true).build())
     }
 
-    private companion object { const val FIJA = 1; const val MARCADOR = 2; const val CABEZA = 3; const val VERDE = 0xFF0C6B3B.toInt() }
+    private companion object { const val FIJA = 1; const val MARCADOR = 2; const val CABEZA = 3; const val VERDE = 0xFF2F7D57.toInt() }
 }
