@@ -7,11 +7,11 @@ AUT,01/12/2024,13:30,A. Klagenfurt,Tirol,0,3,,,,,,
 AUT,01/12/2024,13:30,SK Rapid,BW Linz,0,1,,,,,,
 AUT,01/12/2024,16:00,LASK,Austria Vienna,1,3,,,,,,
 BRA,01/12/2024,00:30,Vasco,Atletico GO,2,2,,,,,,
-BRA,01/12/2024,19:00,Flamengo RJ,Internacional,3,2,,,,,,
-BRA,01/12/2024,19:00,Gremio,Sao Paulo,2,1,,,,,,
-BRA,01/12/2024,21:30,Athletico-PR,Fluminense,1,1,,,,,,
-BRA,01/12/2024,21:30,Bragantino,Cruzeiro,1,1,,,,,,
-BRA,01/12/2024,21:30,Vitoria,Fortaleza,2,0,,,,,,
+BRA,01/12/2024,19:00,Flamengo RJ,Internacional,3,2,10,6,17,12,6,4
+BRA,01/12/2024,19:00,Gremio,Sao Paulo,2,1,8,2,16,7,10,6
+BRA,01/12/2024,21:30,Athletico-PR,Fluminense,1,1,4,4,16,15,3,8
+BRA,01/12/2024,21:30,Bragantino,Cruzeiro,1,1,2,2,7,22,6,10
+BRA,01/12/2024,21:30,Vitoria,Fortaleza,2,0,8,2,19,11,7,8
 DEN,01/12/2024,13:00,Lyngby,Sonderjyske,0,2,,,,,,
 DEN,01/12/2024,13:00,Viborg,Randers FC,1,2,,,,,,
 DEN,01/12/2024,15:00,Vejle,Midtjylland,0,3,,,,,,
@@ -52,19 +52,19 @@ ROM,02/12/2024,18:30,Otelul,FCSB,1,4,,,,,,
 RUS,02/12/2024,16:00,Akhmat Grozny,Dynamo Moscow,1,1,,,,,,
 ARG,03/12/2024,00:30,Ind. Rivadavia,Argentinos Jrs,2,1,,,,,,
 ARG,03/12/2024,01:00,Atl. Tucuman,Newells Old Boys,0,0,,,,,,
-BRA,03/12/2024,23:00,Corinthians,Bahia,3,0,,,,,,
+BRA,03/12/2024,23:00,Corinthians,Bahia,3,0,7,2,18,12,7,4
 ARG,04/12/2024,22:00,Racing Club,Estudiantes L.P.,4,5,,,,,,
 AUT,04/12/2024,19:30,Salzburg,Hartberg,4,0,,,,,,
-BRA,04/12/2024,22:00,Vasco,Atletico-MG,2,0,,,,,,
-BRA,04/12/2024,23:00,Criciuma,Flamengo RJ,0,3,,,,,,
-BRA,04/12/2024,23:00,Sao Paulo,Juventude,1,2,,,,,,
-BRA,04/12/2024,23:00,Vitoria,Gremio,1,1,,,,,,
+BRA,04/12/2024,22:00,Vasco,Atletico-MG,2,0,4,3,11,11,3,6
+BRA,04/12/2024,23:00,Criciuma,Flamengo RJ,0,3,4,7,16,12,7,3
+BRA,04/12/2024,23:00,Sao Paulo,Juventude,1,2,2,7,10,13,12,2
+BRA,04/12/2024,23:00,Vitoria,Gremio,1,1,5,2,25,7,7,1
 ARG,05/12/2024,00:00,River Plate,San Lorenzo,1,1,,,,,,
-BRA,05/12/2024,00:30,Atletico GO,Fortaleza,3,1,,,,,,
-BRA,05/12/2024,00:30,Cruzeiro,Palmeiras,1,2,,,,,,
-BRA,05/12/2024,00:30,Internacional,Botafogo RJ,0,1,,,,,,
-BRA,05/12/2024,23:00,Athletico-PR,Bragantino,1,2,,,,,,
-BRA,05/12/2024,23:00,Fluminense,Cuiaba,1,0,,,,,,
+BRA,05/12/2024,00:30,Atletico GO,Fortaleza,3,1,10,4,27,12,5,3
+BRA,05/12/2024,00:30,Cruzeiro,Palmeiras,1,2,3,12,9,31,7,6
+BRA,05/12/2024,00:30,Internacional,Botafogo RJ,0,1,6,1,14,2,10,1
+BRA,05/12/2024,23:00,Athletico-PR,Bragantino,1,2,7,4,22,13,6,5
+BRA,05/12/2024,23:00,Fluminense,Cuiaba,1,0,6,3,24,3,10,3
 MEX,05/12/2024,03:00,Atl. San Luis,Monterrey,2,1,,,,,,
 NOR,05/12/2024,17:30,Moss,Haugesund,0,0,,,,,,
 ARG,06/12/2024,20:00,Dep. Riestra,Barracas Central,0,0,,,,,,
@@ -98,16 +98,16 @@ ARG,08/12/2024,22:15,River Plate,Rosario Central,4,0,,,,,,
 AUT,08/12/2024,13:30,BW Linz,A. Klagenfurt,2,1,,,,,,
 AUT,08/12/2024,13:30,Grazer AK,Hartberg,0,3,,,,,,
 AUT,08/12/2024,16:00,Austria Vienna,Altach,3,0,,,,,,
-BRA,08/12/2024,19:00,Atletico-MG,Athletico-PR,1,0,,,,,,
-BRA,08/12/2024,19:00,Bahia,Atletico GO,2,0,,,,,,
-BRA,08/12/2024,19:00,Botafogo RJ,Sao Paulo,2,1,,,,,,
-BRA,08/12/2024,19:00,Bragantino,Criciuma,5,1,,,,,,
-BRA,08/12/2024,19:00,Cuiaba,Vasco,1,2,,,,,,
-BRA,08/12/2024,19:00,Flamengo RJ,Vitoria,2,2,,,,,,
-BRA,08/12/2024,19:00,Fortaleza,Internacional,3,0,,,,,,
-BRA,08/12/2024,19:00,Gremio,Corinthians,0,3,,,,,,
-BRA,08/12/2024,19:00,Juventude,Cruzeiro,0,1,,,,,,
-BRA,08/12/2024,19:00,Palmeiras,Fluminense,0,1,,,,,,
+BRA,08/12/2024,19:00,Atletico-MG,Athletico-PR,1,0,7,4,14,7,5,4
+BRA,08/12/2024,19:00,Bahia,Atletico GO,2,0,5,2,17,13,4,5
+BRA,08/12/2024,19:00,Botafogo RJ,Sao Paulo,2,1,8,1,17,5,3,0
+BRA,08/12/2024,19:00,Bragantino,Criciuma,5,1,8,4,18,7,6,8
+BRA,08/12/2024,19:00,Cuiaba,Vasco,1,2,4,4,11,11,2,5
+BRA,08/12/2024,19:00,Flamengo RJ,Vitoria,2,2,4,5,23,12,6,4
+BRA,08/12/2024,19:00,Fortaleza,Internacional,3,0,5,1,10,11,4,3
+BRA,08/12/2024,19:00,Gremio,Corinthians,0,3,5,6,18,19,6,7
+BRA,08/12/2024,19:00,Juventude,Cruzeiro,0,1,7,1,21,8,8,1
+BRA,08/12/2024,19:00,Palmeiras,Fluminense,0,1,3,5,11,7,11,2
 JAP,08/12/2024,05:00,FC Tokyo,Cerezo Osaka,3,0,,,,,,
 JAP,08/12/2024,05:00,Gamba Osaka,Sanfrecce Hiroshima,3,1,,,,,,
 JAP,08/12/2024,05:00,Hokkaido Consadole Sapporo,Kashiwa Reysol,1,0,,,,,,
@@ -940,11 +940,11 @@ ARG,29/03/2025,21:30,Central Cordoba,Argentinos Jrs,1,1,,,,,,
 ARG,29/03/2025,21:45,Independiente,Godoy Cruz,4,0,,,,,,
 AUT,29/03/2025,16:00,Grazer AK,Tirol,0,0,,,,,,
 AUT,29/03/2025,16:00,Hartberg,A. Klagenfurt,2,3,,,,,,
-BRA,29/03/2025,21:30,Cruzeiro,Mirassol,2,1,,,,,,
-BRA,29/03/2025,21:30,Fortaleza,Fluminense,2,0,,,,,,
+BRA,29/03/2025,21:30,Cruzeiro,Mirassol,2,1,2,6,8,16,2,6
+BRA,29/03/2025,21:30,Fortaleza,Fluminense,2,0,3,1,5,15,4,5
 BRA,29/03/2025,21:30,Gremio,Atletico-MG,2,1,,,,,,
-BRA,29/03/2025,21:30,Juventude,Vitoria,2,0,,,,,,
-BRA,29/03/2025,21:30,Sao Paulo,Sport Recife,0,0,,,,,,
+BRA,29/03/2025,21:30,Juventude,Vitoria,2,0,4,5,9,14,3,5
+BRA,29/03/2025,21:30,Sao Paulo,Sport Recife,0,0,3,1,16,8,6,2
 CHN,29/03/2025,07:30,Dalian Yingbo,Changchun Yatai,2,0,,,,,,
 CHN,29/03/2025,07:30,Tianjin Jinmen Tiger,Qingdao Hainiu,1,0,,,,,,
 CHN,29/03/2025,10:00,Henan Songshan Longmen,Shanghai Shenhua,1,3,,,,,,
@@ -991,9 +991,9 @@ ARG,30/03/2025,23:30,Newells Old Boys,Boca Juniors,2,0,,,,,,
 AUT,30/03/2025,13:30,BW Linz,Austria Vienna,0,2,,,,,,
 AUT,30/03/2025,13:30,Wolfsberger AC,Sturm Graz,1,1,,,,,,
 AUT,30/03/2025,16:00,SK Rapid,Salzburg,0,2,,,,,,
-BRA,30/03/2025,00:00,Flamengo RJ,Internacional,1,1,,,,,,
-BRA,30/03/2025,20:00,Palmeiras,Botafogo RJ,0,0,,,,,,
-BRA,30/03/2025,22:30,Vasco,Santos,2,1,,,,,,
+BRA,30/03/2025,00:00,Flamengo RJ,Internacional,1,1,5,1,19,5,4,2
+BRA,30/03/2025,20:00,Palmeiras,Botafogo RJ,0,0,3,5,13,13,2,2
+BRA,30/03/2025,22:30,Vasco,Santos,2,1,5,2,12,11,2,3
 DEN,30/03/2025,13:00,Lyngby,Vejle,1,2,,,,,,
 DEN,30/03/2025,13:00,Sonderjyske,Silkeborg,2,1,,,,,,
 DEN,30/03/2025,15:00,Aarhus,Nordsjaelland,2,0,,,,,,
@@ -1030,7 +1030,7 @@ USA,30/03/2025,03:30,Los Angeles Galaxy,Orlando City,1,2,,,,,,
 USA,30/03/2025,03:30,San Diego FC,Los Angeles FC,3,2,,,,,,
 USA,30/03/2025,03:30,San Jose Earthquakes,Seattle Sounders,1,1,,,,,,
 USA,30/03/2025,19:15,St. Louis City,Austin FC,0,1,,,,,,
-BRA,31/03/2025,00:00,Bahia,Corinthians,1,1,,,,,,
+BRA,31/03/2025,00:00,Bahia,Corinthians,1,1,5,4,14,9,3,5
 DEN,31/03/2025,18:00,FC Copenhagen,Randers FC,1,0,,,,,,
 MEX,31/03/2025,00:00,Santos Laguna,Atl. San Luis,2,3,,,,,,
 MEX,31/03/2025,02:05,Club Leon,UNAM Pumas,1,2,,,,,,
@@ -1041,7 +1041,7 @@ RUS,31/03/2025,16:30,Akron Togliatti,FK Rostov,2,3,,,,,,
 SWE,31/03/2025,18:00,Varnamo,Sirius,1,2,,,,,,
 SWE,31/03/2025,18:10,GAIS,AIK,0,1,,,,,,
 USA,31/03/2025,00:00,Portland Timbers,Houston Dynamo,3,1,,,,,,
-BRA,01/04/2025,00:00,Bragantino,Ceara,2,2,,,,,,
+BRA,01/04/2025,00:00,Bragantino,Ceara,2,2,7,6,18,13,9,2
 CHN,01/04/2025,12:00,Henan Songshan Longmen,Qingdao West Coast,2,3,,,,,,
 CHN,01/04/2025,12:35,Zhejiang Professional,Shenzhen Xinpengcheng,3,0,,,,,,
 SUI,01/04/2025,19:30,Servette,Young Boys,0,1,,,,,,
@@ -1087,8 +1087,8 @@ ARG,05/04/2025,22:00,Talleres Cordoba,Gimnasia L.P.,2,0,,,,,,
 AUT,05/04/2025,16:00,A. Klagenfurt,Altach,2,3,,,,,,
 AUT,05/04/2025,16:00,LASK,Grazer AK,1,0,,,,,,
 AUT,05/04/2025,16:00,Tirol,Hartberg,1,3,,,,,,
-BRA,05/04/2025,22:30,Ceara,Gremio,2,0,,,,,,
-BRA,05/04/2025,22:30,Corinthians,Vasco,3,0,,,,,,
+BRA,05/04/2025,22:30,Ceara,Gremio,2,0,6,3,12,12,3,10
+BRA,05/04/2025,22:30,Corinthians,Vasco,3,0,3,3,6,10,1,4
 CHN,05/04/2025,12:35,Shenzhen Xinpengcheng,Henan Songshan Longmen,1,3,,,,,,
 FIN,05/04/2025,13:00,Ilves,HJK,3,2,,,,,,
 FIN,05/04/2025,15:00,Inter Turku,KuPS,1,1,,,,,,
@@ -1125,13 +1125,13 @@ ARG,06/04/2025,19:30,Union de Santa Fe,Central Cordoba,1,0,,,,,,
 ARG,06/04/2025,22:00,Boca Juniors,Barracas Central,1,0,,,,,,
 AUT,06/04/2025,13:30,Salzburg,BW Linz,2,1,,,,,,
 AUT,06/04/2025,16:00,Austria Vienna,Wolfsberger AC,0,0,,,,,,
-BRA,06/04/2025,01:00,Botafogo RJ,Juventude,2,0,,,,,,
+BRA,06/04/2025,01:00,Botafogo RJ,Juventude,2,0,6,3,16,14,3,3
 BRA,06/04/2025,20:00,Atletico-MG,Sao Paulo,0,0,,,,,,
-BRA,06/04/2025,20:00,Fluminense,Bragantino,2,1,,,,,,
-BRA,06/04/2025,22:30,Internacional,Cruzeiro,3,0,,,,,,
-BRA,06/04/2025,22:30,Mirassol,Fortaleza,1,1,,,,,,
-BRA,06/04/2025,22:30,Sport Recife,Palmeiras,1,2,,,,,,
-BRA,06/04/2025,22:30,Vitoria,Flamengo RJ,1,2,,,,,,
+BRA,06/04/2025,20:00,Fluminense,Bragantino,2,1,5,5,15,17,6,6
+BRA,06/04/2025,22:30,Internacional,Cruzeiro,3,0,11,1,24,6,9,2
+BRA,06/04/2025,22:30,Mirassol,Fortaleza,1,1,5,3,20,7,9,1
+BRA,06/04/2025,22:30,Sport Recife,Palmeiras,1,2,2,4,9,7,6,3
+BRA,06/04/2025,22:30,Vitoria,Flamengo RJ,1,2,3,7,5,14,2,6
 CHN,06/04/2025,08:30,Changchun Yatai,Shandong Taishan,1,2,,,,,,
 CHN,06/04/2025,11:30,Qingdao West Coast,Tianjin Jinmen Tiger,2,2,,,,,,
 CHN,06/04/2025,12:00,Chengdu Rongcheng,Dalian Yingbo,2,0,,,,,,
@@ -1193,7 +1193,7 @@ USA,06/04/2025,22:00,San Jose Earthquakes,DC United,6,1,,,,,,
 ARG,07/04/2025,00:15,Argentinos Jrs,Defensa y Justicia,4,1,,,,,,
 ARG,07/04/2025,00:15,Racing Club,Banfield,4,1,,,,,,
 ARG,07/04/2025,19:30,Dep. Riestra,Platense,1,0,,,,,,
-BRA,07/04/2025,00:30,Santos,Bahia,2,2,,,,,,
+BRA,07/04/2025,00:30,Santos,Bahia,2,2,6,3,22,10,9,3
 DEN,07/04/2025,18:00,Brondby,Aarhus,2,1,,,,,,
 MEX,07/04/2025,01:00,Toluca,Santos Laguna,2,1,,,,,,
 POL,07/04/2025,18:00,Puszcza,Rakow,1,1,,,,,,
@@ -1231,9 +1231,9 @@ ARG,12/04/2025,22:00,Barracas Central,Tigre,1,0,,,,,,
 AUT,12/04/2025,16:00,Grazer AK,Altach,1,0,,,,,,
 AUT,12/04/2025,16:00,Hartberg,LASK,0,1,,,,,,
 AUT,12/04/2025,16:00,Tirol,A. Klagenfurt,5,3,,,,,,
-BRA,12/04/2025,20:00,Bragantino,Botafogo RJ,1,0,,,,,,
-BRA,12/04/2025,20:00,Juventude,Ceara,2,1,,,,,,
-BRA,12/04/2025,22:30,Palmeiras,Corinthians,2,0,,,,,,
+BRA,12/04/2025,20:00,Bragantino,Botafogo RJ,1,0,4,2,11,12,3,8
+BRA,12/04/2025,20:00,Juventude,Ceara,2,1,3,2,17,8,4,3
+BRA,12/04/2025,22:30,Palmeiras,Corinthians,2,0,5,1,13,8,1,3
 CHN,12/04/2025,08:30,Dalian Yingbo,Tianjin Jinmen Tiger,1,1,,,,,,
 CHN,12/04/2025,12:00,Qingdao Hainiu,Chengdu Rongcheng,0,1,,,,,,
 CHN,12/04/2025,12:35,Wuhan Three Towns,Yunnan Yukun,3,1,,,,,,
@@ -1275,11 +1275,11 @@ ARG,13/04/2025,19:30,Instituto,Dep. Riestra,3,0,,,,,,
 ARG,13/04/2025,22:00,Independiente,San Martin S.J.,2,0,,,,,,
 AUT,13/04/2025,13:30,Salzburg,Sturm Graz,1,2,,,,,,
 AUT,13/04/2025,16:00,SK Rapid,Austria Vienna,2,0,,,,,,
-BRA,13/04/2025,01:00,Vasco,Sport Recife,3,1,,,,,,
-BRA,13/04/2025,20:00,Bahia,Mirassol,1,1,,,,,,
-BRA,13/04/2025,21:30,Gremio,Flamengo RJ,0,2,,,,,,
-BRA,13/04/2025,21:30,Sao Paulo,Cruzeiro,1,1,,,,,,
-BRA,13/04/2025,23:30,Fluminense,Santos,1,0,,,,,,
+BRA,13/04/2025,01:00,Vasco,Sport Recife,3,1,6,2,10,18,1,10
+BRA,13/04/2025,20:00,Bahia,Mirassol,1,1,2,3,17,5,10,2
+BRA,13/04/2025,21:30,Gremio,Flamengo RJ,0,2,2,4,10,8,3,4
+BRA,13/04/2025,21:30,Sao Paulo,Cruzeiro,1,1,2,2,11,15,4,6
+BRA,13/04/2025,23:30,Fluminense,Santos,1,0,4,1,13,4,3,3
 DEN,13/04/2025,13:00,FC Copenhagen,Brondby,1,2,,,,,,
 DEN,13/04/2025,13:00,Viborg,Silkeborg,2,1,,,,,,
 DEN,13/04/2025,15:00,Aarhus,Midtjylland,1,1,,,,,,
@@ -1321,7 +1321,7 @@ ARG,14/04/2025,00:15,River Plate,Talleres Cordoba,1,1,,,,,,
 ARG,14/04/2025,19:30,Aldosivi,Racing Club,0,2,,,,,,
 ARG,14/04/2025,22:00,Central Cordoba,Huracan,1,2,,,,,,
 ARG,14/04/2025,23:00,Defensa y Justicia,Union de Santa Fe,0,0,,,,,,
-BRA,14/04/2025,00:00,Fortaleza,Internacional,0,0,,,,,,
+BRA,14/04/2025,00:00,Fortaleza,Internacional,0,0,1,1,10,9,5,5
 BRA,14/04/2025,00:30,Atletico-MG,Vitoria,2,2,,,,,,
 DEN,14/04/2025,18:00,Sonderjyske,Vejle,1,0,,,,,,
 IRL,14/04/2025,20:00,Shamrock Rovers,Cork City,4,1,,,,,,
@@ -1338,12 +1338,12 @@ CHN,15/04/2025,11:30,Qingdao West Coast,Shandong Taishan,1,5,,,,,,
 CHN,15/04/2025,12:35,Wuhan Three Towns,Beijing Guoan,4,4,,,,,,
 CHN,15/04/2025,13:00,Shenzhen Xinpengcheng,Changchun Yatai,3,1,,,,,,
 ARG,16/04/2025,00:00,Platense,Rosario Central,0,0,,,,,,
-BRA,16/04/2025,01:30,Ceara,Vasco,2,1,,,,,,
-BRA,16/04/2025,22:30,Botafogo RJ,Sao Paulo,2,2,,,,,,
-BRA,16/04/2025,23:00,Mirassol,Gremio,4,1,,,,,,
-BRA,16/04/2025,23:00,Sport Recife,Bragantino,0,1,,,,,,
-BRA,16/04/2025,23:30,Corinthians,Fluminense,0,2,,,,,,
-BRA,16/04/2025,23:30,Internacional,Palmeiras,0,1,,,,,,
+BRA,16/04/2025,01:30,Ceara,Vasco,2,1,2,3,11,11,1,2
+BRA,16/04/2025,22:30,Botafogo RJ,Sao Paulo,2,2,8,4,23,14,9,4
+BRA,16/04/2025,23:00,Mirassol,Gremio,4,1,6,6,11,16,2,7
+BRA,16/04/2025,23:00,Sport Recife,Bragantino,0,1,6,7,21,16,9,3
+BRA,16/04/2025,23:30,Corinthians,Fluminense,0,2,2,4,10,8,7,4
+BRA,16/04/2025,23:30,Internacional,Palmeiras,0,1,2,4,11,12,1,6
 CHN,16/04/2025,11:00,Tianjin Jinmen Tiger,Shanghai Port,1,4,,,,,,
 CHN,16/04/2025,12:00,Dalian Yingbo,Henan Songshan Longmen,1,0,,,,,,
 CHN,16/04/2025,12:00,Zhejiang Professional,Meizhou Hakka,2,2,,,,,,
@@ -1357,9 +1357,9 @@ MEX,16/04/2025,02:00,Pachuca,Tigres UANL,0,0,,,,,,
 MEX,16/04/2025,02:05,Guadalajara Chivas,Puebla,1,0,,,,,,
 MEX,16/04/2025,04:00,Juarez,Necaxa,2,2,,,,,,
 MEX,16/04/2025,04:05,Cruz Azul,Club Leon,2,1,,,,,,
-BRA,17/04/2025,01:30,Flamengo RJ,Juventude,6,0,,,,,,
+BRA,17/04/2025,01:30,Flamengo RJ,Juventude,6,0,8,1,18,4,6,0
 BRA,17/04/2025,01:30,Santos,Atletico-MG,2,0,,,,,,
-BRA,17/04/2025,01:30,Vitoria,Fortaleza,2,1,,,,,,
+BRA,17/04/2025,01:30,Vitoria,Fortaleza,2,1,8,4,15,9,5,5
 DEN,17/04/2025,13:00,Lyngby,Sonderjyske,0,2,,,,,,
 DEN,17/04/2025,13:00,Vejle,Viborg,3,3,,,,,,
 DEN,17/04/2025,15:00,Randers FC,Aarhus,3,1,,,,,,
@@ -1373,7 +1373,7 @@ ARG,18/04/2025,21:00,Gimnasia L.P.,River Plate,0,3,,,,,,
 ARG,18/04/2025,23:15,Racing Club,Central Cordoba,1,0,,,,,,
 ARG,18/04/2025,23:15,Talleres Cordoba,Velez Sarsfield,0,1,,,,,,
 AUT,18/04/2025,18:30,LASK,Tirol,2,0,,,,,,
-BRA,18/04/2025,01:30,Cruzeiro,Bahia,3,0,,,,,,
+BRA,18/04/2025,01:30,Cruzeiro,Bahia,3,0,7,1,14,7,4,5
 DEN,18/04/2025,18:00,Brondby,Nordsjaelland,0,0,,,,,,
 IRL,18/04/2025,19:45,Bohemians,Cork City,1,0,,,,,,
 IRL,18/04/2025,19:45,Drogheda,Shelbourne,2,2,,,,,,
@@ -1389,8 +1389,8 @@ ARG,19/04/2025,20:15,Lanus,Banfield,1,1,,,,,,
 ARG,19/04/2025,22:15,Huracan,Defensa y Justicia,1,1,,,,,,
 AUT,19/04/2025,16:00,A. Klagenfurt,Grazer AK,0,0,,,,,,
 AUT,19/04/2025,16:00,Altach,Hartberg,1,1,,,,,,
-BRA,19/04/2025,20:00,Corinthians,Sport Recife,2,1,,,,,,
-BRA,19/04/2025,22:30,Vasco,Flamengo RJ,0,0,,,,,,
+BRA,19/04/2025,20:00,Corinthians,Sport Recife,2,1,4,2,17,10,5,4
+BRA,19/04/2025,22:30,Vasco,Flamengo RJ,0,0,1,7,6,17,2,11
 CHN,19/04/2025,12:00,Shanghai Shenhua,Wuhan Three Towns,2,0,,,,,,
 CHN,19/04/2025,12:35,Beijing Guoan,Shandong Taishan,6,1,,,,,,
 FIN,19/04/2025,13:00,VPS,Inter Turku,0,2,,,,,,
@@ -1422,12 +1422,12 @@ ARG,20/04/2025,22:00,Sarmiento Junin,Platense,0,1,,,,,,
 AUT,20/04/2025,13:30,Sturm Graz,BW Linz,2,0,,,,,,
 AUT,20/04/2025,13:30,Wolfsberger AC,SK Rapid,5,1,,,,,,
 AUT,20/04/2025,16:00,Austria Vienna,Salzburg,1,3,,,,,,
-BRA,20/04/2025,01:00,Gremio,Internacional,1,1,,,,,,
-BRA,20/04/2025,15:00,Juventude,Mirassol,2,2,,,,,,
+BRA,20/04/2025,01:00,Gremio,Internacional,1,1,2,5,8,14,3,7
+BRA,20/04/2025,15:00,Juventude,Mirassol,2,2,6,6,19,25,5,3
 BRA,20/04/2025,20:00,Atletico-MG,Botafogo RJ,1,0,,,,,,
-BRA,20/04/2025,20:00,Sao Paulo,Santos,2,1,,,,,,
-BRA,20/04/2025,22:30,Fluminense,Vitoria,1,1,,,,,,
-BRA,20/04/2025,22:30,Fortaleza,Palmeiras,1,2,,,,,,
+BRA,20/04/2025,20:00,Sao Paulo,Santos,2,1,3,3,6,15,5,5
+BRA,20/04/2025,22:30,Fluminense,Vitoria,1,1,5,3,11,7,6,4
+BRA,20/04/2025,22:30,Fortaleza,Palmeiras,1,2,5,4,13,6,8,2
 CHN,20/04/2025,08:30,Changchun Yatai,Yunnan Yukun,0,0,,,,,,
 CHN,20/04/2025,11:30,Henan Songshan Longmen,Qingdao Hainiu,3,1,,,,,,
 CHN,20/04/2025,11:30,Qingdao West Coast,Dalian Yingbo,2,0,,,,,,
@@ -1472,7 +1472,7 @@ USA,20/04/2025,02:30,Real Salt Lake,Toronto FC,0,1,,,,,,
 USA,20/04/2025,03:15,Portland Timbers,Los Angeles FC,3,3,,,,,,
 USA,20/04/2025,03:30,San Jose Earthquakes,Sporting Kansas City,3,5,,,,,,
 ARG,21/04/2025,00:30,Rosario Central,Instituto,3,0,,,,,,
-BRA,21/04/2025,00:30,Bragantino,Cruzeiro,1,0,,,,,,
+BRA,21/04/2025,00:30,Bragantino,Cruzeiro,1,0,6,4,20,12,4,9
 DEN,21/04/2025,13:00,Vejle,Silkeborg,0,4,,,,,,
 DEN,21/04/2025,13:00,Viborg,Lyngby,1,1,,,,,,
 DEN,21/04/2025,15:00,Brondby,Randers FC,4,3,,,,,,
@@ -1509,7 +1509,7 @@ ARG,22/04/2025,23:00,Tigre,Belgrano,0,0,,,,,,
 AUT,22/04/2025,17:30,Grazer AK,Hartberg,0,3,,,,,,
 AUT,22/04/2025,17:30,Tirol,Altach,1,0,,,,,,
 AUT,22/04/2025,19:30,A. Klagenfurt,LASK,1,4,,,,,,
-BRA,22/04/2025,00:00,Bahia,Ceara,1,0,,,,,,
+BRA,22/04/2025,00:00,Bahia,Ceara,1,0,4,2,13,10,3,4
 DEN,22/04/2025,18:00,Nordsjaelland,Midtjylland,3,2,,,,,,
 FIN,22/04/2025,17:00,HJK,Gnistan,0,1,,,,,,
 IRL,22/04/2025,19:45,Derry City,Sligo Rovers,3,0,,,,,,
@@ -1553,8 +1553,8 @@ ARG,26/04/2025,21:00,San Lorenzo,Rosario Central,0,1,,,,,,
 ARG,26/04/2025,23:00,Belgrano,Argentinos Jrs,1,1,,,,,,
 AUT,26/04/2025,16:00,Altach,Tirol,3,0,,,,,,
 AUT,26/04/2025,16:00,LASK,A. Klagenfurt,6,0,,,,,,
-BRA,26/04/2025,20:00,Internacional,Juventude,3,1,,,,,,
-BRA,26/04/2025,22:30,Ceara,Sao Paulo,1,1,,,,,,
+BRA,26/04/2025,20:00,Internacional,Juventude,3,1,7,1,13,4,9,2
+BRA,26/04/2025,22:30,Ceara,Sao Paulo,1,1,2,4,7,14,3,2
 BRA,26/04/2025,22:30,Mirassol,Atletico-MG,2,2,,,,,,
 CHN,26/04/2025,08:30,Changchun Yatai,Chengdu Rongcheng,1,2,,,,,,
 CHN,26/04/2025,12:00,Shenzhen Xinpengcheng,Dalian Yingbo,1,1,,,,,,
@@ -1583,12 +1583,12 @@ ARG,27/04/2025,23:00,Lanus,San Martin S.J.,1,0,,,,,,
 AUT,27/04/2025,13:30,SK Rapid,BW Linz,0,0,,,,,,
 AUT,27/04/2025,13:30,Wolfsberger AC,Salzburg,2,1,,,,,,
 AUT,27/04/2025,16:00,Sturm Graz,Austria Vienna,0,1,,,,,,
-BRA,27/04/2025,00:00,Sport Recife,Fortaleza,0,0,,,,,,
-BRA,27/04/2025,01:00,Botafogo RJ,Fluminense,2,0,,,,,,
-BRA,27/04/2025,20:00,Flamengo RJ,Corinthians,4,0,,,,,,
-BRA,27/04/2025,22:30,Cruzeiro,Vasco,1,0,,,,,,
-BRA,27/04/2025,22:30,Palmeiras,Bahia,0,1,,,,,,
-BRA,27/04/2025,22:30,Vitoria,Gremio,1,1,,,,,,
+BRA,27/04/2025,00:00,Sport Recife,Fortaleza,0,0,8,1,16,11,6,6
+BRA,27/04/2025,01:00,Botafogo RJ,Fluminense,2,0,7,1,15,8,6,3
+BRA,27/04/2025,20:00,Flamengo RJ,Corinthians,4,0,6,2,17,8,10,3
+BRA,27/04/2025,22:30,Cruzeiro,Vasco,1,0,4,6,11,15,4,8
+BRA,27/04/2025,22:30,Palmeiras,Bahia,0,1,2,5,21,11,6,4
+BRA,27/04/2025,22:30,Vitoria,Gremio,1,1,3,8,14,11,6,2
 CHN,27/04/2025,12:00,Wuhan Three Towns,Tianjin Jinmen Tiger,2,1,,,,,,
 CHN,27/04/2025,12:35,Qingdao Hainiu,Meizhou Hakka,1,1,,,,,,
 CHN,27/04/2025,13:00,Zhejiang Professional,Qingdao West Coast,2,1,,,,,,
@@ -1633,7 +1633,7 @@ ARG,28/04/2025,19:00,Barracas Central,Union de Santa Fe,2,1,,,,,,
 ARG,28/04/2025,21:15,Godoy Cruz,Atl. Tucuman,1,0,,,,,,
 ARG,28/04/2025,23:30,Defensa y Justicia,Racing Club,1,2,,,,,,
 ARG,28/04/2025,23:30,Estudiantes L.P.,Tigre,0,0,,,,,,
-BRA,28/04/2025,00:30,Santos,Bragantino,1,2,,,,,,
+BRA,28/04/2025,00:30,Santos,Bragantino,1,2,3,6,19,16,6,10
 DEN,28/04/2025,18:00,Aalborg,Vejle,0,1,,,,,,
 FIN,28/04/2025,17:00,SJK,Haka,2,2,,,,,,
 MEX,28/04/2025,00:00,Juarez,UNAM Pumas,1,1,,,,,,
@@ -1693,10 +1693,10 @@ ARG,03/05/2025,20:00,Sarmiento Junin,San Lorenzo,1,1,,,,,,
 ARG,03/05/2025,20:00,Talleres Cordoba,Instituto,1,2,,,,,,
 ARG,03/05/2025,22:30,Rosario Central,Independiente,1,0,,,,,,
 AUT,03/05/2025,16:00,Tirol,LASK,1,3,,,,,,
-BRA,03/05/2025,01:30,Sao Paulo,Fortaleza,0,0,,,,,,
-BRA,03/05/2025,22:30,Ceara,Vitoria,1,0,,,,,,
-BRA,03/05/2025,22:30,Corinthians,Internacional,4,2,,,,,,
-BRA,03/05/2025,22:30,Fluminense,Sport Recife,2,1,,,,,,
+BRA,03/05/2025,01:30,Sao Paulo,Fortaleza,0,0,4,1,14,17,5,13
+BRA,03/05/2025,22:30,Ceara,Vitoria,1,0,8,3,18,12,3,3
+BRA,03/05/2025,22:30,Corinthians,Internacional,4,2,9,4,22,8,3,7
+BRA,03/05/2025,22:30,Fluminense,Sport Recife,2,1,8,5,20,11,10,6
 FIN,03/05/2025,13:00,Gnistan,Mariehamn,2,0,,,,,,
 FIN,03/05/2025,15:00,Inter Turku,HJK,1,1,,,,,,
 JAP,03/05/2025,05:00,Sanfrecce Hiroshima,Avispa Fukuoka,2,1,,,,,,
@@ -1731,10 +1731,10 @@ AUT,04/05/2025,13:30,BW Linz,Sturm Graz,0,1,,,,,,
 AUT,04/05/2025,13:30,Hartberg,Altach,2,0,,,,,,
 AUT,04/05/2025,13:30,SK Rapid,Wolfsberger AC,0,1,,,,,,
 AUT,04/05/2025,16:00,Salzburg,Austria Vienna,2,0,,,,,,
-BRA,04/05/2025,01:00,Bahia,Botafogo RJ,1,0,,,,,,
-BRA,04/05/2025,20:00,Gremio,Santos,1,0,,,,,,
-BRA,04/05/2025,20:00,Vasco,Palmeiras,0,1,,,,,,
-BRA,04/05/2025,22:30,Cruzeiro,Flamengo RJ,2,1,,,,,,
+BRA,04/05/2025,01:00,Bahia,Botafogo RJ,1,0,2,4,9,16,3,3
+BRA,04/05/2025,20:00,Gremio,Santos,1,0,3,1,8,13,3,6
+BRA,04/05/2025,20:00,Vasco,Palmeiras,0,1,5,2,13,16,7,11
+BRA,04/05/2025,22:30,Cruzeiro,Flamengo RJ,2,1,11,4,17,6,6,5
 DEN,04/05/2025,13:00,Lyngby,Viborg,0,0,,,,,,
 DEN,04/05/2025,13:00,Silkeborg,Vejle,1,1,,,,,,
 DEN,04/05/2025,15:00,Brondby,FC Copenhagen,0,3,,,,,,
@@ -1772,7 +1772,7 @@ USA,04/05/2025,03:30,San Jose Earthquakes,Portland Timbers,4,1,,,,,,
 USA,04/05/2025,03:30,Seattle Sounders,St. Louis City,4,1,,,,,,
 USA,04/05/2025,20:00,New York City,FC Cincinnati,1,0,,,,,,
 ARG,05/05/2025,00:30,River Plate,Velez Sarsfield,4,1,,,,,,
-BRA,05/05/2025,23:00,Bragantino,Mirassol,1,0,,,,,,
+BRA,05/05/2025,23:00,Bragantino,Mirassol,1,0,4,3,15,12,4,4
 CHN,05/05/2025,08:30,Dalian Yingbo,Beijing Guoan,0,2,,,,,,
 CHN,05/05/2025,12:00,Henan Songshan Longmen,Tianjin Jinmen Tiger,3,4,,,,,,
 CHN,05/05/2025,12:00,Wuhan Three Towns,Shanghai Port,0,2,,,,,,
@@ -1826,10 +1826,10 @@ ARG,10/05/2025,22:45,Racing Club,Platense,0,1,,,,,,
 AUT,10/05/2025,16:00,A. Klagenfurt,Tirol,1,4,,,,,,
 AUT,10/05/2025,16:00,Altach,Grazer AK,2,2,,,,,,
 AUT,10/05/2025,16:00,LASK,Hartberg,0,0,,,,,,
-BRA,10/05/2025,20:00,Fortaleza,Juventude,5,0,,,,,,
-BRA,10/05/2025,22:30,Gremio,Bragantino,1,1,,,,,,
-BRA,10/05/2025,22:30,Mirassol,Corinthians,2,1,,,,,,
-BRA,10/05/2025,22:30,Vitoria,Vasco,2,1,,,,,,
+BRA,10/05/2025,20:00,Fortaleza,Juventude,5,0,13,1,20,4,5,4
+BRA,10/05/2025,22:30,Gremio,Bragantino,1,1,3,3,16,11,6,4
+BRA,10/05/2025,22:30,Mirassol,Corinthians,2,1,5,3,14,10,4,5
+BRA,10/05/2025,22:30,Vitoria,Vasco,2,1,4,5,12,16,7,3
 CHN,10/05/2025,12:00,Shanghai Shenhua,Qingdao West Coast,4,0,,,,,,
 CHN,10/05/2025,12:35,Meizhou Hakka,Chengdu Rongcheng,0,4,,,,,,
 CHN,10/05/2025,12:35,Shandong Taishan,Zhejiang Professional,4,2,,,,,,
@@ -1865,10 +1865,10 @@ ARG,11/05/2025,19:30,Independiente,Ind. Rivadavia,1,0,,,,,,
 ARG,11/05/2025,22:00,Argentinos Jrs,Instituto,3,1,,,,,,
 AUT,11/05/2025,13:30,Wolfsberger AC,BW Linz,2,0,,,,,,
 AUT,11/05/2025,16:00,Austria Vienna,SK Rapid,1,2,,,,,,
-BRA,11/05/2025,01:00,Flamengo RJ,Bahia,1,0,,,,,,
+BRA,11/05/2025,01:00,Flamengo RJ,Bahia,1,0,5,2,14,6,8,2
 BRA,11/05/2025,20:00,Sport Recife,Cruzeiro,0,4,,,,,,
 BRA,11/05/2025,21:30,Atletico-MG,Fluminense,3,2,,,,,,
-BRA,11/05/2025,21:30,Palmeiras,Sao Paulo,1,0,,,,,,
+BRA,11/05/2025,21:30,Palmeiras,Sao Paulo,1,0,4,2,17,6,10,1
 CHN,11/05/2025,12:00,Changchun Yatai,Henan Songshan Longmen,0,1,,,,,,
 CHN,11/05/2025,12:00,Tianjin Jinmen Tiger,Yunnan Yukun,0,1,,,,,,
 CHN,11/05/2025,12:35,Wuhan Three Towns,Dalian Yingbo,2,2,,,,,,
@@ -1920,7 +1920,7 @@ USA,11/05/2025,01:30,St. Louis City,San Diego FC,1,2,,,,,,
 USA,11/05/2025,02:30,Colorado Rapids,San Jose Earthquakes,0,2,,,,,,
 USA,11/05/2025,03:30,Portland Timbers,Sporting Kansas City,1,0,,,,,,
 ARG,12/05/2025,00:30,Huracan,Dep. Riestra,3,2,,,,,,
-BRA,12/05/2025,00:00,Botafogo RJ,Internacional,4,0,,,,,,
+BRA,12/05/2025,00:00,Botafogo RJ,Internacional,4,0,6,5,12,19,2,7
 DEN,12/05/2025,18:00,Vejle,Lyngby,2,0,,,,,,
 FIN,12/05/2025,17:00,SJK,VPS,2,3,,,,,,
 MEX,12/05/2025,02:00,Cruz Azul,Club Leon,2,1,,,,,,
@@ -1932,7 +1932,7 @@ RUS,12/05/2025,17:00,Pari NN,Krylya Sovetov,5,2,,,,,,
 SWE,12/05/2025,18:10,Goteborg,Djurgarden,1,2,,,,,,
 USA,12/05/2025,00:00,Vancouver Whitecaps,Los Angeles FC,2,2,,,,,,
 ARG,13/05/2025,00:30,River Plate,Barracas Central,3,0,,,,,,
-BRA,13/05/2025,00:00,Santos,Ceara,0,0,,,,,,
+BRA,13/05/2025,00:00,Santos,Ceara,0,0,1,6,14,13,9,6
 SUI,13/05/2025,19:30,Sion,St. Gallen,1,1,,,,,,
 SUI,13/05/2025,19:30,Zurich,Winterthur,4,1,,,,,,
 JAP,14/05/2025,11:00,Kawasaki Frontale,Yokohama FC,2,1,,,,,,
@@ -1991,8 +1991,8 @@ ROM,16/05/2025,19:00,Din. Bucuresti,U. Cluj,1,3,,,,,,
 AUT,17/05/2025,16:00,Altach,A. Klagenfurt,0,0,,,,,,
 AUT,17/05/2025,16:00,Grazer AK,LASK,1,0,,,,,,
 AUT,17/05/2025,16:00,Hartberg,Tirol,3,2,,,,,,
-BRA,17/05/2025,20:00,Ceara,Sport Recife,2,0,,,,,,
-BRA,17/05/2025,22:30,Vasco,Fortaleza,3,0,,,,,,
+BRA,17/05/2025,20:00,Ceara,Sport Recife,2,0,3,4,7,9,5,8
+BRA,17/05/2025,22:30,Vasco,Fortaleza,3,0,7,3,14,10,4,7
 CHN,17/05/2025,11:00,Dalian Yingbo,Shanghai Shenhua,0,3,,,,,,
 CHN,17/05/2025,12:00,Changchun Yatai,Tianjin Jinmen Tiger,1,2,,,,,,
 CHN,17/05/2025,12:35,Chengdu Rongcheng,Qingdao West Coast,1,1,,,,,,
@@ -2027,12 +2027,12 @@ ARG,18/05/2025,23:00,Rosario Central,Huracan,0,1,,,,,,
 AUT,18/05/2025,16:00,BW Linz,Salzburg,1,2,,,,,,
 AUT,18/05/2025,16:00,SK Rapid,Sturm Graz,3,1,,,,,,
 AUT,18/05/2025,16:00,Wolfsberger AC,Austria Vienna,1,2,,,,,,
-BRA,18/05/2025,01:00,Sao Paulo,Gremio,2,1,,,,,,
-BRA,18/05/2025,20:00,Bahia,Vitoria,2,1,,,,,,
-BRA,18/05/2025,20:00,Corinthians,Santos,1,0,,,,,,
-BRA,18/05/2025,20:00,Juventude,Fluminense,1,1,,,,,,
-BRA,18/05/2025,22:30,Bragantino,Palmeiras,1,2,,,,,,
-BRA,18/05/2025,22:30,Flamengo RJ,Botafogo RJ,0,0,,,,,,
+BRA,18/05/2025,01:00,Sao Paulo,Gremio,2,1,5,3,20,3,8,3
+BRA,18/05/2025,20:00,Bahia,Vitoria,2,1,2,8,8,23,1,10
+BRA,18/05/2025,20:00,Corinthians,Santos,1,0,2,1,11,6,5,3
+BRA,18/05/2025,20:00,Juventude,Fluminense,1,1,1,7,9,17,5,5
+BRA,18/05/2025,22:30,Bragantino,Palmeiras,1,2,2,5,9,15,8,12
+BRA,18/05/2025,22:30,Flamengo RJ,Botafogo RJ,0,0,3,2,15,8,7,3
 DEN,18/05/2025,13:00,Aalborg,Silkeborg,2,3,,,,,,
 DEN,18/05/2025,13:00,Viborg,Vejle,0,1,,,,,,
 DEN,18/05/2025,15:00,Sonderjyske,Lyngby,5,1,,,,,,
@@ -2070,7 +2070,7 @@ USA,18/05/2025,02:30,Portland Timbers,Seattle Sounders,1,1,,,,,,
 USA,18/05/2025,03:30,San Diego FC,Sporting Kansas City,0,0,,,,,,
 ARG,19/05/2025,23:00,Argentinos Jrs,San Lorenzo,1,1,,,,,,
 BRA,19/05/2025,00:30,Cruzeiro,Atletico-MG,0,0,,,,,,
-BRA,19/05/2025,00:30,Internacional,Mirassol,1,1,,,,,,
+BRA,19/05/2025,00:30,Internacional,Mirassol,1,1,12,2,25,8,6,2
 DEN,19/05/2025,18:00,Brondby,Midtjylland,1,2,,,,,,
 IRL,19/05/2025,19:45,Shelbourne,Drogheda,0,0,,,,,,
 IRL,19/05/2025,20:00,Shamrock Rovers,St. Patricks,4,0,,,,,,
@@ -2110,8 +2110,8 @@ ARG,24/05/2025,22:30,Independiente,Huracan,0,0,,,,,,
 AUT,24/05/2025,16:00,Austria Vienna,BW Linz,2,2,,,,,,
 AUT,24/05/2025,16:00,Salzburg,SK Rapid,4,2,,,,,,
 AUT,24/05/2025,16:00,Sturm Graz,Wolfsberger AC,1,1,,,,,,
-BRA,24/05/2025,22:30,Fluminense,Vasco,2,1,,,,,,
-BRA,24/05/2025,22:30,Sao Paulo,Mirassol,0,2,,,,,,
+BRA,24/05/2025,22:30,Fluminense,Vasco,2,1,5,2,17,7,6,2
+BRA,24/05/2025,22:30,Sao Paulo,Mirassol,0,2,3,2,13,6,5,4
 DEN,24/05/2025,14:00,Lyngby,Aalborg,3,1,,,,,,
 DEN,24/05/2025,14:00,Silkeborg,Viborg,1,2,,,,,,
 DEN,24/05/2025,14:00,Vejle,Sonderjyske,2,3,,,,,,
@@ -2150,10 +2150,10 @@ USA,24/05/2025,20:00,Seattle Sounders,FC Dallas,1,0,,,,,,
 USA,24/05/2025,21:45,San Diego FC,Los Angeles Galaxy,2,1,,,,,,
 ARG,25/05/2025,20:00,San Lorenzo,Platense,0,1,,,,,,
 BRA,25/05/2025,01:00,Atletico-MG,Corinthians,0,0,,,,,,
-BRA,25/05/2025,15:00,Gremio,Bahia,1,0,,,,,,
-BRA,25/05/2025,20:00,Palmeiras,Flamengo RJ,0,2,,,,,,
-BRA,25/05/2025,20:00,Sport Recife,Internacional,1,1,,,,,,
-BRA,25/05/2025,22:30,Vitoria,Santos,0,1,,,,,,
+BRA,25/05/2025,15:00,Gremio,Bahia,1,0,2,3,9,16,4,17
+BRA,25/05/2025,20:00,Palmeiras,Flamengo RJ,0,2,3,3,13,7,3,3
+BRA,25/05/2025,20:00,Sport Recife,Internacional,1,1,4,4,14,17,6,4
+BRA,25/05/2025,22:30,Vitoria,Santos,0,1,7,2,19,8,5,5
 DEN,25/05/2025,16:00,Aarhus,Brondby,2,3,,,,,,
 DEN,25/05/2025,16:00,FC Copenhagen,Nordsjaelland,3,0,,,,,,
 DEN,25/05/2025,16:00,Midtjylland,Randers FC,3,2,,,,,,
@@ -2188,13 +2188,13 @@ USA,25/05/2025,02:30,Colorado Rapids,St. Louis City,1,0,,,,,,
 USA,25/05/2025,02:30,Real Salt Lake,Vancouver Whitecaps,2,3,,,,,,
 USA,25/05/2025,03:30,San Jose Earthquakes,Houston Dynamo,3,3,,,,,,
 USA,25/05/2025,20:00,New York City,Chicago Fire,3,1,,,,,,
-BRA,26/05/2025,00:30,Fortaleza,Cruzeiro,0,2,,,,,,
+BRA,26/05/2025,00:30,Fortaleza,Cruzeiro,0,2,1,8,10,17,6,8
 MEX,26/05/2025,02:00,Toluca,Club America,2,0,,,,,,
 NOR,26/05/2025,18:00,KFUM Oslo,Valerenga,0,1,,,,,,
 SWE,26/05/2025,18:00,Norrkoping,Mjallby,1,1,,,,,,
 SWE,26/05/2025,18:10,Hammarby,Degerfors,1,0,,,,,,
 USA,26/05/2025,00:00,Atlanta Utd,FC Cincinnati,4,2,,,,,,
-BRA,27/05/2025,00:00,Bragantino,Juventude,1,0,,,,,,
+BRA,27/05/2025,00:00,Bragantino,Juventude,1,0,5,2,12,7,6,2
 JAP,28/05/2025,11:30,Urawa Reds,Cerezo Osaka,0,0,,,,,,
 NOR,28/05/2025,18:00,Fredrikstad,Rosenborg,0,2,,,,,,
 NOR,28/05/2025,20:00,Bodo/Glimt,Viking,2,4,,,,,,
@@ -2218,7 +2218,7 @@ IRL,30/05/2025,19:45,Cork City,Shelbourne,1,1,,,,,,
 IRL,30/05/2025,19:45,Sligo Rovers,St. Patricks,0,1,,,,,,
 IRL,30/05/2025,19:45,Waterford,Drogheda,2,2,,,,,,
 IRL,30/05/2025,20:00,Shamrock Rovers,Galway,0,0,,,,,,
-BRA,31/05/2025,22:30,Bahia,Sao Paulo,2,1,,,,,,
+BRA,31/05/2025,22:30,Bahia,Sao Paulo,2,1,7,4,13,14,6,3
 FIN,31/05/2025,13:00,KTP,Mariehamn,2,2,,,,,,
 FIN,31/05/2025,15:00,AC Oulu,SJK,2,2,,,,,,
 FIN,31/05/2025,15:00,Haka,VPS,2,1,,,,,,
@@ -2238,14 +2238,14 @@ SWE,31/05/2025,14:00,Norrkoping,GAIS,0,3,,,,,,
 USA,31/05/2025,19:30,St. Louis City,San Jose Earthquakes,2,1,,,,,,
 USA,31/05/2025,21:30,Nashville SC,New York City,2,2,,,,,,
 ARG,01/06/2025,21:00,Huracan,Platense,0,1,,,,,,
-BRA,01/06/2025,01:00,Vasco,Bragantino,0,2,,,,,,
-BRA,01/06/2025,15:00,Mirassol,Sport Recife,1,0,,,,,,
-BRA,01/06/2025,20:00,Juventude,Gremio,0,2,,,,,,
-BRA,01/06/2025,20:00,Santos,Botafogo RJ,0,1,,,,,,
+BRA,01/06/2025,01:00,Vasco,Bragantino,0,2,4,3,20,4,7,3
+BRA,01/06/2025,15:00,Mirassol,Sport Recife,1,0,4,4,12,10,2,7
+BRA,01/06/2025,20:00,Juventude,Gremio,0,2,5,9,14,18,5,7
+BRA,01/06/2025,20:00,Santos,Botafogo RJ,0,1,4,3,17,12,5,4
 BRA,01/06/2025,22:30,Ceara,Atletico-MG,0,1,,,,,,
-BRA,01/06/2025,22:30,Corinthians,Vitoria,0,0,,,,,,
-BRA,01/06/2025,22:30,Flamengo RJ,Fortaleza,5,0,,,,,,
-BRA,01/06/2025,23:30,Cruzeiro,Palmeiras,2,1,,,,,,
+BRA,01/06/2025,22:30,Corinthians,Vitoria,0,0,3,2,12,6,8,3
+BRA,01/06/2025,22:30,Flamengo RJ,Fortaleza,5,0,13,3,16,10,3,4
+BRA,01/06/2025,23:30,Cruzeiro,Palmeiras,2,1,3,5,14,18,5,13
 FIN,01/06/2025,14:00,Gnistan,Ilves,0,2,,,,,,
 FIN,01/06/2025,16:30,Jaro,Inter Turku,0,1,,,,,,
 JAP,01/06/2025,07:03,Cerezo Osaka,Shimizu S-Pulse,4,2,,,,,,
@@ -2273,19 +2273,19 @@ USA,01/06/2025,01:30,Houston Dynamo,Sporting Kansas City,1,3,,,,,,
 USA,01/06/2025,03:30,Los Angeles Galaxy,Real Salt Lake,2,0,,,,,,
 USA,01/06/2025,03:30,San Diego FC,Austin FC,2,0,,,,,,
 USA,01/06/2025,23:00,Seattle Sounders,Minnesota United,2,3,,,,,,
-BRA,02/06/2025,00:30,Internacional,Fluminense,0,2,,,,,,
-BRA,05/06/2025,00:00,Botafogo RJ,Ceara,3,2,,,,,,
+BRA,02/06/2025,00:30,Internacional,Fluminense,0,2,4,3,15,8,10,1
+BRA,05/06/2025,00:00,Botafogo RJ,Ceara,3,2,10,3,16,9,6,0
 USA,08/06/2025,00:30,DC United,Chicago Fire,1,7,,,,,,
 USA,08/06/2025,02:30,Colorado Rapids,Austin FC,0,2,,,,,,
 USA,09/06/2025,00:00,Portland Timbers,St. Louis City,2,1,,,,,,
 USA,09/06/2025,02:00,Los Angeles FC,Sporting Kansas City,3,1,,,,,,
 USA,09/06/2025,02:00,Vancouver Whitecaps,Seattle Sounders,3,0,,,,,,
-BRA,12/06/2025,23:00,Bragantino,Bahia,0,3,,,,,,
-BRA,12/06/2025,23:00,Vitoria,Cruzeiro,0,0,,,,,,
-BRA,12/06/2025,23:30,Fortaleza,Santos,2,3,,,,,,
-BRA,13/06/2025,00:00,Gremio,Corinthians,1,1,,,,,,
+BRA,12/06/2025,23:00,Bragantino,Bahia,0,3,2,5,9,14,4,1
+BRA,12/06/2025,23:00,Vitoria,Cruzeiro,0,0,2,2,9,18,9,4
+BRA,12/06/2025,23:30,Fortaleza,Santos,2,3,10,3,32,8,15,0
+BRA,13/06/2025,00:00,Gremio,Corinthians,1,1,6,3,16,12,4,6
 BRA,13/06/2025,01:30,Atletico-MG,Internacional,2,0,,,,,,
-BRA,13/06/2025,01:30,Sao Paulo,Vasco,1,3,,,,,,
+BRA,13/06/2025,01:30,Sao Paulo,Vasco,1,3,3,9,11,14,4,3
 CHN,13/06/2025,12:35,Dalian Yingbo,Meizhou Hakka,1,0,,,,,,
 CHN,13/06/2025,13:00,Wuhan Three Towns,Qingdao Hainiu,2,0,,,,,,
 IRL,13/06/2025,19:45,Cork City,Bohemians,0,2,,,,,,
@@ -2512,8 +2512,8 @@ ARG,12/07/2025,20:00,Rosario Central,Godoy Cruz,1,1,,,,,,
 ARG,12/07/2025,22:30,Gimnasia L.P.,Instituto,0,1,,,,,,
 ARG,12/07/2025,22:30,Huracan,Belgrano,0,3,,,,,,
 BRA,12/07/2025,20:30,Flamengo RJ,Sao Paulo,2,0,,,,,,
-BRA,12/07/2025,20:30,Internacional,Vitoria,1,0,,,,,,
-BRA,12/07/2025,22:30,Vasco,Botafogo RJ,0,2,,,,,,
+BRA,12/07/2025,20:30,Internacional,Vitoria,1,0,3,4,20,11,2,5
+BRA,12/07/2025,22:30,Vasco,Botafogo RJ,0,2,5,6,11,21,5,3
 FIN,12/07/2025,15:00,Inter Turku,Jaro,3,1,,,,,,
 IRL,12/07/2025,19:45,Sligo Rovers,Derry City,2,0,,,,,,
 MEX,12/07/2025,02:00,Puebla,Atlas,2,3,,,,,,
@@ -2531,7 +2531,7 @@ ARG,13/07/2025,20:30,Atl. Tucuman,San Martin S.J.,2,1,,,,,,
 ARG,13/07/2025,20:30,Ind. Rivadavia,Newells Old Boys,1,2,,,,,,
 ARG,13/07/2025,22:45,Argentinos Jrs,Boca Juniors,0,0,,,,,,
 BRA,13/07/2025,01:00,Bahia,Atletico-MG,2,1,,,,,,
-BRA,13/07/2025,23:00,Corinthians,Bragantino,1,2,,,,,,
+BRA,13/07/2025,23:00,Corinthians,Bragantino,1,2,8,5,13,9,10,2
 FIN,13/07/2025,14:00,Gnistan,Haka,2,0,,,,,,
 FIN,13/07/2025,16:30,AC Oulu,KTP,3,2,,,,,,
 MEX,13/07/2025,02:00,Santos Laguna,UNAM Pumas,3,0,,,,,,
@@ -2567,8 +2567,8 @@ USA,13/07/2025,03:30,Los Angeles Galaxy,DC United,2,1,,,,,,
 ARG,14/07/2025,01:00,River Plate,Platense,3,1,,,,,,
 ARG,14/07/2025,20:30,Dep. Riestra,Lanus,1,0,,,,,,
 ARG,14/07/2025,23:00,Banfield,Defensa y Justicia,0,0,,,,,,
-BRA,14/07/2025,00:30,Cruzeiro,Gremio,4,1,,,,,,
-BRA,14/07/2025,00:30,Fortaleza,Ceara,0,1,,,,,,
+BRA,14/07/2025,00:30,Cruzeiro,Gremio,4,1,9,2,17,11,6,3
+BRA,14/07/2025,00:30,Fortaleza,Ceara,0,1,0,3,13,14,3,6
 FIN,14/07/2025,16:00,Ilves,VPS,3,2,,,,,,
 MEX,14/07/2025,00:00,Pachuca,Monterrey,3,0,,,,,,
 MEX,14/07/2025,02:00,Club Leon,Atl. San Luis,0,1,,,,,,
@@ -2578,14 +2578,14 @@ SWE,14/07/2025,18:00,Sirius,Mjallby,1,2,,,,,,
 USA,14/07/2025,00:00,St. Louis City,Portland Timbers,2,1,,,,,,
 ARG,15/07/2025,01:15,Union de Santa Fe,Estudiantes L.P.,1,0,,,,,,
 ARG,15/07/2025,01:15,Velez Sarsfield,Tigre,2,1,,,,,,
-BRA,15/07/2025,00:00,Juventude,Sport Recife,2,0,,,,,,
-BRA,16/07/2025,23:00,Palmeiras,Mirassol,1,1,,,,,,
-BRA,16/07/2025,23:30,Ceara,Corinthians,0,1,,,,,,
+BRA,15/07/2025,00:00,Juventude,Sport Recife,2,0,3,5,5,21,1,8
+BRA,16/07/2025,23:00,Palmeiras,Mirassol,1,1,3,1,16,4,7,3
+BRA,16/07/2025,23:30,Ceara,Corinthians,0,1,2,2,16,5,7,4
 NOR,16/07/2025,17:00,Fredrikstad,Bodo/Glimt,0,1,,,,,,
-BRA,17/07/2025,00:00,Santos,Flamengo RJ,1,0,,,,,,
-BRA,17/07/2025,01:30,Botafogo RJ,Vitoria,0,0,,,,,,
-BRA,17/07/2025,01:30,Bragantino,Sao Paulo,2,2,,,,,,
-BRA,17/07/2025,23:30,Fluminense,Cruzeiro,0,2,,,,,,
+BRA,17/07/2025,00:00,Santos,Flamengo RJ,1,0,4,5,8,10,3,8
+BRA,17/07/2025,01:30,Botafogo RJ,Vitoria,0,0,8,1,23,8,6,5
+BRA,17/07/2025,01:30,Bragantino,Sao Paulo,2,2,3,5,17,14,6,4
+BRA,17/07/2025,23:30,Fluminense,Cruzeiro,0,2,6,5,28,8,7,2
 MEX,17/07/2025,02:00,Club America,Club Tijuana,3,1,,,,,,
 MEX,17/07/2025,04:05,Santos Laguna,Toluca,2,4,,,,,,
 USA,17/07/2025,00:30,Atlanta Utd,Chicago Fire,2,2,,,,,,
@@ -2620,9 +2620,9 @@ ARG,19/07/2025,18:30,San Lorenzo,Gimnasia L.P.,0,0,,,,,,
 ARG,19/07/2025,20:30,Lanus,Rosario Central,0,1,,,,,,
 ARG,19/07/2025,22:45,Godoy Cruz,Sarmiento Junin,0,0,,,,,,
 ARG,19/07/2025,22:45,Platense,Velez Sarsfield,0,0,,,,,,
-BRA,19/07/2025,20:00,Fortaleza,Bahia,1,1,,,,,,
-BRA,19/07/2025,21:30,Vasco,Gremio,1,1,,,,,,
-BRA,19/07/2025,22:30,Mirassol,Santos,3,0,,,,,,
+BRA,19/07/2025,20:00,Fortaleza,Bahia,1,1,2,4,15,17,9,3
+BRA,19/07/2025,21:30,Vasco,Gremio,1,1,7,4,31,9,12,2
+BRA,19/07/2025,22:30,Mirassol,Santos,3,0,11,0,19,8,9,2
 CHN,19/07/2025,12:00,Dalian Yingbo,Shandong Taishan,2,0,,,,,,
 CHN,19/07/2025,12:35,Beijing Guoan,Shanghai Shenhua,1,3,,,,,,
 CHN,19/07/2025,12:35,Shenzhen Xinpengcheng,Qingdao Hainiu,4,0,,,,,,
@@ -2652,13 +2652,13 @@ ARG,20/07/2025,18:30,Barracas Central,Ind. Rivadavia,0,3,,,,,,
 ARG,20/07/2025,20:45,Newells Old Boys,Banfield,1,2,,,,,,
 ARG,20/07/2025,20:45,Tigre,Argentinos Jrs,2,1,,,,,,
 ARG,20/07/2025,23:00,Belgrano,Racing Club,0,1,,,,,,
-BRA,20/07/2025,01:00,Sao Paulo,Corinthians,2,0,,,,,,
-BRA,20/07/2025,15:00,Internacional,Ceara,1,0,,,,,,
-BRA,20/07/2025,20:00,Cruzeiro,Juventude,4,0,,,,,,
-BRA,20/07/2025,20:00,Vitoria,Bragantino,1,0,,,,,,
+BRA,20/07/2025,01:00,Sao Paulo,Corinthians,2,0,3,3,16,9,6,5
+BRA,20/07/2025,15:00,Internacional,Ceara,1,0,4,2,10,9,7,5
+BRA,20/07/2025,20:00,Cruzeiro,Juventude,4,0,7,1,16,6,8,3
+BRA,20/07/2025,20:00,Vitoria,Bragantino,1,0,2,3,9,15,2,5
 BRA,20/07/2025,21:30,Palmeiras,Atletico-MG,3,2,,,,,,
-BRA,20/07/2025,21:30,Sport Recife,Botafogo RJ,0,1,,,,,,
-BRA,20/07/2025,23:30,Flamengo RJ,Fluminense,1,0,,,,,,
+BRA,20/07/2025,21:30,Sport Recife,Botafogo RJ,0,1,5,5,12,13,6,4
+BRA,20/07/2025,23:30,Flamengo RJ,Fluminense,1,0,3,2,9,6,8,3
 DEN,20/07/2025,13:00,Fredericia,Nordsjaelland,2,3,,,,,,
 DEN,20/07/2025,13:00,Vejle,Randers FC,1,1,,,,,,
 DEN,20/07/2025,15:00,Sonderjyske,Aarhus,1,1,,,,,,
@@ -2718,14 +2718,14 @@ RUS,21/07/2025,15:30,Orenburg,CSKA Moscow,0,0,,,,,,
 SWE,21/07/2025,18:00,Norrkoping,Varnamo,3,1,,,,,,
 ARG,22/07/2025,01:15,Defensa y Justicia,Aldosivi,2,0,,,,,,
 ARG,22/07/2025,01:15,San Martin S.J.,Dep. Riestra,3,2,,,,,,
-BRA,23/07/2025,23:00,Ceara,Mirassol,0,2,,,,,,
-BRA,23/07/2025,23:00,Fluminense,Palmeiras,1,2,,,,,,
-BRA,23/07/2025,23:30,Corinthians,Cruzeiro,0,0,,,,,,
+BRA,23/07/2025,23:00,Ceara,Mirassol,0,2,8,3,22,4,14,6
+BRA,23/07/2025,23:00,Fluminense,Palmeiras,1,2,1,5,17,9,5,3
+BRA,23/07/2025,23:30,Corinthians,Cruzeiro,0,0,4,4,7,14,4,2
 JAP,23/07/2025,11:30,Urawa Reds,Shonan Bellmare,4,1,,,,,,
-BRA,24/07/2025,01:30,Bragantino,Flamengo RJ,1,2,,,,,,
-BRA,24/07/2025,01:30,Santos,Internacional,1,2,,,,,,
-BRA,24/07/2025,01:30,Vitoria,Sport Recife,2,2,,,,,,
-BRA,24/07/2025,23:00,Juventude,Sao Paulo,0,1,,,,,,
+BRA,24/07/2025,01:30,Bragantino,Flamengo RJ,1,2,2,6,10,14,2,3
+BRA,24/07/2025,01:30,Santos,Internacional,1,2,7,4,21,11,8,2
+BRA,24/07/2025,01:30,Vitoria,Sport Recife,2,2,11,9,26,20,6,10
+BRA,24/07/2025,23:00,Juventude,Sao Paulo,0,1,0,3,8,16,4,8
 ARG,25/07/2025,23:00,Sarmiento Junin,Lanus,0,2,,,,,,
 DEN,25/07/2025,18:00,Aarhus,Randers FC,1,2,,,,,,
 FIN,25/07/2025,17:00,Jaro,VPS,2,2,,,,,,
@@ -2745,10 +2745,10 @@ ARG,26/07/2025,18:30,Aldosivi,Newells Old Boys,0,0,,,,,,
 ARG,26/07/2025,20:45,Rosario Central,San Martin S.J.,0,0,,,,,,
 ARG,26/07/2025,23:00,Platense,Argentinos Jrs,0,0,,,,,,
 ARG,26/07/2025,23:15,Velez Sarsfield,Instituto,0,0,,,,,,
-BRA,26/07/2025,22:30,Botafogo RJ,Corinthians,1,1,,,,,,
-BRA,26/07/2025,22:30,Fortaleza,Bragantino,3,1,,,,,,
-BRA,26/07/2025,22:30,Mirassol,Vitoria,1,1,,,,,,
-BRA,26/07/2025,22:30,Sport Recife,Santos,2,2,,,,,,
+BRA,26/07/2025,22:30,Botafogo RJ,Corinthians,1,1,3,5,11,12,6,2
+BRA,26/07/2025,22:30,Fortaleza,Bragantino,3,1,9,4,21,10,9,5
+BRA,26/07/2025,22:30,Mirassol,Vitoria,1,1,7,7,15,15,8,5
+BRA,26/07/2025,22:30,Sport Recife,Santos,2,2,4,5,16,9,4,3
 CHN,26/07/2025,12:00,Shanghai Port,Qingdao West Coast,2,2,,,,,,
 CHN,26/07/2025,12:35,Chengdu Rongcheng,Beijing Guoan,2,0,,,,,,
 CHN,26/07/2025,13:00,Yunnan Yukun,Shenzhen Xinpengcheng,3,1,,,,,,
@@ -2786,11 +2786,11 @@ ARG,27/07/2025,01:15,Racing Club,Estudiantes L.P.,0,1,,,,,,
 ARG,27/07/2025,20:00,Gimnasia L.P.,Independiente,1,0,,,,,,
 ARG,27/07/2025,20:00,Talleres Cordoba,Godoy Cruz,0,0,,,,,,
 ARG,27/07/2025,22:30,Huracan,Boca Juniors,1,0,,,,,,
-BRA,27/07/2025,01:00,Palmeiras,Gremio,1,0,,,,,,
-BRA,27/07/2025,20:00,Cruzeiro,Ceara,1,2,,,,,,
-BRA,27/07/2025,20:00,Sao Paulo,Fluminense,3,1,,,,,,
-BRA,27/07/2025,22:30,Bahia,Juventude,3,0,,,,,,
-BRA,27/07/2025,22:30,Internacional,Vasco,1,1,,,,,,
+BRA,27/07/2025,01:00,Palmeiras,Gremio,1,0,3,3,10,5,2,3
+BRA,27/07/2025,20:00,Cruzeiro,Ceara,1,2,4,3,16,9,10,3
+BRA,27/07/2025,20:00,Sao Paulo,Fluminense,3,1,9,1,15,7,7,3
+BRA,27/07/2025,22:30,Bahia,Juventude,3,0,8,0,17,3,2,1
+BRA,27/07/2025,22:30,Internacional,Vasco,1,1,8,5,27,15,10,5
 CHN,27/07/2025,12:00,Changchun Yatai,Dalian Yingbo,0,2,,,,,,
 CHN,27/07/2025,12:00,Qingdao Hainiu,Tianjin Jinmen Tiger,2,0,,,,,,
 CHN,27/07/2025,12:35,Shanghai Shenhua,Henan Songshan Longmen,3,2,,,,,,
@@ -2843,7 +2843,7 @@ ROM,28/07/2025,17:00,FC Botosani,Unirea Slobozia,4,0,,,,,,
 ROM,28/07/2025,19:30,Univ. Craiova,U. Cluj,2,1,,,,,,
 SWE,28/07/2025,18:00,Elfsborg,Goteborg,4,3,,,,,,
 ARG,29/07/2025,00:00,Banfield,Barracas Central,1,3,,,,,,
-BRA,30/07/2025,00:30,Gremio,Fortaleza,2,1,,,,,,
+BRA,30/07/2025,00:30,Gremio,Fortaleza,2,1,4,3,10,12,2,5
 NOR,30/07/2025,18:00,Bodo/Glimt,Stromsgodset,1,0,,,,,,
 AUT,01/08/2025,19:30,LASK,Sturm Graz,0,2,,,,,,
 DEN,01/08/2025,17:00,Fredericia,FC Copenhagen,0,2,,,,,,
@@ -2858,8 +2858,8 @@ ROM,01/08/2025,19:30,Petrolul,UTA Arad,1,2,,,,,,
 AUT,02/08/2025,16:00,Tirol,Hartberg,4,2,,,,,,
 AUT,02/08/2025,16:00,Wolfsberger AC,Altach,0,2,,,,,,
 AUT,02/08/2025,18:30,Ried,Salzburg,2,2,,,,,,
-BRA,02/08/2025,20:00,Sport Recife,Bahia,0,0,,,,,,
-BRA,02/08/2025,22:30,Mirassol,Vasco,3,2,,,,,,
+BRA,02/08/2025,20:00,Sport Recife,Bahia,0,0,1,2,5,14,3,6
+BRA,02/08/2025,22:30,Mirassol,Vasco,3,2,4,6,13,11,4,4
 CHN,02/08/2025,11:00,Yunnan Yukun,Shanghai Shenhua,4,4,,,,,,
 CHN,02/08/2025,12:35,Chengdu Rongcheng,Shandong Taishan,2,1,,,,,,
 CHN,02/08/2025,12:35,Qingdao West Coast,Henan Songshan Longmen,2,1,,,,,,
@@ -2884,12 +2884,12 @@ SUI,02/08/2025,17:00,Winterthur,Young Boys,1,1,,,,,,
 SUI,02/08/2025,19:30,Basel,Grasshoppers,2,1,,,,,,
 AUT,03/08/2025,16:00,Grazer AK,Austria Vienna,2,2,,,,,,
 AUT,03/08/2025,16:00,SK Rapid,BW Linz,1,0,,,,,,
-BRA,03/08/2025,01:00,Fluminense,Gremio,1,0,,,,,,
-BRA,03/08/2025,20:00,Botafogo RJ,Cruzeiro,0,2,,,,,,
-BRA,03/08/2025,20:00,Corinthians,Fortaleza,1,1,,,,,,
+BRA,03/08/2025,01:00,Fluminense,Gremio,1,0,1,0,9,9,6,4
+BRA,03/08/2025,20:00,Botafogo RJ,Cruzeiro,0,2,2,4,11,11,6,5
+BRA,03/08/2025,20:00,Corinthians,Fortaleza,1,1,5,3,18,8,5,3
 BRA,03/08/2025,22:30,Atletico-MG,Bragantino,2,1,,,,,,
-BRA,03/08/2025,22:30,Ceara,Flamengo RJ,1,1,,,,,,
-BRA,03/08/2025,23:30,Vitoria,Palmeiras,2,2,,,,,,
+BRA,03/08/2025,22:30,Ceara,Flamengo RJ,1,1,4,4,9,14,3,7
+BRA,03/08/2025,23:30,Vitoria,Palmeiras,2,2,6,4,15,14,6,2
 CHN,03/08/2025,12:00,Dalian Yingbo,Qingdao Hainiu,2,0,,,,,,
 CHN,03/08/2025,12:35,Beijing Guoan,Tianjin Jinmen Tiger,2,2,,,,,,
 CHN,03/08/2025,12:35,Wuhan Three Towns,Changchun Yatai,0,0,,,,,,
@@ -2921,14 +2921,14 @@ SWE,03/08/2025,15:30,Sirius,Oster,1,1,,,,,,
 SUI,03/08/2025,13:00,Thun,Lausanne,2,1,,,,,,
 SUI,03/08/2025,15:30,Luzern,Zurich,1,1,,,,,,
 SUI,03/08/2025,15:30,Sion,Lugano,4,0,,,,,,
-BRA,04/08/2025,00:30,Internacional,Sao Paulo,1,2,,,,,,
+BRA,04/08/2025,00:30,Internacional,Sao Paulo,1,2,4,4,11,9,4,5
 FIN,04/08/2025,16:00,Ilves,Gnistan,2,2,,,,,,
 FIN,04/08/2025,17:00,HJK,Inter Turku,1,4,,,,,,
 ROM,04/08/2025,17:00,Unirea Slobozia,Otelul,0,0,,,,,,
 ROM,04/08/2025,19:30,FC Rapid Bucuresti,FC Botosani,2,1,,,,,,
 RUS,04/08/2025,18:00,Rubin Kazan,Sochi,2,1,,,,,,
 SWE,04/08/2025,18:00,Goteborg,Degerfors,3,0,,,,,,
-BRA,05/08/2025,00:00,Santos,Juventude,3,1,,,,,,
+BRA,05/08/2025,00:00,Santos,Juventude,3,1,8,10,19,20,3,8
 SUI,06/08/2025,19:30,Basel,Young Boys,4,1,,,,,,
 ARG,07/08/2025,21:00,Godoy Cruz,Gimnasia L.P.,1,2,,,,,,
 ARG,07/08/2025,23:00,San Lorenzo,Velez Sarsfield,1,0,,,,,,
@@ -2953,9 +2953,9 @@ ARG,09/08/2025,22:30,Independiente,River Plate,0,0,,,,,,
 AUT,09/08/2025,16:00,Altach,Ried,1,0,,,,,,
 AUT,09/08/2025,16:00,BW Linz,Hartberg,0,1,,,,,,
 AUT,09/08/2025,18:30,Salzburg,Grazer AK,5,0,,,,,,
-BRA,09/08/2025,22:30,Bragantino,Internacional,1,3,,,,,,
-BRA,09/08/2025,22:30,Flamengo RJ,Mirassol,2,1,,,,,,
-BRA,09/08/2025,22:30,Sao Paulo,Vitoria,2,0,,,,,,
+BRA,09/08/2025,22:30,Bragantino,Internacional,1,3,8,6,17,14,8,6
+BRA,09/08/2025,22:30,Flamengo RJ,Mirassol,2,1,8,5,24,13,11,10
+BRA,09/08/2025,22:30,Sao Paulo,Vitoria,2,0,3,1,23,5,4,3
 CHN,09/08/2025,12:00,Shandong Taishan,Changchun Yatai,2,1,,,,,,
 CHN,09/08/2025,12:35,Shanghai Shenhua,Shanghai Port,1,2,,,,,,
 CHN,09/08/2025,13:00,Qingdao Hainiu,Yunnan Yukun,5,1,,,,,,
@@ -2988,11 +2988,11 @@ ARG,10/08/2025,21:00,Instituto,Platense,1,1,,,,,,
 AUT,10/08/2025,16:00,Austria Vienna,Wolfsberger AC,0,2,,,,,,
 AUT,10/08/2025,16:00,Sturm Graz,SK Rapid,1,2,,,,,,
 AUT,10/08/2025,16:00,Tirol,LASK,3,1,,,,,,
-BRA,10/08/2025,00:30,Fortaleza,Botafogo RJ,0,5,,,,,,
-BRA,10/08/2025,01:00,Bahia,Fluminense,3,3,,,,,,
-BRA,10/08/2025,20:00,Palmeiras,Ceara,2,1,,,,,,
+BRA,10/08/2025,00:30,Fortaleza,Botafogo RJ,0,5,1,12,9,21,2,8
+BRA,10/08/2025,01:00,Bahia,Fluminense,3,3,6,5,17,8,8,2
+BRA,10/08/2025,20:00,Palmeiras,Ceara,2,1,5,4,8,7,3,3
 BRA,10/08/2025,20:00,Vasco,Atletico-MG,1,1,,,,,,
-BRA,10/08/2025,22:30,Cruzeiro,Santos,1,2,,,,,,
+BRA,10/08/2025,22:30,Cruzeiro,Santos,1,2,4,2,19,9,15,3
 CHN,10/08/2025,12:00,Tianjin Jinmen Tiger,Qingdao West Coast,0,0,,,,,,
 CHN,10/08/2025,12:35,Zhejiang Professional,Beijing Guoan,3,4,,,,,,
 CHN,10/08/2025,13:00,Wuhan Three Towns,Meizhou Hakka,1,2,,,,,,
@@ -3043,7 +3043,7 @@ USA,10/08/2025,23:00,Minnesota United,Colorado Rapids,1,2,,,,,,
 USA,10/08/2025,23:00,New York Red Bulls,Real Salt Lake,2,1,,,,,,
 ARG,11/08/2025,00:00,Argentinos Jrs,Union de Santa Fe,1,0,,,,,,
 ARG,11/08/2025,23:00,Defensa y Justicia,Dep. Riestra,1,0,,,,,,
-BRA,11/08/2025,00:30,Gremio,Sport Recife,0,1,,,,,,
+BRA,11/08/2025,00:30,Gremio,Sport Recife,0,1,6,3,14,11,3,2
 DEN,11/08/2025,18:00,Odense,Randers FC,3,2,,,,,,
 FIN,11/08/2025,17:00,HJK,Ilves,5,1,,,,,,
 JAP,11/08/2025,11:00,Cerezo Osaka,Albirex Niigata,3,1,,,,,,
@@ -3056,7 +3056,7 @@ SWE,11/08/2025,18:00,Elfsborg,Varnamo,2,2,,,,,,
 SWE,11/08/2025,18:00,GAIS,Goteborg,0,1,,,,,,
 USA,11/08/2025,01:00,Orlando City,Inter Miami,4,1,,,,,,
 USA,11/08/2025,03:00,Los Angeles Galaxy,Seattle Sounders,0,4,,,,,,
-BRA,12/08/2025,00:00,Juventude,Corinthians,2,1,,,,,,
+BRA,12/08/2025,00:00,Juventude,Corinthians,2,1,4,3,12,11,3,2
 MEX,12/08/2025,02:00,Club Leon,Monterrey,1,3,,,,,,
 MEX,12/08/2025,04:00,Juarez,Toluca,0,2,,,,,,
 MEX,12/08/2025,04:05,Atl. San Luis,Cruz Azul,1,2,,,,,,
@@ -3079,10 +3079,10 @@ ARG,16/08/2025,22:30,Rosario Central,Dep. Riestra,1,1,,,,,,
 AUT,16/08/2025,16:00,Grazer AK,Tirol,1,1,,,,,,
 AUT,16/08/2025,16:00,Hartberg,Salzburg,1,2,,,,,,
 AUT,16/08/2025,18:30,Ried,Sturm Graz,1,3,,,,,,
-BRA,16/08/2025,20:00,Ceara,Bragantino,1,0,,,,,,
-BRA,16/08/2025,20:00,Fluminense,Fortaleza,2,1,,,,,,
-BRA,16/08/2025,22:30,Sport Recife,Sao Paulo,2,2,,,,,,
-BRA,16/08/2025,22:30,Vitoria,Juventude,2,2,,,,,,
+BRA,16/08/2025,20:00,Ceara,Bragantino,1,0,4,2,10,9,3,4
+BRA,16/08/2025,20:00,Fluminense,Fortaleza,2,1,3,5,10,12,2,6
+BRA,16/08/2025,22:30,Sport Recife,Sao Paulo,2,2,5,8,8,18,4,11
+BRA,16/08/2025,22:30,Vitoria,Juventude,2,2,4,4,18,13,4,6
 CHN,16/08/2025,11:30,Tianjin Jinmen Tiger,Dalian Yingbo,2,0,,,,,,
 CHN,16/08/2025,12:00,Changchun Yatai,Meizhou Hakka,1,0,,,,,,
 CHN,16/08/2025,12:00,Qingdao West Coast,Beijing Guoan,1,3,,,,,,
@@ -3120,10 +3120,10 @@ ARG,17/08/2025,22:30,River Plate,Godoy Cruz,4,2,,,,,,
 AUT,17/08/2025,16:00,LASK,Austria Vienna,2,1,,,,,,
 AUT,17/08/2025,16:00,SK Rapid,Altach,0,0,,,,,,
 AUT,17/08/2025,16:00,Wolfsberger AC,BW Linz,3,0,,,,,,
-BRA,17/08/2025,01:00,Corinthians,Bahia,1,2,,,,,,
+BRA,17/08/2025,01:00,Corinthians,Bahia,1,2,8,5,24,7,9,1
 BRA,17/08/2025,20:00,Atletico-MG,Gremio,1,3,,,,,,
-BRA,17/08/2025,20:00,Santos,Vasco,0,6,,,,,,
-BRA,17/08/2025,22:30,Internacional,Flamengo RJ,1,3,,,,,,
+BRA,17/08/2025,20:00,Santos,Vasco,0,6,2,9,7,14,3,4
+BRA,17/08/2025,22:30,Internacional,Flamengo RJ,1,3,6,3,14,16,10,5
 DEN,17/08/2025,13:00,Vejle,Midtjylland,0,2,,,,,,
 DEN,17/08/2025,15:00,Viborg,Silkeborg,2,3,,,,,,
 DEN,17/08/2025,17:00,Randers FC,Brondby,0,2,,,,,,
@@ -3172,7 +3172,7 @@ USA,17/08/2025,03:30,Portland Timbers,FC Cincinnati,2,3,,,,,,
 USA,17/08/2025,22:00,New York City,Nashville SC,2,1,,,,,,
 ARG,18/08/2025,00:30,Ind. Rivadavia,Boca Juniors,0,3,,,,,,
 ARG,18/08/2025,23:00,Sarmiento Junin,Atl. Tucuman,2,2,,,,,,
-BRA,18/08/2025,00:30,Botafogo RJ,Palmeiras,0,1,,,,,,
+BRA,18/08/2025,00:30,Botafogo RJ,Palmeiras,0,1,6,2,15,9,4,3
 DEN,18/08/2025,18:00,Odense,Aarhus,1,5,,,,,,
 FIN,18/08/2025,17:00,Jaro,SJK,0,4,,,,,,
 MEX,18/08/2025,01:00,Monterrey,Mazatlan FC,3,2,,,,,,
@@ -3183,8 +3183,8 @@ SWE,18/08/2025,18:00,Varnamo,Degerfors,3,2,,,,,,
 USA,18/08/2025,00:00,San Jose Earthquakes,San Diego FC,1,2,,,,,,
 USA,18/08/2025,02:00,Vancouver Whitecaps,Houston Dynamo,1,1,,,,,,
 ARG,19/08/2025,01:00,Talleres Cordoba,San Martin S.J.,0,0,,,,,,
-BRA,19/08/2025,00:00,Mirassol,Cruzeiro,1,1,,,,,,
-BRA,20/08/2025,23:00,Juventude,Vasco,2,0,,,,,,
+BRA,19/08/2025,00:00,Mirassol,Cruzeiro,1,1,3,3,21,8,7,2
+BRA,20/08/2025,23:00,Juventude,Vasco,2,0,5,2,10,14,1,5
 CHN,20/08/2025,12:35,Zhejiang Professional,Tianjin Jinmen Tiger,2,0,,,,,,
 JAP,20/08/2025,11:00,Machida,Gamba Osaka,3,1,,,,,,
 JAP,20/08/2025,11:00,Sanfrecce Hiroshima,Vissel Kobe,0,1,,,,,,
@@ -3206,8 +3206,8 @@ ARG,23/08/2025,18:30,San Lorenzo,Instituto,1,0,,,,,,
 ARG,23/08/2025,21:30,Rosario Central,Newells Old Boys,1,0,,,,,,
 AUT,23/08/2025,16:00,BW Linz,Ried,0,2,,,,,,
 AUT,23/08/2025,16:00,Salzburg,LASK,3,0,,,,,,
-BRA,23/08/2025,20:00,Bragantino,Fluminense,4,2,,,,,,
-BRA,23/08/2025,22:30,Cruzeiro,Internacional,2,1,,,,,,
+BRA,23/08/2025,20:00,Bragantino,Fluminense,4,2,5,7,8,21,3,11
+BRA,23/08/2025,22:30,Cruzeiro,Internacional,2,1,7,3,15,4,5,1
 CHN,23/08/2025,12:35,Qingdao Hainiu,Shanghai Shenhua,0,2,,,,,,
 CHN,23/08/2025,12:35,Yunnan Yukun,Chengdu Rongcheng,1,5,,,,,,
 DEN,23/08/2025,17:00,FC Copenhagen,Odense,1,1,,,,,,
@@ -3240,11 +3240,11 @@ ARG,24/08/2025,22:15,Boca Juniors,Banfield,2,0,,,,,,
 AUT,24/08/2025,16:00,Altach,Grazer AK,1,1,,,,,,
 AUT,24/08/2025,16:00,Austria Vienna,Hartberg,1,3,,,,,,
 AUT,24/08/2025,16:00,Wolfsberger AC,SK Rapid,1,2,,,,,,
-BRA,24/08/2025,01:00,Gremio,Ceara,0,0,,,,,,
-BRA,24/08/2025,20:00,Bahia,Santos,2,0,,,,,,
-BRA,24/08/2025,20:00,Vasco,Corinthians,2,3,,,,,,
-BRA,24/08/2025,22:30,Fortaleza,Mirassol,0,1,,,,,,
-BRA,24/08/2025,22:30,Juventude,Botafogo RJ,1,3,,,,,,
+BRA,24/08/2025,01:00,Gremio,Ceara,0,0,5,4,13,15,4,1
+BRA,24/08/2025,20:00,Bahia,Santos,2,0,4,3,12,8,3,0
+BRA,24/08/2025,20:00,Vasco,Corinthians,2,3,3,7,12,14,3,6
+BRA,24/08/2025,22:30,Fortaleza,Mirassol,0,1,6,4,14,7,11,3
+BRA,24/08/2025,22:30,Juventude,Botafogo RJ,1,3,6,6,16,13,5,3
 CHN,24/08/2025,12:00,Changchun Yatai,Shenzhen Xinpengcheng,1,0,,,,,,
 CHN,24/08/2025,12:00,Meizhou Hakka,Zhejiang Professional,2,2,,,,,,
 CHN,24/08/2025,12:00,Shanghai Port,Tianjin Jinmen Tiger,1,1,,,,,,
@@ -3298,7 +3298,7 @@ ARG,25/08/2025,21:00,Godoy Cruz,Velez Sarsfield,0,2,,,,,,
 ARG,25/08/2025,23:00,Belgrano,Central Cordoba,0,3,,,,,,
 ARG,25/08/2025,23:15,Estudiantes L.P.,Aldosivi,1,0,,,,,,
 BRA,25/08/2025,00:30,Sao Paulo,Atletico-MG,2,0,,,,,,
-BRA,25/08/2025,23:00,Palmeiras,Sport Recife,3,0,,,,,,
+BRA,25/08/2025,23:00,Palmeiras,Sport Recife,3,0,8,1,22,10,6,3
 CHN,25/08/2025,13:00,Beijing Guoan,Wuhan Three Towns,4,0,,,,,,
 DEN,25/08/2025,18:00,Nordsjaelland,Viborg,1,0,,,,,,
 FIN,25/08/2025,16:00,Haka,SJK,2,3,,,,,,
@@ -3313,7 +3313,7 @@ SWE,25/08/2025,18:00,Oster,Norrkoping,1,2,,,,,,
 USA,25/08/2025,00:00,Charlotte,New York Red Bulls,1,0,,,,,,
 USA,25/08/2025,02:15,Seattle Sounders,Sporting Kansas City,5,2,,,,,,
 ARG,26/08/2025,01:15,Lanus,River Plate,1,1,,,,,,
-BRA,26/08/2025,01:00,Flamengo RJ,Vitoria,8,0,,,,,,
+BRA,26/08/2025,01:00,Flamengo RJ,Vitoria,8,0,11,1,20,2,8,1
 ARG,29/08/2025,23:00,Banfield,Tigre,1,0,,,,,,
 ARG,29/08/2025,23:00,Newells Old Boys,Barracas Central,1,2,,,,,,
 CHN,29/08/2025,12:00,Qingdao Hainiu,Henan Songshan Longmen,1,1,,,,,,
@@ -3330,8 +3330,8 @@ ARG,30/08/2025,21:00,Ind. Rivadavia,Argentinos Jrs,2,1,,,,,,
 AUT,30/08/2025,16:00,LASK,Ried,1,3,,,,,,
 AUT,30/08/2025,16:00,Salzburg,BW Linz,2,2,,,,,,
 AUT,30/08/2025,18:30,Grazer AK,Sturm Graz,0,3,,,,,,
-BRA,30/08/2025,20:00,Ceara,Juventude,0,1,,,,,,
-BRA,30/08/2025,22:30,Botafogo RJ,Bragantino,4,1,,,,,,
+BRA,30/08/2025,20:00,Ceara,Juventude,0,1,7,2,13,10,4,5
+BRA,30/08/2025,22:30,Botafogo RJ,Bragantino,4,1,6,3,17,7,6,8
 CHN,30/08/2025,12:35,Chengdu Rongcheng,Shanghai Port,4,1,,,,,,
 CHN,30/08/2025,13:00,Yunnan Yukun,Changchun Yatai,1,1,,,,,,
 IRL,30/08/2025,19:45,Sligo Rovers,Bohemians,0,0,,,,,,
@@ -3365,12 +3365,12 @@ ARG,31/08/2025,23:15,River Plate,San Martin S.J.,2,0,,,,,,
 AUT,31/08/2025,16:00,Austria Vienna,Altach,1,0,,,,,,
 AUT,31/08/2025,16:00,Hartberg,SK Rapid,0,1,,,,,,
 AUT,31/08/2025,16:00,Tirol,Wolfsberger AC,1,1,,,,,,
-BRA,31/08/2025,01:00,Cruzeiro,Sao Paulo,1,0,,,,,,
-BRA,31/08/2025,20:00,Flamengo RJ,Gremio,1,1,,,,,,
-BRA,31/08/2025,20:00,Santos,Fluminense,0,0,,,,,,
-BRA,31/08/2025,22:30,Corinthians,Palmeiras,1,1,,,,,,
+BRA,31/08/2025,01:00,Cruzeiro,Sao Paulo,1,0,7,5,12,14,6,9
+BRA,31/08/2025,20:00,Flamengo RJ,Gremio,1,1,6,1,21,6,13,0
+BRA,31/08/2025,20:00,Santos,Fluminense,0,0,2,0,9,5,6,1
+BRA,31/08/2025,22:30,Corinthians,Palmeiras,1,1,1,7,9,19,3,10
 BRA,31/08/2025,22:30,Mirassol,Bahia,5,1,,,,,,
-BRA,31/08/2025,22:30,Vitoria,Atletico-MG,1,0,,,,,,
+BRA,31/08/2025,22:30,Vitoria,Atletico-MG,1,0,4,5,14,19,2,5
 CHN,31/08/2025,12:00,Wuhan Three Towns,Shanghai Shenhua,1,0,,,,,,
 CHN,31/08/2025,12:35,Shandong Taishan,Beijing Guoan,6,0,,,,,,
 CHN,31/08/2025,12:35,Shenzhen Xinpengcheng,Meizhou Hakka,2,0,,,,,,
@@ -3437,8 +3437,8 @@ USA,31/08/2025,01:30,St. Louis City,Houston Dynamo,2,3,,,,,,
 ARG,01/09/2025,01:15,Racing Club,Union de Santa Fe,2,3,,,,,,
 ARG,01/09/2025,21:00,Gimnasia L.P.,Atl. Tucuman,1,0,,,,,,
 ARG,01/09/2025,23:15,Platense,Godoy Cruz,1,3,,,,,,
-BRA,01/09/2025,00:30,Internacional,Fortaleza,2,1,,,,,,
-BRA,01/09/2025,00:30,Sport Recife,Vasco,2,3,,,,,,
+BRA,01/09/2025,00:30,Internacional,Fortaleza,2,1,6,3,14,10,4,5
+BRA,01/09/2025,00:30,Sport Recife,Vasco,2,3,4,7,14,10,10,5
 MEX,01/09/2025,04:00,Club Tijuana,Necaxa,3,0,,,,,,
 ROM,01/09/2025,16:00,Csikszereda M. Ciuc,Otelul,1,1,,,,,,
 ROM,01/09/2025,19:00,Farul Constanta,Petrolul,2,1,,,,,,
@@ -3474,9 +3474,9 @@ ARG,13/09/2025,23:00,Estudiantes L.P.,River Plate,1,2,,,,,,
 AUT,13/09/2025,16:00,Altach,LASK,1,0,,,,,,
 AUT,13/09/2025,16:00,BW Linz,Grazer AK,3,0,,,,,,
 AUT,13/09/2025,16:00,Wolfsberger AC,Salzburg,3,1,,,,,,
-BRA,13/09/2025,20:00,Fortaleza,Vitoria,2,0,,,,,,
-BRA,13/09/2025,20:00,Gremio,Mirassol,0,1,,,,,,
-BRA,13/09/2025,22:30,Palmeiras,Internacional,4,1,,,,,,
+BRA,13/09/2025,20:00,Fortaleza,Vitoria,2,0,5,3,13,11,4,2
+BRA,13/09/2025,20:00,Gremio,Mirassol,0,1,5,6,14,16,6,3
+BRA,13/09/2025,22:30,Palmeiras,Internacional,4,1,8,3,20,7,7,1
 CHN,13/09/2025,12:35,Qingdao West Coast,Zhejiang Professional,0,2,,,,,,
 DEN,13/09/2025,14:00,Brondby,FC Copenhagen,2,1,,,,,,
 FIN,13/09/2025,13:00,Mariehamn,Haka,1,1,,,,,,
@@ -3513,11 +3513,11 @@ ARG,14/09/2025,21:30,Rosario Central,Boca Juniors,1,1,,,,,,
 AUT,14/09/2025,13:30,Ried,Hartberg,0,2,,,,,,
 AUT,14/09/2025,13:30,SK Rapid,Tirol,4,1,,,,,,
 AUT,14/09/2025,16:00,Sturm Graz,Austria Vienna,0,1,,,,,,
-BRA,14/09/2025,01:00,Fluminense,Corinthians,0,1,,,,,,
-BRA,14/09/2025,15:00,Bragantino,Sport Recife,1,1,,,,,,
+BRA,14/09/2025,01:00,Fluminense,Corinthians,0,1,4,1,16,2,5,4
+BRA,14/09/2025,15:00,Bragantino,Sport Recife,1,1,9,8,21,16,5,7
 BRA,14/09/2025,20:00,Atletico-MG,Santos,1,1,,,,,,
-BRA,14/09/2025,20:00,Juventude,Flamengo RJ,0,2,,,,,,
-BRA,14/09/2025,21:30,Sao Paulo,Botafogo RJ,1,0,,,,,,
+BRA,14/09/2025,20:00,Juventude,Flamengo RJ,0,2,1,4,6,13,6,7
+BRA,14/09/2025,21:30,Sao Paulo,Botafogo RJ,1,0,3,2,11,12,4,4
 CHN,14/09/2025,12:00,Dalian Yingbo,Shenzhen Xinpengcheng,2,1,,,,,,
 CHN,14/09/2025,12:35,Tianjin Jinmen Tiger,Wuhan Three Towns,4,0,,,,,,
 DEN,14/09/2025,13:00,Viborg,Aarhus,1,2,,,,,,
@@ -3568,7 +3568,7 @@ USA,14/09/2025,03:30,Portland Timbers,New York Red Bulls,2,1,,,,,,
 USA,14/09/2025,03:30,San Diego FC,Minnesota United,1,3,,,,,,
 ARG,15/09/2025,00:00,Defensa y Justicia,Platense,1,2,,,,,,
 ARG,15/09/2025,00:00,Tigre,Talleres Cordoba,0,0,,,,,,
-BRA,15/09/2025,00:30,Vasco,Ceara,2,2,,,,,,
+BRA,15/09/2025,00:30,Vasco,Ceara,2,2,6,7,17,12,3,3
 DEN,15/09/2025,18:00,Fredericia,Vejle,1,1,,,,,,
 JAP,15/09/2025,11:00,FC Tokyo,Verdy,1,0,,,,,,
 MEX,15/09/2025,00:00,Queretaro,Monterrey,0,1,,,,,,
@@ -3578,8 +3578,8 @@ ROM,15/09/2025,16:00,FC Hermannstadt,Unirea Slobozia,0,2,,,,,,
 ROM,15/09/2025,19:00,Petrolul,Din. Bucuresti,0,3,,,,,,
 SWE,15/09/2025,18:00,AIK,Brommapojkarna,2,1,,,,,,
 SWE,15/09/2025,18:10,Hacken,Goteborg,1,2,,,,,,
-BRA,16/09/2025,00:00,Bahia,Cruzeiro,1,2,,,,,,
-BRA,17/09/2025,23:30,Botafogo RJ,Mirassol,3,3,,,,,,
+BRA,16/09/2025,00:00,Bahia,Cruzeiro,1,2,5,3,13,10,6,5
+BRA,17/09/2025,23:30,Botafogo RJ,Mirassol,3,3,4,6,15,12,6,5
 SUI,17/09/2025,18:00,Lugano,Lausanne,1,1,,,,,,
 SUI,17/09/2025,18:00,Sion,Servette,0,2,,,,,,
 USA,17/09/2025,00:30,Inter Miami,Seattle Sounders,3,1,,,,,,
@@ -3608,9 +3608,9 @@ ARG,20/09/2025,20:45,Union de Santa Fe,Ind. Rivadavia,2,2,,,,,,
 AUT,20/09/2025,16:00,Austria Vienna,Ried,3,2,,,,,,
 AUT,20/09/2025,16:00,Hartberg,Wolfsberger AC,2,2,,,,,,
 AUT,20/09/2025,16:00,Salzburg,Sturm Graz,0,2,,,,,,
-BRA,20/09/2025,20:00,Vitoria,Fluminense,0,1,,,,,,
+BRA,20/09/2025,20:00,Vitoria,Fluminense,0,1,4,4,17,11,10,6
 BRA,20/09/2025,22:30,Botafogo RJ,Atletico-MG,1,0,,,,,,
-BRA,20/09/2025,22:30,Ceara,Bahia,1,1,,,,,,
+BRA,20/09/2025,22:30,Ceara,Bahia,1,1,5,5,15,14,3,6
 CHN,20/09/2025,12:00,Changchun Yatai,Zhejiang Professional,3,3,,,,,,
 CHN,20/09/2025,12:35,Meizhou Hakka,Qingdao West Coast,1,2,,,,,,
 CHN,20/09/2025,13:00,Qingdao Hainiu,Shandong Taishan,2,2,,,,,,
@@ -3654,11 +3654,11 @@ ARG,21/09/2025,23:00,Rosario Central,Talleres Cordoba,1,1,,,,,,
 AUT,21/09/2025,16:00,Altach,Tirol,1,1,,,,,,
 AUT,21/09/2025,13:30,LASK,BW Linz,2,0,,,,,,
 AUT,21/09/2025,16:00,Grazer AK,SK Rapid,1,1,,,,,,
-BRA,21/09/2025,01:00,Palmeiras,Fortaleza,4,1,,,,,,
-BRA,21/09/2025,20:00,Mirassol,Juventude,2,0,,,,,,
-BRA,21/09/2025,21:30,Flamengo RJ,Vasco,1,1,,,,,,
-BRA,21/09/2025,21:30,Internacional,Gremio,2,3,,,,,,
-BRA,21/09/2025,21:30,Sport Recife,Corinthians,1,0,,,,,,
+BRA,21/09/2025,01:00,Palmeiras,Fortaleza,4,1,10,5,23,8,12,2
+BRA,21/09/2025,20:00,Mirassol,Juventude,2,0,4,3,16,12,4,11
+BRA,21/09/2025,21:30,Flamengo RJ,Vasco,1,1,3,4,14,11,3,7
+BRA,21/09/2025,21:30,Internacional,Gremio,2,3,6,3,19,6,8,1
+BRA,21/09/2025,21:30,Sport Recife,Corinthians,1,0,3,3,12,19,8,7
 CHN,21/09/2025,11:00,Beijing Guoan,Shanghai Port,2,3,,,,,,
 CHN,21/09/2025,12:35,Tianjin Jinmen Tiger,Shenzhen Xinpengcheng,1,0,,,,,,
 CHN,21/09/2025,13:00,Shanghai Shenhua,Chengdu Rongcheng,1,1,,,,,,
@@ -3700,8 +3700,8 @@ USA,21/09/2025,03:30,Los Angeles Galaxy,FC Cincinnati,2,3,,,,,,
 USA,21/09/2025,03:30,San Jose Earthquakes,St. Louis City,1,3,,,,,,
 ARG,22/09/2025,01:15,Boca Juniors,Central Cordoba,2,2,,,,,,
 ARG,22/09/2025,23:00,Estudiantes L.P.,Defensa y Justicia,1,0,,,,,,
-BRA,22/09/2025,00:30,Cruzeiro,Bragantino,2,1,,,,,,
-BRA,22/09/2025,00:30,Santos,Sao Paulo,1,0,,,,,,
+BRA,22/09/2025,00:30,Cruzeiro,Bragantino,2,1,3,6,13,8,7,4
+BRA,22/09/2025,00:30,Santos,Sao Paulo,1,0,4,1,19,4,4,3
 DEN,22/09/2025,18:00,Randers FC,Nordsjaelland,3,0,,,,,,
 IRL,22/09/2025,19:45,Drogheda,Shelbourne,2,1,,,,,,
 IRL,22/09/2025,19:45,Galway,Sligo Rovers,0,1,,,,,,
@@ -3729,8 +3729,8 @@ JAP,23/09/2025,11:00,Kashiwa Reysol,Sanfrecce Hiroshima,0,0,,,,,,
 JAP,23/09/2025,11:00,Kyoto,Machida,1,1,,,,,,
 JAP,23/09/2025,11:00,Shonan Bellmare,Kawasaki Frontale,1,2,,,,,,
 JAP,23/09/2025,11:00,Vissel Kobe,Verdy,4,0,,,,,,
-BRA,24/09/2025,23:30,Gremio,Botafogo RJ,1,1,,,,,,
-BRA,24/09/2025,23:30,Vasco,Bahia,3,1,,,,,,
+BRA,24/09/2025,23:30,Gremio,Botafogo RJ,1,1,4,4,17,12,7,1
+BRA,24/09/2025,23:30,Vasco,Bahia,3,1,6,3,19,9,6,2
 MEX,24/09/2025,02:00,Puebla,Pachuca,2,2,,,,,,
 MEX,24/09/2025,02:07,Guadalajara Chivas,Necaxa,3,1,,,,,,
 MEX,24/09/2025,04:00,Juarez,UNAM Pumas,3,1,,,,,,
@@ -3767,9 +3767,9 @@ ARG,27/09/2025,23:00,Defensa y Justicia,Boca Juniors,2,1,,,,,,
 AUT,27/09/2025,16:00,BW Linz,Altach,1,0,,,,,,
 AUT,27/09/2025,16:00,Ried,Grazer AK,0,0,,,,,,
 AUT,27/09/2025,16:00,Wolfsberger AC,LASK,1,0,,,,,,
-BRA,27/09/2025,20:00,Fortaleza,Sport Recife,1,0,,,,,,
-BRA,27/09/2025,22:30,Juventude,Internacional,1,1,,,,,,
-BRA,27/09/2025,22:30,Vasco,Cruzeiro,2,0,,,,,,
+BRA,27/09/2025,20:00,Fortaleza,Sport Recife,1,0,5,6,15,12,8,5
+BRA,27/09/2025,22:30,Juventude,Internacional,1,1,3,2,14,5,7,1
+BRA,27/09/2025,22:30,Vasco,Cruzeiro,2,0,4,3,12,21,3,9
 CHN,27/09/2025,11:00,Changchun Yatai,Qingdao Hainiu,2,2,,,,,,
 DEN,27/09/2025,17:00,Sonderjyske,FC Copenhagen,1,2,,,,,,
 FIN,27/09/2025,13:00,Gnistan,KuPS,0,4,,,,,,
@@ -3807,10 +3807,10 @@ AUT,28/09/2025,13:30,Sturm Graz,Hartberg,1,0,,,,,,
 AUT,28/09/2025,13:30,Tirol,Salzburg,1,2,,,,,,
 AUT,28/09/2025,16:00,SK Rapid,Austria Vienna,1,3,,,,,,
 BRA,28/09/2025,01:00,Atletico-MG,Mirassol,1,0,,,,,,
-BRA,28/09/2025,15:00,Gremio,Vitoria,3,1,,,,,,
-BRA,28/09/2025,20:00,Bahia,Palmeiras,1,0,,,,,,
-BRA,28/09/2025,20:00,Fluminense,Botafogo RJ,2,0,,,,,,
-BRA,28/09/2025,22:30,Bragantino,Santos,2,2,,,,,,
+BRA,28/09/2025,15:00,Gremio,Vitoria,3,1,6,4,10,6,1,5
+BRA,28/09/2025,20:00,Bahia,Palmeiras,1,0,5,4,12,11,1,4
+BRA,28/09/2025,20:00,Fluminense,Botafogo RJ,2,0,3,1,8,12,4,2
+BRA,28/09/2025,22:30,Bragantino,Santos,2,2,2,7,8,18,5,7
 CHN,28/09/2025,12:00,Tianjin Jinmen Tiger,Henan Songshan Longmen,1,0,,,,,,
 CHN,28/09/2025,12:35,Shenzhen Xinpengcheng,Qingdao West Coast,1,2,,,,,,
 DEN,28/09/2025,13:00,Viborg,Fredericia,2,1,,,,,,
@@ -3863,7 +3863,7 @@ USA,28/09/2025,03:30,San Diego FC,San Jose Earthquakes,0,1,,,,,,
 USA,28/09/2025,03:30,Seattle Sounders,Vancouver Whitecaps,2,2,,,,,,
 ARG,29/09/2025,00:15,Instituto,Lanus,0,0,,,,,,
 ARG,29/09/2025,19:30,Barracas Central,Belgrano,1,1,,,,,,
-BRA,29/09/2025,00:30,Corinthians,Flamengo RJ,1,2,,,,,,
+BRA,29/09/2025,00:30,Corinthians,Flamengo RJ,1,2,5,2,16,13,5,3
 DEN,29/09/2025,18:00,Midtjylland,Randers FC,2,1,,,,,,
 FIN,29/09/2025,17:00,HJK,Ilves,2,2,,,,,,
 MEX,29/09/2025,00:00,Queretaro,Tigres UANL,0,2,,,,,,
@@ -3878,20 +3878,20 @@ SWE,29/09/2025,18:10,Oster,Goteborg,0,2,,,,,,
 USA,29/09/2025,00:00,FC Cincinnati,Orlando City,1,1,,,,,,
 ARG,30/09/2025,00:00,Velez Sarsfield,Atl. Tucuman,3,1,,,,,,
 ARG,30/09/2025,23:00,Newells Old Boys,Estudiantes L.P.,1,1,,,,,,
-BRA,30/09/2025,00:00,Sao Paulo,Ceara,0,1,,,,,,
+BRA,30/09/2025,00:00,Sao Paulo,Ceara,0,1,2,6,15,7,7,3
 BRA,01/10/2025,01:30,Atletico-MG,Juventude,0,0,,,,,,
-BRA,01/10/2025,23:00,Mirassol,Bragantino,1,1,,,,,,
-BRA,01/10/2025,23:00,Palmeiras,Vasco,3,0,,,,,,
-BRA,01/10/2025,23:00,Sport Recife,Fluminense,2,2,,,,,,
-BRA,01/10/2025,23:30,Internacional,Corinthians,1,1,,,,,,
+BRA,01/10/2025,23:00,Mirassol,Bragantino,1,1,5,4,14,13,12,5
+BRA,01/10/2025,23:00,Palmeiras,Vasco,3,0,6,3,11,9,1,3
+BRA,01/10/2025,23:00,Sport Recife,Fluminense,2,2,4,5,12,11,3,1
+BRA,01/10/2025,23:30,Internacional,Corinthians,1,1,4,2,10,5,3,4
 NOR,01/10/2025,18:00,KFUM Oslo,Fredrikstad,2,1,,,,,,
 USA,01/10/2025,00:30,Inter Miami,Chicago Fire,3,5,,,,,,
-BRA,02/10/2025,01:30,Botafogo RJ,Bahia,2,1,,,,,,
-BRA,02/10/2025,01:30,Santos,Gremio,1,1,,,,,,
-BRA,02/10/2025,23:00,Vitoria,Ceara,1,0,,,,,,
-BRA,02/10/2025,23:30,Fortaleza,Sao Paulo,0,2,,,,,,
+BRA,02/10/2025,01:30,Botafogo RJ,Bahia,2,1,7,2,15,10,6,4
+BRA,02/10/2025,01:30,Santos,Gremio,1,1,7,1,24,4,10,0
+BRA,02/10/2025,23:00,Vitoria,Ceara,1,0,3,3,9,13,6,3
+BRA,02/10/2025,23:30,Fortaleza,Sao Paulo,0,2,5,3,24,8,8,6
 ARG,03/10/2025,23:00,Tigre,Defensa y Justicia,1,1,,,,,,
-BRA,03/10/2025,00:30,Flamengo RJ,Cruzeiro,0,0,,,,,,
+BRA,03/10/2025,00:30,Flamengo RJ,Cruzeiro,0,0,2,5,15,11,4,2
 DEN,03/10/2025,18:00,Odense,Sonderjyske,1,1,,,,,,
 FIN,03/10/2025,16:00,Jaro,Haka,2,1,,,,,,
 FIN,03/10/2025,17:00,HJK,Gnistan,2,3,,,,,,
@@ -3908,9 +3908,9 @@ ARG,04/10/2025,23:00,Huracan,Banfield,1,0,,,,,,
 AUT,04/10/2025,16:00,Austria Vienna,BW Linz,0,1,,,,,,
 AUT,04/10/2025,16:00,Grazer AK,Wolfsberger AC,1,3,,,,,,
 AUT,04/10/2025,16:00,Ried,Tirol,2,0,,,,,,
-BRA,04/10/2025,22:30,Bragantino,Gremio,1,0,,,,,,
+BRA,04/10/2025,22:30,Bragantino,Gremio,1,0,7,1,28,5,6,2
 BRA,04/10/2025,22:30,Fluminense,Atletico-MG,3,0,,,,,,
-BRA,04/10/2025,22:30,Internacional,Botafogo RJ,2,0,,,,,,
+BRA,04/10/2025,22:30,Internacional,Botafogo RJ,2,0,7,3,15,14,6,4
 CHN,04/10/2025,12:00,Meizhou Hakka,Qingdao Hainiu,1,0,,,,,,
 CHN,04/10/2025,12:35,Dalian Yingbo,Qingdao West Coast,0,2,,,,,,
 CHN,04/10/2025,12:35,Shandong Taishan,Yunnan Yukun,1,1,,,,,,
@@ -3959,11 +3959,11 @@ ARG,05/10/2025,23:00,Boca Juniors,Newells Old Boys,5,0,,,,,,
 AUT,05/10/2025,13:30,Altach,Sturm Graz,0,2,,,,,,
 AUT,05/10/2025,13:30,LASK,Hartberg,3,3,,,,,,
 AUT,05/10/2025,16:00,Salzburg,SK Rapid,2,1,,,,,,
-BRA,05/10/2025,01:00,Corinthians,Mirassol,3,0,,,,,,
-BRA,05/10/2025,20:00,Sao Paulo,Palmeiras,2,3,,,,,,
-BRA,05/10/2025,20:00,Vasco,Vitoria,4,3,,,,,,
-BRA,05/10/2025,22:30,Bahia,Flamengo RJ,1,0,,,,,,
-BRA,05/10/2025,22:30,Juventude,Fortaleza,1,2,,,,,,
+BRA,05/10/2025,01:00,Corinthians,Mirassol,3,0,3,0,10,20,2,6
+BRA,05/10/2025,20:00,Sao Paulo,Palmeiras,2,3,5,7,12,14,4,7
+BRA,05/10/2025,20:00,Vasco,Vitoria,4,3,7,3,13,7,5,0
+BRA,05/10/2025,22:30,Bahia,Flamengo RJ,1,0,3,3,11,8,3,1
+BRA,05/10/2025,22:30,Juventude,Fortaleza,1,2,7,3,16,8,8,1
 DEN,05/10/2025,13:00,Randers FC,Viborg,2,1,,,,,,
 DEN,05/10/2025,13:00,Vejle,Nordsjaelland,0,3,,,,,,
 DEN,05/10/2025,15:00,Aarhus,Silkeborg,3,1,,,,,,
@@ -4012,8 +4012,8 @@ USA,05/10/2025,03:30,Seattle Sounders,Portland Timbers,1,0,,,,,,
 USA,05/10/2025,23:00,Vancouver Whitecaps,San Jose Earthquakes,4,1,,,,,,
 ARG,06/10/2025,01:15,Rosario Central,River Plate,2,1,,,,,,
 ARG,06/10/2025,23:00,Dep. Riestra,Velez Sarsfield,2,2,,,,,,
-BRA,06/10/2025,00:30,Ceara,Santos,3,0,,,,,,
-BRA,06/10/2025,00:30,Cruzeiro,Sport Recife,1,1,,,,,,
+BRA,06/10/2025,00:30,Ceara,Santos,3,0,5,5,11,17,2,7
+BRA,06/10/2025,00:30,Cruzeiro,Sport Recife,1,1,7,5,28,17,10,3
 MEX,06/10/2025,02:00,UNAM Pumas,Guadalajara Chivas,1,2,,,,,,
 MEX,06/10/2025,04:05,Club Tijuana,Monterrey,2,2,,,,,,
 ROM,06/10/2025,15:30,Otelul,Metaloglobus Bucharest,4,0,,,,,,
@@ -4021,7 +4021,7 @@ ROM,06/10/2025,18:30,FC Botosani,UTA Arad,2,1,,,,,,
 USA,06/10/2025,02:00,Los Angeles FC,Atlanta Utd,1,0,,,,,,
 ARG,07/10/2025,01:00,Racing Club,Ind. Rivadavia,0,0,,,,,,
 BRA,08/10/2025,23:00,Atletico-MG,Sport Recife,3,1,,,,,,
-BRA,09/10/2025,01:00,Mirassol,Fluminense,2,1,,,,,,
+BRA,09/10/2025,01:00,Mirassol,Fluminense,2,1,6,3,11,12,5,5
 USA,09/10/2025,03:30,Los Angeles FC,Toronto FC,2,0,,,,,,
 ARG,10/10/2025,18:30,San Lorenzo,San Martin S.J.,0,1,,,,,,
 ARG,10/10/2025,20:15,Defensa y Justicia,Argentinos Jrs,1,0,,,,,,
@@ -4030,7 +4030,7 @@ ARG,10/10/2025,22:30,Newells Old Boys,Tigre,1,1,,,,,,
 IRL,10/10/2025,20:00,Shamrock Rovers,Shelbourne,0,1,,,,,,
 ARG,11/10/2025,20:00,Gimnasia L.P.,Talleres Cordoba,1,2,,,,,,
 ARG,11/10/2025,22:00,Banfield,Racing Club,1,3,,,,,,
-BRA,11/10/2025,23:00,Palmeiras,Juventude,4,1,,,,,,
+BRA,11/10/2025,23:00,Palmeiras,Juventude,4,1,10,1,19,8,6,0
 ARG,12/10/2025,02:15,Belgrano,Estudiantes L.P.,1,1,,,,,,
 ARG,12/10/2025,02:15,Velez Sarsfield,Rosario Central,1,2,,,,,,
 ARG,12/10/2025,18:30,Aldosivi,Huracan,2,0,,,,,,
@@ -4045,19 +4045,19 @@ ARG,13/10/2025,01:15,Independiente,Lanus,0,2,,,,,,
 ARG,13/10/2025,22:30,Platense,Dep. Riestra,1,1,,,,,,
 IRL,13/10/2025,19:45,Cork City,Shelbourne,1,2,,,,,,
 USA,13/10/2025,00:00,Austin FC,Los Angeles FC,1,0,,,,,,
-BRA,15/10/2025,23:00,Palmeiras,Bragantino,5,1,,,,,,
-BRA,15/10/2025,23:30,Botafogo RJ,Flamengo RJ,0,3,,,,,,
+BRA,15/10/2025,23:00,Palmeiras,Bragantino,5,1,12,2,26,6,8,3
+BRA,15/10/2025,23:30,Botafogo RJ,Flamengo RJ,0,3,5,5,16,11,3,2
 BRA,16/10/2025,00:00,Mirassol,Internacional,3,1,,,,,,
-BRA,16/10/2025,00:00,Sport Recife,Ceara,1,1,,,,,,
+BRA,16/10/2025,00:00,Sport Recife,Ceara,1,1,6,8,17,15,5,4
 BRA,16/10/2025,01:30,Atletico-MG,Cruzeiro,1,1,,,,,,
-BRA,16/10/2025,01:30,Fortaleza,Vasco,0,2,,,,,,
-BRA,16/10/2025,01:30,Santos,Corinthians,3,1,,,,,,
-BRA,16/10/2025,23:00,Gremio,Sao Paulo,2,0,,,,,,
+BRA,16/10/2025,01:30,Fortaleza,Vasco,0,2,9,3,27,6,10,2
+BRA,16/10/2025,01:30,Santos,Corinthians,3,1,5,1,19,5,5,4
+BRA,16/10/2025,23:00,Gremio,Sao Paulo,2,0,7,1,18,14,5,3
 FIN,16/10/2025,16:00,Ilves,KuPS,1,1,,,,,,
 ROM,16/10/2025,18:30,Csikszereda M. Ciuc,CFR Cluj,2,2,,,,,,
 ARG,17/10/2025,23:00,Racing Club,Aldosivi,1,0,,,,,,
-BRA,17/10/2025,01:30,Fluminense,Juventude,1,0,,,,,,
-BRA,17/10/2025,01:30,Vitoria,Bahia,2,1,,,,,,
+BRA,17/10/2025,01:30,Fluminense,Juventude,1,0,1,1,13,9,8,2
+BRA,17/10/2025,01:30,Vitoria,Bahia,2,1,5,6,9,11,4,3
 CHN,17/10/2025,11:00,Qingdao Hainiu,Shanghai Port,3,4,,,,,,
 CHN,17/10/2025,12:35,Chengdu Rongcheng,Meizhou Hakka,3,1,,,,,,
 CHN,17/10/2025,13:00,Qingdao West Coast,Shanghai Shenhua,1,2,,,,,,
@@ -4131,11 +4131,11 @@ ARG,19/10/2025,22:00,San Martin S.J.,Independiente,1,0,,,,,,
 AUT,19/10/2025,13:30,BW Linz,Sturm Graz,3,4,,,,,,
 AUT,19/10/2025,13:30,Salzburg,Altach,2,2,,,,,,
 AUT,19/10/2025,16:00,SK Rapid,LASK,0,2,,,,,,
-BRA,19/10/2025,01:00,Cruzeiro,Fortaleza,1,0,,,,,,
-BRA,19/10/2025,20:00,Flamengo RJ,Palmeiras,3,2,,,,,,
-BRA,19/10/2025,22:30,Ceara,Botafogo RJ,0,2,,,,,,
-BRA,19/10/2025,22:30,Internacional,Sport Recife,2,0,,,,,,
-BRA,19/10/2025,22:30,Mirassol,Sao Paulo,3,0,,,,,,
+BRA,19/10/2025,01:00,Cruzeiro,Fortaleza,1,0,4,4,10,18,3,6
+BRA,19/10/2025,20:00,Flamengo RJ,Palmeiras,3,2,4,9,8,20,1,8
+BRA,19/10/2025,22:30,Ceara,Botafogo RJ,0,2,3,4,21,10,9,5
+BRA,19/10/2025,22:30,Internacional,Sport Recife,2,0,5,2,13,13,3,6
+BRA,19/10/2025,22:30,Mirassol,Sao Paulo,3,0,9,3,12,10,3,7
 CHN,19/10/2025,08:30,Dalian Yingbo,Wuhan Three Towns,0,0,,,,,,
 CHN,19/10/2025,12:35,Henan Songshan Longmen,Changchun Yatai,2,0,,,,,,
 DEN,19/10/2025,13:00,Nordsjaelland,Randers FC,1,0,,,,,,
@@ -4181,9 +4181,9 @@ USA,19/10/2025,02:00,St. Louis City,Real Salt Lake,2,2,,,,,,
 USA,19/10/2025,02:00,Vancouver Whitecaps,FC Dallas,1,2,,,,,,
 ARG,20/10/2025,23:00,Dep. Riestra,Instituto,1,0,,,,,,
 ARG,20/10/2025,23:00,Tigre,Barracas Central,2,2,,,,,,
-BRA,20/10/2025,00:30,Bahia,Gremio,4,0,,,,,,
-BRA,20/10/2025,23:00,Juventude,Bragantino,1,0,,,,,,
-BRA,20/10/2025,23:30,Vasco,Fluminense,2,0,,,,,,
+BRA,20/10/2025,00:30,Bahia,Gremio,4,0,10,1,23,13,11,5
+BRA,20/10/2025,23:00,Juventude,Bragantino,1,0,3,1,19,9,4,2
+BRA,20/10/2025,23:30,Vasco,Fluminense,2,0,5,4,11,12,1,4
 DEN,20/10/2025,18:00,Sonderjyske,Fredericia,3,0,,,,,,
 IRL,20/10/2025,19:45,Bohemians,St. Patricks,0,0,,,,,,
 POL,20/10/2025,18:00,Wisla Plock,Termalica B-B.,3,1,,,,,,
@@ -4193,9 +4193,9 @@ SWE,20/10/2025,18:00,Degerfors,Halmstad,0,1,,,,,,
 SWE,20/10/2025,18:10,Goteborg,Mjallby,0,2,,,,,,
 ARG,21/10/2025,01:15,Atl. Tucuman,San Lorenzo,1,2,,,,,,
 ARG,21/10/2025,23:15,Union de Santa Fe,Defensa y Justicia,3,0,,,,,,
-BRA,21/10/2025,01:30,Santos,Vitoria,0,1,,,,,,
+BRA,21/10/2025,01:30,Santos,Vitoria,0,1,4,2,13,10,3,3
 ARG,22/10/2025,23:30,Huracan,Central Cordoba,0,1,,,,,,
-BRA,22/10/2025,23:00,Bahia,Internacional,1,0,,,,,,
+BRA,22/10/2025,23:00,Bahia,Internacional,1,0,7,2,18,9,6,5
 FIN,22/10/2025,16:00,Inter Turku,Gnistan,2,1,,,,,,
 FIN,22/10/2025,17:00,HJK,SJK,3,4,,,,,,
 MEX,22/10/2025,02:00,Club America,Puebla,2,1,,,,,,
@@ -4224,10 +4224,10 @@ AUT,25/10/2025,16:00,Altach,Hartberg,2,2,,,,,,
 AUT,25/10/2025,16:00,LASK,Grazer AK,1,0,,,,,,
 AUT,25/10/2025,16:00,Tirol,BW Linz,2,0,,,,,,
 BRA,25/10/2025,20:00,Atletico-MG,Ceara,1,0,,,,,,
-BRA,25/10/2025,20:00,Vitoria,Corinthians,0,1,,,,,,
-BRA,25/10/2025,21:30,Fluminense,Internacional,1,0,,,,,,
-BRA,25/10/2025,22:30,Sport Recife,Mirassol,1,2,,,,,,
-BRA,25/10/2025,23:30,Fortaleza,Flamengo RJ,1,0,,,,,,
+BRA,25/10/2025,20:00,Vitoria,Corinthians,0,1,2,5,11,11,5,6
+BRA,25/10/2025,21:30,Fluminense,Internacional,1,0,7,0,21,8,6,3
+BRA,25/10/2025,22:30,Sport Recife,Mirassol,1,2,3,5,11,14,7,1
+BRA,25/10/2025,23:30,Fortaleza,Flamengo RJ,1,0,2,3,5,18,5,11
 CHN,25/10/2025,08:30,Tianjin Jinmen Tiger,Changchun Yatai,2,2,,,,,,
 CHN,25/10/2025,12:00,Henan Songshan Longmen,Zhejiang Professional,2,2,,,,,,
 FIN,25/10/2025,15:00,Gnistan,Ilves,1,3,,,,,,
@@ -4261,11 +4261,11 @@ USA,25/10/2025,01:00,Inter Miami,Nashville SC,3,1,,,,,,
 AUT,26/10/2025,13:30,Ried,SK Rapid,0,2,,,,,,
 AUT,26/10/2025,13:30,Sturm Graz,Wolfsberger AC,1,3,,,,,,
 AUT,26/10/2025,16:00,Austria Vienna,Salzburg,0,3,,,,,,
-BRA,26/10/2025,01:30,Sao Paulo,Bahia,2,0,,,,,,
-BRA,26/10/2025,19:00,Botafogo RJ,Santos,2,2,,,,,,
-BRA,26/10/2025,19:00,Gremio,Juventude,3,1,,,,,,
-BRA,26/10/2025,21:30,Bragantino,Vasco,0,3,,,,,,
-BRA,26/10/2025,23:30,Palmeiras,Cruzeiro,0,0,,,,,,
+BRA,26/10/2025,01:30,Sao Paulo,Bahia,2,0,5,3,14,9,5,4
+BRA,26/10/2025,19:00,Botafogo RJ,Santos,2,2,9,7,18,9,6,6
+BRA,26/10/2025,19:00,Gremio,Juventude,3,1,7,4,20,9,4,3
+BRA,26/10/2025,21:30,Bragantino,Vasco,0,3,1,5,11,8,5,3
+BRA,26/10/2025,23:30,Palmeiras,Cruzeiro,0,0,4,4,13,10,4,8
 CHN,26/10/2025,07:30,Shandong Taishan,Shanghai Port,3,1,,,,,,
 CHN,26/10/2025,10:30,Qingdao West Coast,Chengdu Rongcheng,2,2,,,,,,
 CHN,26/10/2025,11:35,Beijing Guoan,Qingdao Hainiu,2,4,,,,,,
@@ -4326,7 +4326,7 @@ SUI,28/10/2025,19:30,Sion,St. Gallen,3,2,,,,,,
 SUI,28/10/2025,19:30,Thun,Winterthur,3,0,,,,,,
 USA,28/10/2025,01:00,Minnesota United,Seattle Sounders,0,0,,,,,,
 USA,28/10/2025,22:45,Charlotte,New York City,0,1,,,,,,
-BRA,29/10/2025,22:00,Fluminense,Ceara,1,0,,,,,,
+BRA,29/10/2025,22:00,Fluminense,Ceara,1,0,5,0,12,6,9,3
 NOR,29/10/2025,18:00,Brann,Bodo/Glimt,1,2,,,,,,
 NOR,29/10/2025,20:00,Rosenborg,Sandefjord,1,1,,,,,,
 SUI,29/10/2025,19:30,Basel,Zurich,2,0,,,,,,
@@ -4354,9 +4354,9 @@ ARG,01/11/2025,23:00,Independiente,Atl. Tucuman,3,0,,,,,,
 AUT,01/11/2025,16:00,BW Linz,LASK,0,1,,,,,,
 AUT,01/11/2025,16:00,Grazer AK,Altach,3,1,,,,,,
 AUT,01/11/2025,16:00,Hartberg,Austria Vienna,2,1,,,,,,
-BRA,01/11/2025,19:00,Cruzeiro,Vitoria,3,1,,,,,,
-BRA,01/11/2025,19:00,Santos,Fortaleza,1,1,,,,,,
-BRA,01/11/2025,21:00,Mirassol,Botafogo RJ,0,0,,,,,,
+BRA,01/11/2025,19:00,Cruzeiro,Vitoria,3,1,10,7,13,10,5,3
+BRA,01/11/2025,19:00,Santos,Fortaleza,1,1,4,8,15,13,7,4
+BRA,01/11/2025,21:00,Mirassol,Botafogo RJ,0,0,1,1,10,10,7,2
 CHN,01/11/2025,07:30,Changchun Yatai,Beijing Guoan,0,4,,,,,,
 CHN,01/11/2025,07:30,Shandong Taishan,Tianjin Jinmen Tiger,2,1,,,,,,
 CHN,01/11/2025,11:35,Meizhou Hakka,Dalian Yingbo,2,2,,,,,,
@@ -4392,13 +4392,13 @@ ARG,02/11/2025,23:30,River Plate,Gimnasia L.P.,0,1,,,,,,
 AUT,02/11/2025,13:30,Salzburg,Ried,4,1,,,,,,
 AUT,02/11/2025,13:30,Wolfsberger AC,Tirol,0,0,,,,,,
 AUT,02/11/2025,16:00,SK Rapid,Sturm Graz,2,1,,,,,,
-BRA,02/11/2025,00:00,Flamengo RJ,Sport Recife,3,0,,,,,,
-BRA,02/11/2025,19:00,Bahia,Bragantino,2,1,,,,,,
-BRA,02/11/2025,19:00,Ceara,Fluminense,2,0,,,,,,
-BRA,02/11/2025,19:00,Corinthians,Gremio,2,0,,,,,,
+BRA,02/11/2025,00:00,Flamengo RJ,Sport Recife,3,0,10,2,24,4,9,8
+BRA,02/11/2025,19:00,Bahia,Bragantino,2,1,6,3,17,7,4,3
+BRA,02/11/2025,19:00,Ceara,Fluminense,2,0,5,3,14,4,4,5
+BRA,02/11/2025,19:00,Corinthians,Gremio,2,0,4,3,13,14,6,8
 BRA,02/11/2025,21:30,Internacional,Atletico-MG,0,0,,,,,,
-BRA,02/11/2025,21:30,Juventude,Palmeiras,0,2,,,,,,
-BRA,02/11/2025,23:30,Vasco,Sao Paulo,0,2,,,,,,
+BRA,02/11/2025,21:30,Juventude,Palmeiras,0,2,10,5,12,14,4,1
+BRA,02/11/2025,23:30,Vasco,Sao Paulo,0,2,8,6,24,11,6,5
 CHN,02/11/2025,07:30,Qingdao Hainiu,Wuhan Three Towns,1,0,,,,,,
 CHN,02/11/2025,11:35,Yunnan Yukun,Qingdao West Coast,1,0,,,,,,
 DEN,02/11/2025,13:00,Viborg,Randers FC,3,2,,,,,,
@@ -4453,16 +4453,16 @@ USA,03/11/2025,01:45,Austin FC,Los Angeles FC,1,4,,,,,,
 ARG,04/11/2025,00:15,Banfield,Lanus,2,1,,,,,,
 ARG,04/11/2025,00:15,Belgrano,Tigre,0,0,,,,,,
 USA,04/11/2025,03:45,Seattle Sounders,Minnesota United,4,2,,,,,,
-BRA,05/11/2025,22:00,Bragantino,Corinthians,2,1,,,,,,
-BRA,05/11/2025,22:00,Sport Recife,Juventude,0,2,,,,,,
-BRA,05/11/2025,22:00,Vitoria,Internacional,1,0,,,,,,
+BRA,05/11/2025,22:00,Bragantino,Corinthians,2,1,6,4,19,8,6,1
+BRA,05/11/2025,22:00,Sport Recife,Juventude,0,2,2,4,14,7,4,5
+BRA,05/11/2025,22:00,Vitoria,Internacional,1,0,3,4,11,9,4,4
 BRA,05/11/2025,22:30,Botafogo RJ,Vasco,3,0,,,,,,
 BRA,05/11/2025,23:00,Atletico-MG,Bahia,3,0,,,,,,
-BRA,05/11/2025,23:00,Gremio,Cruzeiro,0,1,,,,,,
-BRA,06/11/2025,00:30,Sao Paulo,Flamengo RJ,2,2,,,,,,
-BRA,06/11/2025,22:30,Fluminense,Mirassol,1,0,,,,,,
-BRA,06/11/2025,23:00,Ceara,Fortaleza,1,1,,,,,,
-BRA,07/11/2025,00:30,Palmeiras,Santos,2,0,,,,,,
+BRA,05/11/2025,23:00,Gremio,Cruzeiro,0,1,6,6,17,9,5,6
+BRA,06/11/2025,00:30,Sao Paulo,Flamengo RJ,2,2,4,2,15,15,3,5
+BRA,06/11/2025,22:30,Fluminense,Mirassol,1,0,4,2,16,10,4,3
+BRA,06/11/2025,23:00,Ceara,Fortaleza,1,1,3,4,13,7,5,4
+BRA,07/11/2025,00:30,Palmeiras,Santos,2,0,14,3,31,9,13,5
 DEN,07/11/2025,18:00,Odense,Silkeborg,1,1,,,,,,
 POL,07/11/2025,17:00,Radomiak Radom,Cracovia,3,0,,,,,,
 POL,07/11/2025,19:30,Zaglebie,Gornik Zabrze,2,0,,,,,,
@@ -4476,8 +4476,8 @@ AUT,08/11/2025,16:00,Austria Vienna,Grazer AK,2,1,,,,,,
 AUT,08/11/2025,16:00,Ried,BW Linz,2,1,,,,,,
 AUT,08/11/2025,16:00,Wolfsberger AC,Hartberg,1,2,,,,,,
 BRA,08/11/2025,19:00,Sport Recife,Atletico-MG,2,4,,,,,,
-BRA,08/11/2025,21:00,Vasco,Juventude,1,3,,,,,,
-BRA,08/11/2025,21:30,Internacional,Bahia,2,2,,,,,,
+BRA,08/11/2025,21:00,Vasco,Juventude,1,3,4,5,14,10,7,1
+BRA,08/11/2025,21:30,Internacional,Bahia,2,2,6,4,16,16,6,5
 JAP,08/11/2025,05:00,Kashima Antlers,Yokohama FC,2,1,,,,,,
 JAP,08/11/2025,05:00,Verdy,Avispa Fukuoka,0,0,,,,,,
 JAP,08/11/2025,06:00,Kawasaki Frontale,Okayama,1,1,,,,,,
@@ -4514,13 +4514,13 @@ ARG,09/11/2025,22:20,Sarmiento Junin,Instituto,2,1,,,,,,
 AUT,09/11/2025,13:30,LASK,Altach,1,0,,,,,,
 AUT,09/11/2025,13:30,Tirol,SK Rapid,1,1,,,,,,
 AUT,09/11/2025,16:00,Sturm Graz,Salzburg,1,1,,,,,,
-BRA,09/11/2025,00:00,Sao Paulo,Bragantino,0,1,,,,,,
-BRA,09/11/2025,19:00,Corinthians,Ceara,0,1,,,,,,
-BRA,09/11/2025,19:00,Cruzeiro,Fluminense,0,0,,,,,,
-BRA,09/11/2025,19:00,Vitoria,Botafogo RJ,0,0,,,,,,
-BRA,09/11/2025,21:30,Flamengo RJ,Santos,3,2,,,,,,
-BRA,09/11/2025,23:30,Fortaleza,Gremio,2,2,,,,,,
-BRA,09/11/2025,23:30,Mirassol,Palmeiras,2,1,,,,,,
+BRA,09/11/2025,00:00,Sao Paulo,Bragantino,0,1,3,2,12,9,7,1
+BRA,09/11/2025,19:00,Corinthians,Ceara,0,1,5,4,16,7,9,4
+BRA,09/11/2025,19:00,Cruzeiro,Fluminense,0,0,5,3,15,8,5,1
+BRA,09/11/2025,19:00,Vitoria,Botafogo RJ,0,0,0,3,10,11,6,7
+BRA,09/11/2025,21:30,Flamengo RJ,Santos,3,2,4,4,14,18,11,3
+BRA,09/11/2025,23:30,Fortaleza,Gremio,2,2,9,6,22,21,7,5
+BRA,09/11/2025,23:30,Mirassol,Palmeiras,2,1,8,6,17,15,8,8
 DEN,09/11/2025,13:00,Fredericia,Viborg,0,3,,,,,,
 DEN,09/11/2025,13:00,Vejle,FC Copenhagen,2,0,,,,,,
 DEN,09/11/2025,15:00,Randers FC,Midtjylland,0,2,,,,,,
@@ -4579,7 +4579,7 @@ ARG,14/11/2025,23:00,Lanus,Atl. Tucuman,3,1,,,,,,
 ARG,15/11/2025,20:00,Aldosivi,San Martin S.J.,4,2,,,,,,
 ARG,15/11/2025,20:00,Godoy Cruz,Dep. Riestra,1,1,,,,,,
 ARG,15/11/2025,22:30,San Lorenzo,Sarmiento Junin,1,1,,,,,,
-BRA,15/11/2025,21:30,Sport Recife,Flamengo RJ,1,5,,,,,,
+BRA,15/11/2025,21:30,Sport Recife,Flamengo RJ,1,5,2,13,7,36,4,15
 ARG,16/11/2025,00:30,Independiente,Rosario Central,1,0,,,,,,
 ARG,16/11/2025,20:00,Instituto,Talleres Cordoba,0,0,,,,,,
 ARG,16/11/2025,20:00,Velez Sarsfield,River Plate,0,0,,,,,,
@@ -4587,21 +4587,21 @@ ARG,16/11/2025,23:15,Boca Juniors,Tigre,2,0,,,,,,
 ARG,16/11/2025,23:15,Central Cordoba,Banfield,1,1,,,,,,
 ARG,16/11/2025,23:15,Estudiantes L.P.,Argentinos Jrs,1,2,,,,,,
 ARG,16/11/2025,23:15,Newells Old Boys,Racing Club,0,1,,,,,,
-BRA,16/11/2025,00:00,Santos,Palmeiras,1,0,,,,,,
+BRA,16/11/2025,00:00,Santos,Palmeiras,1,0,5,4,17,11,8,5
 BRA,16/11/2025,22:00,Bragantino,Atletico-MG,2,0,,,,,,
 ARG,17/11/2025,20:00,Barracas Central,Huracan,1,1,,,,,,
 ARG,17/11/2025,20:00,Belgrano,Union de Santa Fe,0,0,,,,,,
 ARG,17/11/2025,20:00,Defensa y Justicia,Ind. Rivadavia,0,2,,,,,,
 ARG,17/11/2025,22:30,Platense,Gimnasia L.P.,0,3,,,,,,
-BRA,18/11/2025,23:30,Botafogo RJ,Sport Recife,3,2,,,,,,
-BRA,19/11/2025,22:30,Palmeiras,Vitoria,0,0,,,,,,
-BRA,20/11/2025,00:30,Fluminense,Flamengo RJ,2,1,,,,,,
-BRA,20/11/2025,00:30,Gremio,Vasco,2,0,,,,,,
-BRA,20/11/2025,00:30,Santos,Mirassol,1,1,,,,,,
-BRA,20/11/2025,19:00,Juventude,Cruzeiro,3,3,,,,,,
-BRA,20/11/2025,21:00,Bahia,Fortaleza,2,3,,,,,,
-BRA,20/11/2025,22:30,Corinthians,Sao Paulo,3,1,,,,,,
-BRA,21/11/2025,00:30,Ceara,Internacional,1,2,,,,,,
+BRA,18/11/2025,23:30,Botafogo RJ,Sport Recife,3,2,9,4,27,15,7,5
+BRA,19/11/2025,22:30,Palmeiras,Vitoria,0,0,9,0,21,4,6,3
+BRA,20/11/2025,00:30,Fluminense,Flamengo RJ,2,1,3,4,9,13,3,5
+BRA,20/11/2025,00:30,Gremio,Vasco,2,0,9,2,24,5,5,3
+BRA,20/11/2025,00:30,Santos,Mirassol,1,1,6,2,17,16,5,7
+BRA,20/11/2025,19:00,Juventude,Cruzeiro,3,3,7,7,12,17,3,9
+BRA,20/11/2025,21:00,Bahia,Fortaleza,2,3,8,5,24,11,10,2
+BRA,20/11/2025,22:30,Corinthians,Sao Paulo,3,1,4,2,13,6,4,5
+BRA,21/11/2025,00:30,Ceara,Internacional,1,2,3,6,10,16,3,5
 DEN,21/11/2025,18:00,Silkeborg,Aarhus,0,2,,,,,,
 MEX,21/11/2025,01:00,Pachuca,UNAM Pumas,3,1,,,,,,
 MEX,21/11/2025,03:00,Club Tijuana,Juarez,3,1,,,,,,
@@ -4615,7 +4615,7 @@ ARG,22/11/2025,23:00,Velez Sarsfield,Argentinos Jrs,0,2,,,,,,
 AUT,22/11/2025,16:00,Altach,Wolfsberger AC,3,1,,,,,,
 AUT,22/11/2025,16:00,BW Linz,Austria Vienna,2,3,,,,,,
 AUT,22/11/2025,16:00,Hartberg,Ried,2,0,,,,,,
-BRA,22/11/2025,22:30,Botafogo RJ,Gremio,3,2,,,,,,
+BRA,22/11/2025,22:30,Botafogo RJ,Gremio,3,2,7,5,16,11,7,1
 CHN,22/11/2025,07:30,Beijing Guoan,Meizhou Hakka,5,1,,,,,,
 CHN,22/11/2025,07:30,Dalian Yingbo,Shanghai Port,0,1,,,,,,
 CHN,22/11/2025,07:30,Henan Songshan Longmen,Yunnan Yukun,1,1,,,,,,
@@ -4645,12 +4645,12 @@ ARG,23/11/2025,23:00,Boca Juniors,Talleres Cordoba,2,0,,,,,,
 AUT,23/11/2025,13:30,Salzburg,Tirol,2,3,,,,,,
 AUT,23/11/2025,13:30,Sturm Graz,LASK,1,3,,,,,,
 AUT,23/11/2025,16:00,SK Rapid,Grazer AK,1,2,,,,,,
-BRA,23/11/2025,00:30,Flamengo RJ,Bragantino,3,0,,,,,,
-BRA,23/11/2025,00:30,Palmeiras,Fluminense,0,0,,,,,,
-BRA,23/11/2025,19:00,Bahia,Vasco,1,0,,,,,,
-BRA,23/11/2025,19:00,Sao Paulo,Juventude,2,1,,,,,,
-BRA,23/11/2025,21:30,Sport Recife,Vitoria,1,3,,,,,,
-BRA,23/11/2025,23:30,Cruzeiro,Corinthians,3,0,,,,,,
+BRA,23/11/2025,00:30,Flamengo RJ,Bragantino,3,0,9,1,23,5,4,6
+BRA,23/11/2025,00:30,Palmeiras,Fluminense,0,0,2,4,14,18,7,6
+BRA,23/11/2025,19:00,Bahia,Vasco,1,0,4,1,19,7,11,1
+BRA,23/11/2025,19:00,Sao Paulo,Juventude,2,1,5,5,8,14,3,8
+BRA,23/11/2025,21:30,Sport Recife,Vitoria,1,3,1,5,11,14,8,2
+BRA,23/11/2025,23:30,Cruzeiro,Corinthians,3,0,6,0,16,4,9,3
 DEN,23/11/2025,11:00,FC Copenhagen,Brondby,1,0,,,,,,
 DEN,23/11/2025,13:00,Viborg,Vejle,5,2,,,,,,
 DEN,23/11/2025,15:00,Nordsjaelland,Fredericia,5,0,,,,,,
@@ -4673,26 +4673,26 @@ USA,23/11/2025,02:30,Vancouver Whitecaps,Los Angeles FC,2,2,,,,,,
 USA,23/11/2025,22:00,FC Cincinnati,Inter Miami,0,4,,,,,,
 ARG,24/11/2025,20:00,Dep. Riestra,Barracas Central,0,0,,,,,,
 ARG,24/11/2025,22:15,Racing Club,River Plate,3,2,,,,,,
-BRA,24/11/2025,22:00,Mirassol,Ceara,3,0,,,,,,
+BRA,24/11/2025,22:00,Mirassol,Ceara,3,0,5,2,7,14,6,12
 DEN,24/11/2025,18:00,Randers FC,Odense,0,0,,,,,,
 POL,24/11/2025,18:00,Pogon Szczecin,Zaglebie,5,1,,,,,,
 ROM,24/11/2025,15:30,Metaloglobus Bucharest,FC Hermannstadt,1,1,,,,,,
 ROM,24/11/2025,18:30,FC Botosani,Din. Bucuresti,1,1,,,,,,
 USA,24/11/2025,00:45,Philadelphia Union,New York City,0,1,,,,,,
 ARG,25/11/2025,01:00,Union de Santa Fe,Gimnasia L.P.,1,2,,,,,,
-BRA,25/11/2025,00:00,Internacional,Santos,1,1,,,,,,
+BRA,25/11/2025,00:00,Internacional,Santos,1,1,4,2,24,4,5,0
 USA,25/11/2025,03:00,San Diego FC,Minnesota United,1,0,,,,,,
 BRA,26/11/2025,00:30,Atletico-MG,Flamengo RJ,1,1,,,,,,
-BRA,26/11/2025,00:30,Gremio,Palmeiras,3,2,,,,,,
-BRA,26/11/2025,22:00,Bragantino,Fortaleza,0,1,,,,,,
+BRA,26/11/2025,00:30,Gremio,Palmeiras,3,2,11,6,19,22,6,3
+BRA,26/11/2025,22:00,Bragantino,Fortaleza,0,1,3,2,18,8,8,3
 SUI,26/11/2025,18:00,Lugano,St. Gallen,1,3,,,,,,
 ARG,27/11/2025,00:30,Lanus,Tigre,0,1,,,,,,
-BRA,27/11/2025,23:30,Fluminense,Sao Paulo,6,0,,,,,,
+BRA,27/11/2025,23:30,Fluminense,Sao Paulo,6,0,11,1,16,5,3,4
 MEX,27/11/2025,01:00,Juarez,Toluca,1,2,,,,,,
 MEX,27/11/2025,03:05,Monterrey,Club America,2,0,,,,,,
 MEX,27/11/2025,05:00,Club Tijuana,Tigres UANL,3,0,,,,,,
-BRA,28/11/2025,22:00,Juventude,Bahia,1,1,,,,,,
-BRA,28/11/2025,22:30,Vasco,Internacional,5,1,,,,,,
+BRA,28/11/2025,22:00,Juventude,Bahia,1,1,8,5,17,15,7,5
+BRA,28/11/2025,22:30,Vasco,Internacional,5,1,8,5,16,14,3,4
 DEN,28/11/2025,18:00,Sonderjyske,Viborg,2,2,,,,,,
 MEX,28/11/2025,02:07,Guadalajara Chivas,Cruz Azul,0,0,,,,,,
 POL,28/11/2025,17:00,Piast Gliwice,Widzew Lodz,0,2,,,,,,
@@ -4701,8 +4701,8 @@ ROM,28/11/2025,18:30,FC Rapid Bucuresti,Csikszereda M. Ciuc,4,1,,,,,,
 AUT,29/11/2025,16:00,Austria Vienna,Tirol,0,0,,,,,,
 AUT,29/11/2025,16:00,Grazer AK,BW Linz,3,1,,,,,,
 AUT,29/11/2025,16:00,Ried,Wolfsberger AC,1,0,,,,,,
-BRA,29/11/2025,00:30,Santos,Sport Recife,3,0,,,,,,
-BRA,29/11/2025,19:00,Vitoria,Mirassol,2,0,,,,,,
+BRA,29/11/2025,00:30,Santos,Sport Recife,3,0,7,2,17,11,9,3
+BRA,29/11/2025,19:00,Vitoria,Mirassol,2,0,3,9,16,25,3,9
 MEX,29/11/2025,23:00,Club America,Monterrey,2,1,,,,,,
 POL,29/11/2025,13:45,Lechia Gdansk,Termalica B-B.,5,1,,,,,,
 POL,29/11/2025,16:30,Korona Kielce,Cracovia,0,1,,,,,,
@@ -4721,8 +4721,8 @@ ARG,30/11/2025,21:30,Boca Juniors,Argentinos Jrs,1,0,,,,,,
 AUT,30/11/2025,13:30,Altach,Salzburg,1,1,,,,,,
 AUT,30/11/2025,13:30,Hartberg,Sturm Graz,0,1,,,,,,
 AUT,30/11/2025,16:00,LASK,SK Rapid,3,0,,,,,,
-BRA,30/11/2025,00:00,Ceara,Cruzeiro,1,1,,,,,,
-BRA,30/11/2025,19:00,Corinthians,Botafogo RJ,2,2,,,,,,
+BRA,30/11/2025,00:00,Ceara,Cruzeiro,1,1,3,3,11,13,5,8
+BRA,30/11/2025,19:00,Corinthians,Botafogo RJ,2,2,6,2,14,8,7,4
 BRA,30/11/2025,21:30,Fortaleza,Atletico-MG,1,0,,,,,,
 DEN,30/11/2025,13:00,Aarhus,FC Copenhagen,2,0,,,,,,
 DEN,30/11/2025,13:00,Silkeborg,Randers FC,0,0,,,,,,
@@ -4770,17 +4770,17 @@ ROM,01/12/2025,14:00,Petrolul,Metaloglobus Bucharest,4,1,,,,,,
 ROM,01/12/2025,17:00,U. Cluj,Univ. Craiova,0,0,,,,,,
 RUS,01/12/2025,16:30,Sochi,Dynamo Makhachkala,0,0,,,,,,
 ARG,02/12/2025,00:30,Racing Club,Tigre,0,0,,,,,,
-BRA,02/12/2025,22:00,Vasco,Mirassol,0,2,,,,,,
+BRA,02/12/2025,22:00,Vasco,Mirassol,0,2,5,4,14,8,10,1
 AUT,03/12/2025,19:30,Sturm Graz,Tirol,1,3,,,,,,
-BRA,03/12/2025,00:30,Gremio,Fluminense,1,2,,,,,,
-BRA,03/12/2025,22:00,Bragantino,Vitoria,4,0,,,,,,
-BRA,03/12/2025,22:00,Fortaleza,Corinthians,2,1,,,,,,
-BRA,03/12/2025,22:30,Juventude,Santos,0,3,,,,,,
-BRA,03/12/2025,23:00,Bahia,Sport Recife,2,0,,,,,,
-BRA,03/12/2025,23:00,Sao Paulo,Internacional,3,0,,,,,,
+BRA,03/12/2025,00:30,Gremio,Fluminense,1,2,7,2,16,6,10,0
+BRA,03/12/2025,22:00,Bragantino,Vitoria,4,0,9,3,20,7,5,0
+BRA,03/12/2025,22:00,Fortaleza,Corinthians,2,1,3,7,10,20,0,7
+BRA,03/12/2025,22:30,Juventude,Santos,0,3,3,6,12,10,5,3
+BRA,03/12/2025,23:00,Bahia,Sport Recife,2,0,13,3,27,7,6,2
+BRA,03/12/2025,23:00,Sao Paulo,Internacional,3,0,7,4,12,15,4,9
 BRA,04/12/2025,00:30,Atletico-MG,Palmeiras,0,3,,,,,,
-BRA,04/12/2025,00:30,Flamengo RJ,Ceara,1,0,,,,,,
-BRA,04/12/2025,22:30,Cruzeiro,Botafogo RJ,2,2,,,,,,
+BRA,04/12/2025,00:30,Flamengo RJ,Ceara,1,0,4,1,15,1,4,3
+BRA,04/12/2025,22:30,Cruzeiro,Botafogo RJ,2,2,4,5,10,8,1,7
 MEX,04/12/2025,01:00,Cruz Azul,Tigres UANL,1,1,,,,,,
 MEX,04/12/2025,03:10,Monterrey,Toluca,1,0,,,,,,
 POL,04/12/2025,16:00,Wisla Plock,Cracovia,0,0,,,,,,
@@ -4791,7 +4791,7 @@ RUS,05/12/2025,16:00,Akhmat Grozny,Orenburg,1,0,,,,,,
 AUT,06/12/2025,16:00,BW Linz,Salzburg,0,2,,,,,,
 AUT,06/12/2025,16:00,Hartberg,LASK,2,2,,,,,,
 AUT,06/12/2025,16:00,SK Rapid,Ried,1,2,,,,,,
-BRA,06/12/2025,21:30,Mirassol,Flamengo RJ,3,3,,,,,,
+BRA,06/12/2025,21:30,Mirassol,Flamengo RJ,3,3,8,6,17,15,2,3
 JAP,06/12/2025,05:00,Cerezo Osaka,Yokohama FC,1,3,,,,,,
 JAP,06/12/2025,05:00,FC Tokyo,Albirex Niigata,1,1,,,,,,
 JAP,06/12/2025,05:00,Gamba Osaka,Verdy,4,1,,,,,,
@@ -4820,14 +4820,14 @@ AUT,07/12/2025,13:30,Tirol,Altach,0,3,,,,,,
 AUT,07/12/2025,13:30,Wolfsberger AC,Austria Vienna,2,1,,,,,,
 AUT,07/12/2025,16:00,Sturm Graz,Grazer AK,2,1,,,,,,
 BRA,07/12/2025,19:00,Atletico-MG,Vasco,5,0,,,,,,
-BRA,07/12/2025,19:00,Botafogo RJ,Fortaleza,4,2,,,,,,
-BRA,07/12/2025,19:00,Ceara,Palmeiras,1,3,,,,,,
-BRA,07/12/2025,19:00,Corinthians,Juventude,1,1,,,,,,
-BRA,07/12/2025,19:00,Fluminense,Bahia,2,0,,,,,,
-BRA,07/12/2025,19:00,Internacional,Bragantino,3,1,,,,,,
-BRA,07/12/2025,19:00,Santos,Cruzeiro,3,0,,,,,,
-BRA,07/12/2025,19:00,Sport Recife,Gremio,0,4,,,,,,
-BRA,07/12/2025,19:00,Vitoria,Sao Paulo,1,0,,,,,,
+BRA,07/12/2025,19:00,Botafogo RJ,Fortaleza,4,2,6,4,15,8,2,2
+BRA,07/12/2025,19:00,Ceara,Palmeiras,1,3,5,7,18,14,7,7
+BRA,07/12/2025,19:00,Corinthians,Juventude,1,1,4,4,14,16,4,7
+BRA,07/12/2025,19:00,Fluminense,Bahia,2,0,5,5,12,14,5,4
+BRA,07/12/2025,19:00,Internacional,Bragantino,3,1,4,3,15,6,2,4
+BRA,07/12/2025,19:00,Santos,Cruzeiro,3,0,7,4,19,8,9,3
+BRA,07/12/2025,19:00,Sport Recife,Gremio,0,4,3,8,11,13,1,5
+BRA,07/12/2025,19:00,Vitoria,Sao Paulo,1,0,8,2,21,8,10,1
 DEN,07/12/2025,13:00,Nordsjaelland,Silkeborg,5,0,,,,,,
 DEN,07/12/2025,13:00,Viborg,Midtjylland,3,3,,,,,,
 DEN,07/12/2025,15:00,Randers FC,Aarhus,1,2,,,,,,
@@ -4976,22 +4976,22 @@ ARG,28/01/2026,01:15,Newells Old Boys,Independiente,1,1,,,,,,
 ARG,28/01/2026,20:00,Aldosivi,Barracas Central,0,0,,,,,,
 ARG,28/01/2026,22:00,Racing Club,Rosario Central,1,2,,,,,,
 ARG,28/01/2026,23:00,River Plate,Gimnasia L.P.,2,0,,,,,,
-BRA,28/01/2026,22:00,Atletico-MG,Palmeiras,2,2,,,,,,
-BRA,28/01/2026,22:00,Coritiba,Bragantino,0,1,,,,,,
-BRA,28/01/2026,22:00,Internacional,Athletico-PR,0,1,,,,,,
-BRA,28/01/2026,22:00,Vitoria,Remo,2,0,,,,,,
-BRA,28/01/2026,22:30,Fluminense,Gremio,2,1,,,,,,
-BRA,28/01/2026,23:00,Chapecoense-SC,Santos,4,2,,,,,,
-BRA,28/01/2026,23:00,Corinthians,Bahia,1,2,,,,,,
+BRA,28/01/2026,22:00,Atletico-MG,Palmeiras,2,2,2,6,14,13,5,7
+BRA,28/01/2026,22:00,Coritiba,Bragantino,0,1,2,10,8,30,1,5
+BRA,28/01/2026,22:00,Internacional,Athletico-PR,0,1,7,2,19,6,13,1
+BRA,28/01/2026,22:00,Vitoria,Remo,2,0,7,1,20,14,4,1
+BRA,28/01/2026,22:30,Fluminense,Gremio,2,1,6,3,10,12,3,6
+BRA,28/01/2026,23:00,Chapecoense-SC,Santos,4,2,4,5,8,25,1,14
+BRA,28/01/2026,23:00,Corinthians,Bahia,1,2,5,6,17,11,4,6
 ARG,29/01/2026,01:15,Estudiantes L.P.,Boca Juniors,2,1,,,,,,
 ARG,29/01/2026,20:00,Dep. Riestra,Defensa y Justicia,0,1,,,,,,
 ARG,29/01/2026,22:15,Belgrano,Tigre,1,1,,,,,,
 ARG,29/01/2026,22:15,Lanus,Union de Santa Fe,2,1,,,,,,
-BRA,29/01/2026,00:30,Sao Paulo,Flamengo RJ,2,1,,,,,,
-BRA,29/01/2026,23:00,Mirassol,Vasco,2,1,,,,,,
+BRA,29/01/2026,00:30,Sao Paulo,Flamengo RJ,2,1,4,5,10,15,2,6
+BRA,29/01/2026,23:00,Mirassol,Vasco,2,1,4,5,13,13,5,5
 ARG,30/01/2026,00:30,Estudiantes Rio Cuarto,Argentinos Jrs,0,0,,,,,,
 ARG,30/01/2026,00:30,Sarmiento Junin,Banfield,1,0,,,,,,
-BRA,30/01/2026,00:30,Botafogo RJ,Cruzeiro,4,0,,,,,,
+BRA,30/01/2026,00:30,Botafogo RJ,Cruzeiro,4,0,5,4,10,17,3,7
 POL,30/01/2026,17:00,Zaglebie,GKS Katowice,0,2,,,,,,
 ROM,30/01/2026,15:00,CFR Cluj,Metaloglobus Bucharest,4,2,,,,,,
 ROM,30/01/2026,18:00,Din. Bucuresti,Petrolul,1,1,,,,,,
@@ -5042,21 +5042,21 @@ ROM,03/02/2026,16:00,U. Cluj,FC Arges,3,1,,,,,,
 ROM,03/02/2026,18:30,FC Hermannstadt,FC Rapid Bucuresti,0,3,,,,,,
 ARG,04/02/2026,00:15,Ind. Rivadavia,Sarmiento Junin,2,1,,,,,,
 ARG,04/02/2026,00:15,Instituto,Lanus,2,2,,,,,,
-BRA,04/02/2026,22:00,Bragantino,Atletico-MG,1,0,,,,,,
-BRA,04/02/2026,22:00,Flamengo RJ,Internacional,1,1,,,,,,
-BRA,04/02/2026,23:00,Remo,Mirassol,2,2,,,,,,
-BRA,04/02/2026,23:00,Santos,Sao Paulo,1,1,,,,,,
+BRA,04/02/2026,22:00,Bragantino,Atletico-MG,1,0,5,2,19,12,7,12
+BRA,04/02/2026,22:00,Flamengo RJ,Internacional,1,1,5,5,18,9,4,3
+BRA,04/02/2026,23:00,Remo,Mirassol,2,2,7,5,18,8,4,4
+BRA,04/02/2026,23:00,Santos,Sao Paulo,1,1,3,3,12,8,7,4
 ROM,04/02/2026,14:00,Metaloglobus Bucharest,Csikszereda M. Ciuc,0,1,,,,,,
 ROM,04/02/2026,16:00,UTA Arad,CFR Cluj,0,1,,,,,,
 ROM,04/02/2026,18:30,Farul Constanta,Din. Bucuresti,2,3,,,,,,
-BRA,05/02/2026,00:30,Gremio,Botafogo RJ,5,3,,,,,,
-BRA,05/02/2026,00:30,Palmeiras,Vitoria,5,1,,,,,,
-BRA,05/02/2026,22:00,Bahia,Fluminense,1,1,,,,,,
-BRA,05/02/2026,23:00,Vasco,Chapecoense-SC,1,1,,,,,,
+BRA,05/02/2026,00:30,Gremio,Botafogo RJ,5,3,8,4,14,9,4,2
+BRA,05/02/2026,00:30,Palmeiras,Vitoria,5,1,8,4,17,9,6,4
+BRA,05/02/2026,22:00,Bahia,Fluminense,1,1,5,4,19,13,6,4
+BRA,05/02/2026,23:00,Vasco,Chapecoense-SC,1,1,13,1,30,7,14,0
 ROM,05/02/2026,16:00,Univ. Craiova,Otelul,1,0,,,,,,
 ROM,05/02/2026,18:30,FCSB,FC Botosani,2,1,,,,,,
 AUT,06/02/2026,19:30,Salzburg,Austria Vienna,0,2,,,,,,
-BRA,06/02/2026,00:30,Cruzeiro,Coritiba,1,2,,,,,,
+BRA,06/02/2026,00:30,Cruzeiro,Coritiba,1,2,4,2,19,10,12,2
 IRL,06/02/2026,19:45,Galway,Drogheda,0,1,,,,,,
 IRL,06/02/2026,19:45,Waterford,Shelbourne,1,1,,,,,,
 IRL,06/02/2026,20:00,Derry City,Sligo Rovers,2,1,,,,,,
@@ -5120,24 +5120,24 @@ POL,09/02/2026,18:00,Piast Gliwice,Wisla Plock,1,0,,,,,,
 ROM,09/02/2026,18:00,Din. Bucuresti,Univ. Craiova,1,1,,,,,,
 ARG,10/02/2026,00:30,Estudiantes Rio Cuarto,Ind. Rivadavia,0,1,,,,,,
 SUI,10/02/2026,19:30,Luzern,Grasshoppers,4,3,,,,,,
-BRA,11/02/2026,00:30,Vitoria,Flamengo RJ,1,2,,,,,,
-BRA,11/02/2026,22:00,Chapecoense-SC,Coritiba,3,3,,,,,,
-BRA,11/02/2026,22:00,Mirassol,Cruzeiro,2,2,,,,,,
-BRA,11/02/2026,23:00,Atletico-MG,Remo,3,3,,,,,,
+BRA,11/02/2026,00:30,Vitoria,Flamengo RJ,1,2,3,2,10,6,7,2
+BRA,11/02/2026,22:00,Chapecoense-SC,Coritiba,3,3,8,5,21,13,6,5
+BRA,11/02/2026,22:00,Mirassol,Cruzeiro,2,2,11,4,20,9,9,0
+BRA,11/02/2026,23:00,Atletico-MG,Remo,3,3,8,6,18,18,6,5
 SUI,11/02/2026,19:30,Lugano,Servette,1,1,,,,,,
 SUI,11/02/2026,19:30,St. Gallen,Young Boys,2,1,,,,,,
 SUI,11/02/2026,19:30,Zurich,Winterthur,3,0,,,,,,
 ARG,12/02/2026,22:00,Tigre,Aldosivi,1,0,,,,,,
-BRA,12/02/2026,00:30,Sao Paulo,Gremio,2,0,,,,,,
-BRA,12/02/2026,00:30,Vasco,Bahia,0,1,,,,,,
-BRA,12/02/2026,22:00,Athletico-PR,Santos,2,1,,,,,,
-BRA,12/02/2026,22:30,Fluminense,Botafogo RJ,1,0,,,,,,
-BRA,12/02/2026,23:00,Corinthians,Bragantino,2,0,,,,,,
+BRA,12/02/2026,00:30,Sao Paulo,Gremio,2,0,4,1,18,5,3,3
+BRA,12/02/2026,00:30,Vasco,Bahia,0,1,4,3,26,8,8,4
+BRA,12/02/2026,22:00,Athletico-PR,Santos,2,1,5,5,13,10,8,2
+BRA,12/02/2026,22:30,Fluminense,Botafogo RJ,1,0,5,3,10,5,4,0
+BRA,12/02/2026,23:00,Corinthians,Bragantino,2,0,5,4,13,9,3,3
 SUI,12/02/2026,19:30,Sion,Basel,2,0,,,,,,
 SUI,12/02/2026,19:30,Thun,Lausanne,5,1,,,,,,
 ARG,13/02/2026,00:15,Argentinos Jrs,River Plate,1,0,,,,,,
 ARG,13/02/2026,23:00,Independiente,Lanus,2,0,,,,,,
-BRA,13/02/2026,00:30,Internacional,Palmeiras,1,3,,,,,,
+BRA,13/02/2026,00:30,Internacional,Palmeiras,1,3,4,7,26,11,16,4
 DEN,13/02/2026,18:00,Randers FC,Vejle,2,0,,,,,,
 IRL,13/02/2026,19:45,Derry City,Dundalk,2,2,,,,,,
 IRL,13/02/2026,20:00,Drogheda,Waterford,2,0,,,,,,
@@ -5198,7 +5198,7 @@ POL,16/02/2026,18:00,Termalica B-B.,Gornik Zabrze,1,1,,,,,,
 ROM,16/02/2026,15:00,FC Hermannstadt,CFR Cluj,0,1,,,,,,
 ROM,16/02/2026,18:00,Din. Bucuresti,Unirea Slobozia,1,0,,,,,,
 SUI,18/02/2026,18:00,Winterthur,St. Gallen,1,5,,,,,,
-BRA,19/02/2026,22:30,Athletico-PR,Corinthians,0,1,,,,,,
+BRA,19/02/2026,22:30,Athletico-PR,Corinthians,0,1,5,1,19,4,8,0
 ARG,20/02/2026,20:15,Defensa y Justicia,Belgrano,1,1,,,,,,
 ARG,20/02/2026,20:45,Estudiantes L.P.,Sarmiento Junin,1,0,,,,,,
 ARG,20/02/2026,23:00,Boca Juniors,Racing Club,0,0,,,,,,
@@ -5285,18 +5285,18 @@ ARG,25/02/2026,20:00,Barracas Central,Tigre,2,1,,,,,,
 ARG,25/02/2026,20:00,Gimnasia L.P.,Rosario Central,1,2,,,,,,
 ARG,25/02/2026,22:30,Newells Old Boys,Estudiantes L.P.,0,2,,,,,,
 ARG,25/02/2026,22:30,Velez Sarsfield,Dep. Riestra,0,0,,,,,,
-BRA,25/02/2026,22:00,Bragantino,Athletico-PR,1,1,,,,,,
-BRA,25/02/2026,22:00,Remo,Internacional,1,1,,,,,,
-BRA,25/02/2026,22:30,Coritiba,Sao Paulo,0,1,,,,,,
-BRA,25/02/2026,23:00,Cruzeiro,Corinthians,1,1,,,,,,
+BRA,25/02/2026,22:00,Bragantino,Athletico-PR,1,1,3,6,7,18,2,7
+BRA,25/02/2026,22:00,Remo,Internacional,1,1,7,4,11,18,7,12
+BRA,25/02/2026,22:30,Coritiba,Sao Paulo,0,1,2,5,18,9,3,7
+BRA,25/02/2026,23:00,Cruzeiro,Corinthians,1,1,3,2,11,4,5,3
 SUI,25/02/2026,18:00,Winterthur,Thun,0,3,,,,,,
 ARG,26/02/2026,20:15,Racing Club,Ind. Rivadavia,1,1,,,,,,
 ARG,26/02/2026,20:15,Sarmiento Junin,Union de Santa Fe,1,3,,,,,,
 ARG,26/02/2026,22:30,Estudiantes Rio Cuarto,Huracan,2,0,,,,,,
 ARG,26/02/2026,22:30,River Plate,Banfield,3,1,,,,,,
-BRA,26/02/2026,00:30,Gremio,Atletico-MG,2,1,,,,,,
-BRA,26/02/2026,00:30,Palmeiras,Fluminense,2,1,,,,,,
-BRA,26/02/2026,22:00,Santos,Vasco,2,1,,,,,,
+BRA,26/02/2026,00:30,Gremio,Atletico-MG,2,1,7,2,18,8,6,3
+BRA,26/02/2026,00:30,Palmeiras,Fluminense,2,1,6,7,14,18,5,11
+BRA,26/02/2026,22:00,Santos,Vasco,2,1,4,2,8,16,5,2
 IRL,27/02/2026,19:45,Derry City,Waterford,4,2,,,,,,
 IRL,27/02/2026,19:45,Drogheda,Shelbourne,1,2,,,,,,
 IRL,27/02/2026,19:45,Galway,Sligo Rovers,1,0,,,,,,
@@ -5482,23 +5482,23 @@ ARG,11/03/2026,01:00,Sarmiento Junin,Racing Club,0,0,,,,,,
 ARG,11/03/2026,20:30,Argentinos Jrs,Rosario Central,0,0,,,,,,
 ARG,11/03/2026,20:30,Banfield,Gimnasia L.P.,1,2,,,,,,
 ARG,11/03/2026,22:45,Boca Juniors,San Lorenzo,1,1,,,,,,
-BRA,11/03/2026,00:30,Mirassol,Santos,2,2,,,,,,
-BRA,11/03/2026,22:00,Atletico-MG,Internacional,1,0,,,,,,
-BRA,11/03/2026,23:00,Bahia,Vitoria,1,1,,,,,,
+BRA,11/03/2026,00:30,Mirassol,Santos,2,2,9,2,20,16,6,7
+BRA,11/03/2026,22:00,Atletico-MG,Internacional,1,0,3,7,7,19,2,14
+BRA,11/03/2026,23:00,Bahia,Vitoria,1,1,7,2,13,6,7,3
 ARG,12/03/2026,01:00,Atl. Tucuman,Aldosivi,1,1,,,,,,
 ARG,12/03/2026,01:00,Ind. Rivadavia,Barracas Central,1,2,,,,,,
 ARG,12/03/2026,20:00,Defensa y Justicia,Central Cordoba,1,1,,,,,,
 ARG,12/03/2026,20:00,Dep. Riestra,Gimnasia Mendoza,0,0,,,,,,
 ARG,12/03/2026,22:15,Estudiantes Rio Cuarto,Belgrano,0,1,,,,,,
 ARG,12/03/2026,22:15,Talleres Cordoba,Instituto,2,0,,,,,,
-BRA,12/03/2026,00:30,Corinthians,Coritiba,0,2,,,,,,
-BRA,12/03/2026,00:30,Flamengo RJ,Cruzeiro,2,0,,,,,,
-BRA,12/03/2026,22:00,Remo,Fluminense,0,2,,,,,,
-BRA,12/03/2026,22:30,Vasco,Palmeiras,2,1,,,,,,
-BRA,12/03/2026,23:00,Sao Paulo,Chapecoense-SC,2,0,,,,,,
+BRA,12/03/2026,00:30,Corinthians,Coritiba,0,2,1,2,11,4,8,6
+BRA,12/03/2026,00:30,Flamengo RJ,Cruzeiro,2,0,7,4,15,13,4,7
+BRA,12/03/2026,22:00,Remo,Fluminense,0,2,3,7,10,15,6,4
+BRA,12/03/2026,22:30,Vasco,Palmeiras,2,1,6,3,17,8,9,5
+BRA,12/03/2026,23:00,Sao Paulo,Chapecoense-SC,2,0,7,1,18,7,11,6
 ARG,13/03/2026,00:30,Huracan,River Plate,1,2,,,,,,
 AUT,13/03/2026,18:30,LASK,Hartberg,0,0,,,,,,
-BRA,13/03/2026,00:30,Gremio,Bragantino,1,1,,,,,,
+BRA,13/03/2026,00:30,Gremio,Bragantino,1,1,6,8,13,20,4,6
 CHN,13/03/2026,11:35,Wuhan Three Towns,Dalian Yingbo,4,1,,,,,,
 DEN,13/03/2026,18:00,Fredericia,Randers FC,0,3,,,,,,
 IRL,13/03/2026,19:45,Bohemians,Galway,1,0,,,,,,
@@ -5515,8 +5515,8 @@ ARG,14/03/2026,22:00,Platense,Velez Sarsfield,0,2,,,,,,
 AUT,14/03/2026,16:00,Altach,BW Linz,3,1,,,,,,
 AUT,14/03/2026,16:00,Grazer AK,Wolfsberger AC,2,0,,,,,,
 AUT,14/03/2026,16:00,Ried,Tirol,2,1,,,,,,
-BRA,14/03/2026,21:30,Vitoria,Atletico-MG,2,0,,,,,,
-BRA,14/03/2026,23:30,Botafogo RJ,Flamengo RJ,0,3,,,,,,
+BRA,14/03/2026,21:30,Vitoria,Atletico-MG,2,0,4,3,9,12,4,10
+BRA,14/03/2026,23:30,Botafogo RJ,Flamengo RJ,0,3,1,6,7,18,2,4
 CHN,14/03/2026,07:30,Shandong Taishan,Beijing Guoan,2,1,,,,,,
 CHN,14/03/2026,07:30,Zhejiang Professional,Shanghai Shenhua,1,1,,,,,,
 CHN,14/03/2026,11:35,Chongqing Tonglianglong,Liaoning Tieren,1,0,,,,,,
@@ -5550,13 +5550,13 @@ ARG,15/03/2026,20:30,Belgrano,Talleres Cordoba,0,0,,,,,,
 ARG,15/03/2026,22:45,River Plate,Sarmiento Junin,2,0,,,,,,
 AUT,15/03/2026,13:30,Salzburg,SK Rapid,0,1,,,,,,
 AUT,15/03/2026,16:00,Austria Vienna,Sturm Graz,2,5,,,,,,
-BRA,15/03/2026,19:00,Fluminense,Athletico-PR,3,2,,,,,,
-BRA,15/03/2026,19:00,Internacional,Bahia,0,1,,,,,,
-BRA,15/03/2026,19:00,Santos,Corinthians,1,1,,,,,,
-BRA,15/03/2026,21:30,Coritiba,Remo,1,0,,,,,,
-BRA,15/03/2026,21:30,Palmeiras,Mirassol,1,0,,,,,,
-BRA,15/03/2026,23:30,Bragantino,Sao Paulo,1,2,,,,,,
-BRA,15/03/2026,23:30,Cruzeiro,Vasco,3,3,,,,,,
+BRA,15/03/2026,19:00,Fluminense,Athletico-PR,3,2,10,2,24,4,7,1
+BRA,15/03/2026,19:00,Internacional,Bahia,0,1,2,1,14,7,7,1
+BRA,15/03/2026,19:00,Santos,Corinthians,1,1,3,4,11,10,4,6
+BRA,15/03/2026,21:30,Coritiba,Remo,1,0,4,1,8,14,4,6
+BRA,15/03/2026,21:30,Palmeiras,Mirassol,1,0,4,2,11,12,2,4
+BRA,15/03/2026,23:30,Bragantino,Sao Paulo,1,2,3,3,13,4,6,4
+BRA,15/03/2026,23:30,Cruzeiro,Vasco,3,3,6,7,20,15,5,4
 CHN,15/03/2026,07:30,Henan Songshan Longmen,Yunnan Yukun,2,1,,,,,,
 CHN,15/03/2026,11:00,Shanghai Port,Qingdao West Coast,4,1,,,,,,
 CHN,15/03/2026,11:35,Chengdu Rongcheng,Qingdao Hainiu,1,0,,,,,,
@@ -5599,7 +5599,7 @@ ARG,16/03/2026,18:30,Aldosivi,Huracan,0,0,,,,,,
 ARG,16/03/2026,18:30,Barracas Central,Atl. Tucuman,2,1,,,,,,
 ARG,16/03/2026,21:30,San Lorenzo,Defensa y Justicia,2,5,,,,,,
 ARG,16/03/2026,23:00,Racing Club,Estudiantes Rio Cuarto,2,0,,,,,,
-BRA,16/03/2026,23:00,Chapecoense-SC,Gremio,1,1,,,,,,
+BRA,16/03/2026,23:00,Chapecoense-SC,Gremio,1,1,1,4,11,13,4,5
 DEN,16/03/2026,18:00,Silkeborg,Vejle,1,1,,,,,,
 IRL,16/03/2026,19:45,Drogheda,Shamrock Rovers,0,0,,,,,,
 IRL,16/03/2026,19:45,Dundalk,Sligo Rovers,1,0,,,,,,
@@ -5616,19 +5616,19 @@ POL,17/03/2026,18:00,Jagiellonia,GKS Katowice,2,1,,,,,,
 SUI,17/03/2026,18:00,St. Gallen,Lugano,1,1,,,,,,
 ARG,18/03/2026,00:15,Central Cordoba,Dep. Riestra,1,0,,,,,,
 ARG,18/03/2026,00:15,Gimnasia Mendoza,Estudiantes L.P.,1,2,,,,,,
-BRA,18/03/2026,22:00,Bahia,Bragantino,2,0,,,,,,
-BRA,18/03/2026,22:00,Palmeiras,Botafogo RJ,2,1,,,,,,
-BRA,18/03/2026,22:30,Athletico-PR,Cruzeiro,2,1,,,,,,
-BRA,18/03/2026,23:00,Atletico-MG,Sao Paulo,1,0,,,,,,
-BRA,18/03/2026,23:00,Mirassol,Coritiba,0,1,,,,,,
-BRA,19/03/2026,00:30,Santos,Internacional,1,2,,,,,,
-BRA,19/03/2026,00:30,Vasco,Fluminense,3,2,,,,,,
-BRA,19/03/2026,22:00,Gremio,Vitoria,2,0,,,,,,
-BRA,19/03/2026,23:00,Flamengo RJ,Remo,3,0,,,,,,
+BRA,18/03/2026,22:00,Bahia,Bragantino,2,0,9,3,15,15,7,7
+BRA,18/03/2026,22:00,Palmeiras,Botafogo RJ,2,1,6,3,19,6,6,1
+BRA,18/03/2026,22:30,Athletico-PR,Cruzeiro,2,1,4,2,8,11,4,6
+BRA,18/03/2026,23:00,Atletico-MG,Sao Paulo,1,0,4,3,13,12,4,1
+BRA,18/03/2026,23:00,Mirassol,Coritiba,0,1,6,4,21,14,7,2
+BRA,19/03/2026,00:30,Santos,Internacional,1,2,2,6,11,17,3,8
+BRA,19/03/2026,00:30,Vasco,Fluminense,3,2,6,5,16,14,5,5
+BRA,19/03/2026,22:00,Gremio,Vitoria,2,0,4,0,14,8,4,5
+BRA,19/03/2026,23:00,Flamengo RJ,Remo,3,0,3,1,11,7,7,2
 MEX,19/03/2026,02:07,Guadalajara Chivas,Club Leon,5,0,,,,,,
 ROM,19/03/2026,18:30,Dinamo Bucuresti,Univ. Craiova,0,1,,,,,,
 AUT,20/03/2026,18:30,Sturm Graz,Salzburg,1,1,,,,,,
-BRA,20/03/2026,00:30,Chapecoense-SC,Corinthians,0,0,,,,,,
+BRA,20/03/2026,00:30,Chapecoense-SC,Corinthians,0,0,4,4,14,13,6,4
 CHN,20/03/2026,11:00,Dalian Yingbo,Shanghai Port,1,0,,,,,,
 CHN,20/03/2026,11:35,Qingdao Hainiu,Zhejiang Professional,1,4,,,,,,
 DEN,20/03/2026,18:00,Vejle,Odense,1,1,,,,,,
@@ -5649,8 +5649,8 @@ ARG,21/03/2026,23:00,Independiente,Talleres Cordoba,1,2,,,,,,
 AUT,21/03/2026,16:00,BW Linz,Ried,3,2,,,,,,
 AUT,21/03/2026,16:00,Tirol,Grazer AK,1,5,,,,,,
 AUT,21/03/2026,16:00,Wolfsberger AC,Altach,1,1,,,,,,
-BRA,21/03/2026,19:00,Bragantino,Botafogo RJ,1,2,,,,,,
-BRA,21/03/2026,21:30,Fluminense,Atletico-MG,1,0,,,,,,
+BRA,21/03/2026,19:00,Bragantino,Botafogo RJ,1,2,6,3,18,8,11,6
+BRA,21/03/2026,21:30,Fluminense,Atletico-MG,1,0,4,5,14,14,3,2
 CHN,21/03/2026,07:30,Beijing Guoan,Shanghai Shenhua,1,1,,,,,,
 CHN,21/03/2026,07:30,Liaoning Tieren,Tianjin Jinmen Tiger,3,0,,,,,,
 CHN,21/03/2026,11:00,Henan Songshan Longmen,Wuhan Three Towns,1,1,,,,,,
@@ -5687,14 +5687,14 @@ ARG,22/03/2026,20:45,Estudiantes Rio Cuarto,River Plate,0,2,,,,,,
 ARG,22/03/2026,23:00,Boca Juniors,Instituto,2,0,,,,,,
 AUT,22/03/2026,13:30,Hartberg,Austria Vienna,0,1,,,,,,
 AUT,22/03/2026,16:00,SK Rapid,LASK,4,2,,,,,,
-BRA,22/03/2026,00:00,Sao Paulo,Palmeiras,0,1,,,,,,
-BRA,22/03/2026,19:00,Athletico-PR,Coritiba,2,0,,,,,,
-BRA,22/03/2026,19:00,Cruzeiro,Santos,0,0,,,,,,
-BRA,22/03/2026,19:00,Remo,Bahia,4,1,,,,,,
-BRA,22/03/2026,19:00,Vasco,Gremio,2,1,,,,,,
-BRA,22/03/2026,21:30,Internacional,Chapecoense-SC,2,0,,,,,,
-BRA,22/03/2026,21:30,Vitoria,Mirassol,1,0,,,,,,
-BRA,22/03/2026,23:30,Corinthians,Flamengo RJ,1,1,,,,,,
+BRA,22/03/2026,00:00,Sao Paulo,Palmeiras,0,1,0,2,3,6,10,1
+BRA,22/03/2026,19:00,Athletico-PR,Coritiba,2,0,4,1,6,4,7,4
+BRA,22/03/2026,19:00,Cruzeiro,Santos,0,0,3,1,8,5,6,0
+BRA,22/03/2026,19:00,Remo,Bahia,4,1,10,3,16,11,5,9
+BRA,22/03/2026,19:00,Vasco,Gremio,2,1,5,3,10,9,0,2
+BRA,22/03/2026,21:30,Internacional,Chapecoense-SC,2,0,7,0,14,10,4,4
+BRA,22/03/2026,21:30,Vitoria,Mirassol,1,0,6,3,13,14,4,5
+BRA,22/03/2026,23:30,Corinthians,Flamengo RJ,1,1,2,2,13,10,6,2
 DEN,22/03/2026,13:00,Nordsjaelland,Sonderjyske,2,0,,,,,,
 DEN,22/03/2026,13:00,Randers FC,Silkeborg,0,3,,,,,,
 DEN,22/03/2026,15:00,FC Copenhagen,Fredericia,1,2,,,,,,
@@ -5739,26 +5739,26 @@ ROM,23/03/2026,18:30,Unirea Slobozia,Otelul,2,1,,,,,,
 ARG,24/03/2026,00:15,Huracan,Barracas Central,0,0,,,,,,
 ARG,25/03/2026,22:00,Dep. Riestra,San Lorenzo,1,1,,,,,,
 ARG,27/03/2026,00:00,Argentinos Jrs,Lanus,2,1,,,,,,
-BRA,29/03/2026,23:30,Athletico-PR,Botafogo RJ,4,1,,,,,,
+BRA,29/03/2026,23:30,Athletico-PR,Botafogo RJ,4,1,8,3,11,12,1,8
 ARG,31/03/2026,18:00,Aldosivi,Argentinos Jrs,0,2,,,,,,
-BRA,01/04/2026,23:30,Botafogo RJ,Mirassol,3,2,,,,,,
-BRA,01/04/2026,23:30,Internacional,Sao Paulo,1,1,,,,,,
+BRA,01/04/2026,23:30,Botafogo RJ,Mirassol,3,2,5,4,11,19,2,8
+BRA,01/04/2026,23:30,Internacional,Sao Paulo,1,1,4,3,6,15,2,11
 ARG,02/04/2026,00:00,Lanus,Platense,0,0,,,,,,
 ARG,02/04/2026,19:00,Barracas Central,Sarmiento Junin,1,2,,,,,,
 ARG,02/04/2026,21:30,Tigre,Ind. Rivadavia,0,2,,,,,,
-BRA,02/04/2026,00:00,Bahia,Athletico-PR,3,0,,,,,,
-BRA,02/04/2026,00:00,Cruzeiro,Vitoria,3,0,,,,,,
-BRA,02/04/2026,00:30,Coritiba,Vasco,1,1,,,,,,
-BRA,02/04/2026,01:30,Fluminense,Corinthians,3,1,,,,,,
-BRA,02/04/2026,23:00,Chapecoense-SC,Atletico-MG,0,4,,,,,,
-BRA,02/04/2026,23:00,Santos,Remo,2,0,,,,,,
+BRA,02/04/2026,00:00,Bahia,Athletico-PR,3,0,5,4,7,12,3,1
+BRA,02/04/2026,00:00,Cruzeiro,Vitoria,3,0,6,1,11,4,5,6
+BRA,02/04/2026,00:30,Coritiba,Vasco,1,1,4,2,18,11,3,4
+BRA,02/04/2026,01:30,Fluminense,Corinthians,3,1,10,4,20,12,8,10
+BRA,02/04/2026,23:00,Chapecoense-SC,Atletico-MG,0,4,4,8,19,20,7,3
+BRA,02/04/2026,23:00,Santos,Remo,2,0,3,4,7,11,7,4
 ARG,03/04/2026,00:30,Talleres Cordoba,Boca Juniors,0,1,,,,,,
 ARG,03/04/2026,19:00,Gimnasia Mendoza,Velez Sarsfield,3,2,,,,,,
 ARG,03/04/2026,21:15,Union de Santa Fe,Dep. Riestra,2,0,,,,,,
 ARG,03/04/2026,23:30,San Lorenzo,Estudiantes L.P.,1,0,,,,,,
 AUT,03/04/2026,18:30,Ried,Altach,3,2,,,,,,
-BRA,03/04/2026,01:30,Bragantino,Flamengo RJ,3,0,,,,,,
-BRA,03/04/2026,01:30,Palmeiras,Gremio,2,1,,,,,,
+BRA,03/04/2026,01:30,Bragantino,Flamengo RJ,3,0,6,1,18,7,7,5
+BRA,03/04/2026,01:30,Palmeiras,Gremio,2,1,4,5,16,10,8,2
 CHN,03/04/2026,12:35,Chengdu Rongcheng,Qingdao West Coast,5,1,,,,,,
 IRL,03/04/2026,19:45,Drogheda,Bohemians,0,0,,,,,,
 IRL,03/04/2026,19:45,Shelbourne,Dundalk,2,3,,,,,,
@@ -5770,7 +5770,7 @@ ARG,04/04/2026,17:30,Aldosivi,Estudiantes Rio Cuarto,0,0,,,,,,
 ARG,04/04/2026,21:30,Independiente,Racing Club,1,0,,,,,,
 AUT,04/04/2026,16:00,Grazer AK,BW Linz,2,1,,,,,,
 AUT,04/04/2026,16:00,Tirol,Wolfsberger AC,3,1,,,,,,
-BRA,04/04/2026,22:30,Sao Paulo,Cruzeiro,4,1,,,,,,
+BRA,04/04/2026,22:30,Sao Paulo,Cruzeiro,4,1,5,7,11,14,7,4
 CHN,04/04/2026,08:30,Liaoning Tieren,Beijing Guoan,2,1,,,,,,
 CHN,04/04/2026,08:30,Qingdao Hainiu,Henan Songshan Longmen,1,0,,,,,,
 CHN,04/04/2026,12:00,Shandong Taishan,Dalian Yingbo,1,2,,,,,,
@@ -5809,13 +5809,13 @@ ARG,05/04/2026,22:00,River Plate,Belgrano,3,0,,,,,,
 AUT,05/04/2026,13:30,Hartberg,Salzburg,1,2,,,,,,
 AUT,05/04/2026,13:30,LASK,Austria Vienna,4,1,,,,,,
 AUT,05/04/2026,16:00,SK Rapid,Sturm Graz,0,2,,,,,,
-BRA,05/04/2026,00:30,Coritiba,Fluminense,1,1,,,,,,
-BRA,05/04/2026,01:00,Vasco,Botafogo RJ,1,2,,,,,,
-BRA,05/04/2026,20:00,Chapecoense-SC,Vitoria,1,1,,,,,,
-BRA,05/04/2026,21:30,Atletico-MG,Athletico-PR,2,1,,,,,,
-BRA,05/04/2026,21:30,Flamengo RJ,Santos,3,1,,,,,,
-BRA,05/04/2026,23:30,Bahia,Palmeiras,1,2,,,,,,
-BRA,05/04/2026,23:30,Corinthians,Internacional,0,1,,,,,,
+BRA,05/04/2026,00:30,Coritiba,Fluminense,1,1,4,4,10,15,3,10
+BRA,05/04/2026,01:00,Vasco,Botafogo RJ,1,2,5,9,17,18,3,2
+BRA,05/04/2026,20:00,Chapecoense-SC,Vitoria,1,1,6,9,25,15,9,1
+BRA,05/04/2026,21:30,Atletico-MG,Athletico-PR,2,1,5,3,15,11,2,8
+BRA,05/04/2026,21:30,Flamengo RJ,Santos,3,1,4,2,19,17,2,7
+BRA,05/04/2026,23:30,Bahia,Palmeiras,1,2,6,5,19,8,8,5
+BRA,05/04/2026,23:30,Corinthians,Internacional,0,1,2,3,11,8,7,4
 CHN,05/04/2026,08:30,Zhejiang Professional,Chongqing Tonglianglong,0,1,,,,,,
 CHN,05/04/2026,12:00,Shenzhen Xinpengcheng,Wuhan Three Towns,5,2,,,,,,
 CHN,05/04/2026,12:35,Tianjin Jinmen Tiger,Shanghai Shenhua,2,3,,,,,,
@@ -5848,8 +5848,8 @@ USA,05/04/2026,03:30,San Jose Earthquakes,San Diego FC,3,0,,,,,,
 USA,05/04/2026,03:30,Vancouver Whitecaps,Portland Timbers,3,2,,,,,,
 ARG,06/04/2026,00:30,Central Cordoba,Newells Old Boys,1,3,,,,,,
 ARG,06/04/2026,23:00,Argentinos Jrs,Banfield,3,2,,,,,,
-BRA,06/04/2026,00:00,Mirassol,Bragantino,0,1,,,,,,
-BRA,06/04/2026,00:30,Gremio,Remo,0,0,,,,,,
+BRA,06/04/2026,00:00,Mirassol,Bragantino,0,1,2,5,15,16,12,6
+BRA,06/04/2026,00:30,Gremio,Remo,0,0,3,4,20,11,8,3
 DEN,06/04/2026,13:00,Vejle,Randers FC,1,1,,,,,,
 DEN,06/04/2026,15:00,Odense,Fredericia,1,0,,,,,,
 DEN,06/04/2026,17:00,Viborg,Aarhus,1,2,,,,,,
@@ -5904,9 +5904,9 @@ ARG,11/04/2026,23:30,Boca Juniors,Independiente,1,1,,,,,,
 AUT,11/04/2026,16:00,Altach,Grazer AK,1,0,,,,,,
 AUT,11/04/2026,16:00,Wolfsberger AC,Ried,0,0,,,,,,
 AUT,11/04/2026,18:30,BW Linz,Tirol,5,0,,,,,,
-BRA,11/04/2026,20:30,Remo,Vasco,1,1,,,,,,
-BRA,11/04/2026,20:30,Vitoria,Sao Paulo,2,0,,,,,,
-BRA,11/04/2026,22:30,Mirassol,Bahia,1,2,,,,,,
+BRA,11/04/2026,20:30,Remo,Vasco,1,1,2,3,12,19,3,6
+BRA,11/04/2026,20:30,Vitoria,Sao Paulo,2,0,6,5,15,16,2,6
+BRA,11/04/2026,22:30,Mirassol,Bahia,1,2,6,8,16,14,8,4
 CHN,11/04/2026,12:00,Chongqing Tonglianglong,Wuhan Three Towns,2,1,,,,,,
 CHN,11/04/2026,12:00,Qingdao West Coast,Liaoning Tieren,1,1,,,,,,
 CHN,11/04/2026,12:35,Henan Songshan Longmen,Shandong Taishan,0,1,,,,,,
@@ -5943,13 +5943,13 @@ ARG,12/04/2026,21:30,Atl. Tucuman,Tigre,0,0,,,,,,
 ARG,12/04/2026,21:30,Huracan,Rosario Central,3,1,,,,,,
 AUT,12/04/2026,13:30,Sturm Graz,Hartberg,0,0,,,,,,
 AUT,12/04/2026,16:00,Austria Vienna,SK Rapid,1,1,,,,,,
-BRA,12/04/2026,00:00,Santos,Atletico-MG,1,0,,,,,,
-BRA,12/04/2026,00:30,Internacional,Gremio,0,0,,,,,,
-BRA,12/04/2026,15:00,Athletico-PR,Chapecoense-SC,2,0,,,,,,
-BRA,12/04/2026,20:00,Botafogo RJ,Coritiba,2,2,,,,,,
-BRA,12/04/2026,22:00,Fluminense,Flamengo RJ,1,2,,,,,,
-BRA,12/04/2026,22:30,Corinthians,Palmeiras,0,0,,,,,,
-BRA,12/04/2026,22:30,Cruzeiro,Bragantino,2,1,,,,,,
+BRA,12/04/2026,00:00,Santos,Atletico-MG,1,0,2,3,18,11,5,7
+BRA,12/04/2026,00:30,Internacional,Gremio,0,0,3,1,11,4,8,2
+BRA,12/04/2026,15:00,Athletico-PR,Chapecoense-SC,2,0,6,1,14,8,5,0
+BRA,12/04/2026,20:00,Botafogo RJ,Coritiba,2,2,8,5,21,14,8,4
+BRA,12/04/2026,22:00,Fluminense,Flamengo RJ,1,2,6,9,19,17,8,2
+BRA,12/04/2026,22:30,Corinthians,Palmeiras,0,0,4,4,6,16,2,7
+BRA,12/04/2026,22:30,Cruzeiro,Bragantino,2,1,7,4,16,16,2,7
 CHN,12/04/2026,12:00,Tianjin Jinmen Tiger,Qingdao Hainiu,1,1,,,,,,
 CHN,12/04/2026,12:35,Beijing Guoan,Chengdu Rongcheng,1,2,,,,,,
 CHN,12/04/2026,13:00,Shenzhen Xinpengcheng,Yunnan Yukun,3,4,,,,,,
@@ -6034,8 +6034,8 @@ ARG,18/04/2026,21:15,Instituto,Estudiantes L.P.,0,1,,,,,,
 ARG,18/04/2026,23:30,Independiente,Defensa y Justicia,3,1,,,,,,
 AUT,18/04/2026,16:00,Tirol,Altach,2,2,,,,,,
 AUT,18/04/2026,16:00,Wolfsberger AC,BW Linz,0,0,,,,,,
-BRA,18/04/2026,22:30,Chapecoense-SC,Botafogo RJ,1,4,,,,,,
-BRA,18/04/2026,22:30,Vasco,Sao Paulo,2,1,,,,,,
+BRA,18/04/2026,22:30,Chapecoense-SC,Botafogo RJ,1,4,3,8,9,13,4,4
+BRA,18/04/2026,22:30,Vasco,Sao Paulo,2,1,5,4,20,10,6,5
 CHN,18/04/2026,12:00,Dalian Yingbo,Henan Songshan Longmen,2,1,,,,,,
 CHN,18/04/2026,13:00,Shanghai Shenhua,Liaoning Tieren,3,1,,,,,,
 FIN,18/04/2026,12:00,Gnistan,HJK,0,3,,,,,,
@@ -6074,14 +6074,14 @@ ARG,19/04/2026,21:00,River Plate,Boca Juniors,0,1,,,,,,
 AUT,19/04/2026,13:30,Austria Vienna,Salzburg,1,3,,,,,,
 AUT,19/04/2026,13:30,Hartberg,SK Rapid,2,2,,,,,,
 AUT,19/04/2026,16:00,LASK,Sturm Graz,1,1,,,,,,
-BRA,19/04/2026,00:00,Vitoria,Corinthians,0,0,,,,,,
-BRA,19/04/2026,00:30,Cruzeiro,Gremio,2,0,,,,,,
-BRA,19/04/2026,15:00,Internacional,Mirassol,1,2,,,,,,
-BRA,19/04/2026,20:00,Coritiba,Atletico-MG,2,0,,,,,,
-BRA,19/04/2026,20:00,Santos,Fluminense,2,3,,,,,,
-BRA,19/04/2026,22:30,Bragantino,Remo,4,2,,,,,,
-BRA,19/04/2026,22:30,Palmeiras,Athletico-PR,1,0,,,,,,
-BRA,19/04/2026,23:30,Flamengo RJ,Bahia,2,0,,,,,,
+BRA,19/04/2026,00:00,Vitoria,Corinthians,0,0,1,0,13,7,4,2
+BRA,19/04/2026,00:30,Cruzeiro,Gremio,2,0,6,1,18,9,4,1
+BRA,19/04/2026,15:00,Internacional,Mirassol,1,2,8,4,25,10,11,2
+BRA,19/04/2026,20:00,Coritiba,Atletico-MG,2,0,2,7,2,23,2,8
+BRA,19/04/2026,20:00,Santos,Fluminense,2,3,4,3,7,10,6,4
+BRA,19/04/2026,22:30,Bragantino,Remo,4,2,7,3,16,7,1,1
+BRA,19/04/2026,22:30,Palmeiras,Athletico-PR,1,0,2,3,10,9,9,3
+BRA,19/04/2026,23:30,Flamengo RJ,Bahia,2,0,8,5,20,13,6,1
 DEN,19/04/2026,13:00,Odense,Randers FC,3,1,,,,,,
 DEN,19/04/2026,13:00,Silkeborg,Fredericia,2,2,,,,,,
 DEN,19/04/2026,15:00,Nordsjaelland,Viborg,2,1,,,,,,
@@ -6210,9 +6210,9 @@ ARG,25/04/2026,21:00,Estudiantes L.P.,Talleres Cordoba,0,0,,,,,,
 ARG,25/04/2026,23:15,Sarmiento Junin,Tigre,1,0,,,,,,
 AUT,25/04/2026,16:00,Tirol,Ried,1,0,,,,,,
 AUT,25/04/2026,16:00,Wolfsberger AC,Grazer AK,1,0,,,,,,
-BRA,25/04/2026,22:30,Bahia,Santos,2,2,,,,,,
-BRA,25/04/2026,22:30,Botafogo RJ,Internacional,2,2,,,,,,
-BRA,25/04/2026,22:30,Remo,Cruzeiro,0,1,,,,,,
+BRA,25/04/2026,22:30,Bahia,Santos,2,2,5,5,18,11,5,3
+BRA,25/04/2026,22:30,Botafogo RJ,Internacional,2,2,7,4,16,8,3,5
+BRA,25/04/2026,22:30,Remo,Cruzeiro,0,1,1,6,14,6,4,1
 CHN,25/04/2026,12:00,Chengdu Rongcheng,Zhejiang Professional,4,0,,,,,,
 CHN,25/04/2026,12:35,Beijing Guoan,Tianjin Jinmen Tiger,2,4,,,,,,
 CHN,25/04/2026,13:00,Shanghai Port,Wuhan Three Towns,4,0,,,,,,
@@ -6243,11 +6243,11 @@ ARG,26/04/2026,21:30,Newells Old Boys,Instituto,1,1,,,,,,
 AUT,26/04/2026,13:30,Hartberg,LASK,1,5,,,,,,
 AUT,26/04/2026,13:30,SK Rapid,Salzburg,1,0,,,,,,
 AUT,26/04/2026,16:00,Sturm Graz,Austria Vienna,1,1,,,,,,
-BRA,26/04/2026,01:00,Sao Paulo,Mirassol,1,0,,,,,,
-BRA,26/04/2026,20:00,Corinthians,Vasco,1,0,,,,,,
-BRA,26/04/2026,20:00,Gremio,Coritiba,1,0,,,,,,
-BRA,26/04/2026,22:30,Athletico-PR,Vitoria,3,1,,,,,,
-BRA,26/04/2026,22:30,Bragantino,Palmeiras,0,1,,,,,,
+BRA,26/04/2026,01:00,Sao Paulo,Mirassol,1,0,1,1,17,10,12,4
+BRA,26/04/2026,20:00,Corinthians,Vasco,1,0,5,7,13,21,5,7
+BRA,26/04/2026,20:00,Gremio,Coritiba,1,0,6,4,22,15,6,2
+BRA,26/04/2026,22:30,Athletico-PR,Vitoria,3,1,11,2,23,7,4,4
+BRA,26/04/2026,22:30,Bragantino,Palmeiras,0,1,4,3,19,6,9,4
 CHN,26/04/2026,10:00,Qingdao Hainiu,Shandong Taishan,4,1,,,,,,
 CHN,26/04/2026,12:00,Chongqing Tonglianglong,Qingdao West Coast,1,1,,,,,,
 CHN,26/04/2026,12:00,Shenzhen Xinpengcheng,Liaoning Tieren,1,0,,,,,,
@@ -6299,8 +6299,8 @@ USA,26/04/2026,03:30,Seattle Sounders,FC Dallas,2,1,,,,,,
 USA,26/04/2026,03:30,Vancouver Whitecaps,Colorado Rapids,3,1,,,,,,
 ARG,27/04/2026,00:00,Atl. Tucuman,Banfield,1,1,,,,,,
 ARG,27/04/2026,22:45,Velez Sarsfield,Union de Santa Fe,2,2,,,,,,
-BRA,27/04/2026,00:30,Atletico-MG,Flamengo RJ,0,4,,,,,,
-BRA,27/04/2026,00:30,Fluminense,Chapecoense-SC,2,1,,,,,,
+BRA,27/04/2026,00:30,Atletico-MG,Flamengo RJ,0,4,6,6,18,9,8,1
+BRA,27/04/2026,00:30,Fluminense,Chapecoense-SC,2,1,12,3,30,8,7,1
 DEN,27/04/2026,18:00,FC Copenhagen,Vejle,3,0,,,,,,
 MEX,27/04/2026,00:00,Santos Laguna,Monterrey,3,0,,,,,,
 MEX,27/04/2026,02:05,Cruz Azul,Necaxa,4,1,,,,,,
@@ -6342,9 +6342,9 @@ ARG,02/05/2026,22:45,San Lorenzo,Independiente,1,2,,,,,,
 ARG,02/05/2026,22:45,Union de Santa Fe,Talleres Cordoba,1,1,,,,,,
 AUT,02/05/2026,16:00,Grazer AK,Tirol,4,0,,,,,,
 AUT,02/05/2026,16:00,Ried,BW Linz,2,0,,,,,,
-BRA,02/05/2026,20:00,Botafogo RJ,Remo,1,2,,,,,,
-BRA,02/05/2026,22:30,Palmeiras,Santos,1,1,,,,,,
-BRA,02/05/2026,22:30,Vitoria,Coritiba,4,1,,,,,,
+BRA,02/05/2026,20:00,Botafogo RJ,Remo,1,2,5,9,16,18,9,6
+BRA,02/05/2026,22:30,Palmeiras,Santos,1,1,3,4,22,14,9,4
+BRA,02/05/2026,22:30,Vitoria,Coritiba,4,1,7,1,11,5,2,4
 CHN,02/05/2026,12:00,Qingdao Hainiu,Shanghai Port,3,1,,,,,,
 CHN,02/05/2026,12:35,Zhejiang Professional,Shenzhen Xinpengcheng,2,1,,,,,,
 CHN,02/05/2026,13:00,Yunnan Yukun,Beijing Guoan,3,3,,,,,,
@@ -6377,12 +6377,12 @@ ARG,03/05/2026,20:00,Rosario Central,Tigre,1,1,,,,,,
 ARG,03/05/2026,22:30,River Plate,Atl. Tucuman,0,1,,,,,,
 AUT,03/05/2026,13:30,Austria Vienna,Hartberg,1,0,,,,,,
 AUT,03/05/2026,16:00,Salzburg,Sturm Graz,1,1,,,,,,
-BRA,03/05/2026,00:30,Athletico-PR,Gremio,0,0,,,,,,
-BRA,03/05/2026,01:00,Cruzeiro,Atletico-MG,1,3,,,,,,
-BRA,03/05/2026,20:00,Flamengo RJ,Vasco,2,2,,,,,,
-BRA,03/05/2026,20:00,Sao Paulo,Bahia,2,2,,,,,,
-BRA,03/05/2026,22:30,Chapecoense-SC,Bragantino,1,2,,,,,,
-BRA,03/05/2026,22:30,Internacional,Fluminense,2,0,,,,,,
+BRA,03/05/2026,00:30,Athletico-PR,Gremio,0,0,5,0,11,8,7,3
+BRA,03/05/2026,01:00,Cruzeiro,Atletico-MG,1,3,2,4,14,6,5,1
+BRA,03/05/2026,20:00,Flamengo RJ,Vasco,2,2,5,6,12,20,5,6
+BRA,03/05/2026,20:00,Sao Paulo,Bahia,2,2,8,8,18,19,14,10
+BRA,03/05/2026,22:30,Chapecoense-SC,Bragantino,1,2,3,2,19,7,5,2
+BRA,03/05/2026,22:30,Internacional,Fluminense,2,0,9,6,18,11,3,3
 DEN,03/05/2026,13:00,Odense,Silkeborg,2,3,,,,,,
 DEN,03/05/2026,13:00,Randers FC,Vejle,1,0,,,,,,
 DEN,03/05/2026,15:00,Fredericia,FC Copenhagen,3,3,,,,,,
@@ -6425,7 +6425,7 @@ ARG,04/05/2026,21:00,Gimnasia Mendoza,Defensa y Justicia,2,1,,,,,,
 ARG,04/05/2026,23:15,Velez Sarsfield,Newells Old Boys,1,1,,,,,,
 AUT,04/05/2026,17:30,Altach,Wolfsberger AC,1,4,,,,,,
 AUT,04/05/2026,19:30,LASK,SK Rapid,3,1,,,,,,
-BRA,04/05/2026,00:30,Mirassol,Corinthians,2,1,,,,,,
+BRA,04/05/2026,00:30,Mirassol,Corinthians,2,1,5,3,7,11,1,5
 DEN,04/05/2026,18:00,Midtjylland,Viborg,3,3,,,,,,
 FIN,04/05/2026,17:00,HJK,Lahti,1,0,,,,,,
 IRL,04/05/2026,17:00,Bohemians,Shelbourne,2,2,,,,,,
@@ -6471,8 +6471,8 @@ ARG,09/05/2026,23:00,Boca Juniors,Huracan,1,1,,,,,,
 AUT,09/05/2026,16:00,Grazer AK,Altach,2,2,,,,,,
 AUT,09/05/2026,16:00,Ried,Wolfsberger AC,0,1,,,,,,
 AUT,09/05/2026,16:00,Tirol,BW Linz,1,1,,,,,,
-BRA,09/05/2026,20:00,Coritiba,Internacional,2,2,,,,,,
-BRA,09/05/2026,22:00,Fluminense,Vitoria,2,2,,,,,,
+BRA,09/05/2026,20:00,Coritiba,Internacional,2,2,3,4,8,22,3,8
+BRA,09/05/2026,22:00,Fluminense,Vitoria,2,2,5,3,12,10,6,3
 CHN,09/05/2026,12:35,Shanghai Shenhua,Chongqing Tonglianglong,2,2,,,,,,
 CHN,09/05/2026,13:00,Chengdu Rongcheng,Henan Songshan Longmen,3,0,,,,,,
 FIN,09/05/2026,13:00,Inter Turku,Jaro,2,0,,,,,,
@@ -6500,13 +6500,13 @@ ARG,10/05/2026,23:00,River Plate,San Lorenzo,1,1,,,,,,
 AUT,10/05/2026,16:00,Hartberg,Sturm Graz,2,4,,,,,,
 AUT,10/05/2026,16:00,LASK,Salzburg,2,1,,,,,,
 AUT,10/05/2026,16:00,SK Rapid,Austria Vienna,0,2,,,,,,
-BRA,10/05/2026,01:00,Bahia,Cruzeiro,1,2,,,,,,
-BRA,10/05/2026,20:00,Atletico-MG,Botafogo RJ,1,1,,,,,,
-BRA,10/05/2026,20:00,Remo,Palmeiras,1,1,,,,,,
-BRA,10/05/2026,22:30,Corinthians,Sao Paulo,3,2,,,,,,
-BRA,10/05/2026,22:30,Mirassol,Chapecoense-SC,1,1,,,,,,
-BRA,10/05/2026,22:30,Santos,Bragantino,2,0,,,,,,
-BRA,10/05/2026,23:30,Gremio,Flamengo RJ,0,1,,,,,,
+BRA,10/05/2026,01:00,Bahia,Cruzeiro,1,2,3,7,8,20,6,8
+BRA,10/05/2026,20:00,Atletico-MG,Botafogo RJ,1,1,7,5,17,18,6,4
+BRA,10/05/2026,20:00,Remo,Palmeiras,1,1,4,5,15,18,5,17
+BRA,10/05/2026,22:30,Corinthians,Sao Paulo,3,2,6,4,15,7,7,7
+BRA,10/05/2026,22:30,Mirassol,Chapecoense-SC,1,1,4,4,23,11,8,1
+BRA,10/05/2026,22:30,Santos,Bragantino,2,0,3,3,9,10,7,4
+BRA,10/05/2026,23:30,Gremio,Flamengo RJ,0,1,3,5,6,20,1,6
 CHN,10/05/2026,10:30,Qingdao West Coast,Wuhan Three Towns,1,1,,,,,,
 CHN,10/05/2026,11:00,Shenzhen Xinpengcheng,Shandong Taishan,1,2,,,,,,
 CHN,10/05/2026,12:00,Liaoning Tieren,Yunnan Yukun,1,2,,,,,,
@@ -6550,7 +6550,7 @@ USA,10/05/2026,03:30,San Jose Earthquakes,Vancouver Whitecaps,1,1,,,,,,
 USA,10/05/2026,03:30,Seattle Sounders,San Diego FC,1,1,,,,,,
 USA,10/05/2026,21:30,New York City,Columbus Crew,3,0,,,,,,
 ARG,11/05/2026,01:30,Velez Sarsfield,Gimnasia L.P.,0,1,,,,,,
-BRA,11/05/2026,00:30,Vasco,Athletico-PR,1,0,,,,,,
+BRA,11/05/2026,00:30,Vasco,Athletico-PR,1,0,6,3,16,9,4,3
 DEN,11/05/2026,18:00,Randers FC,Odense,2,2,,,,,,
 MEX,11/05/2026,00:00,Pachuca,Toluca,2,0,,,,,,
 MEX,11/05/2026,02:15,UNAM Pumas,Club America,3,3,,,,,,
@@ -6608,9 +6608,9 @@ ARG,16/05/2026,23:30,River Plate,Rosario Central,1,0,,,,,,
 AUT,16/05/2026,16:00,Altach,Ried,2,0,,,,,,
 AUT,16/05/2026,16:00,BW Linz,Grazer AK,0,3,,,,,,
 AUT,16/05/2026,16:00,Wolfsberger AC,Tirol,2,0,,,,,,
-BRA,16/05/2026,22:30,Atletico-MG,Mirassol,3,1,,,,,,
-BRA,16/05/2026,22:30,Internacional,Vasco,4,1,,,,,,
-BRA,16/05/2026,23:00,Fluminense,Sao Paulo,2,1,,,,,,
+BRA,16/05/2026,22:30,Atletico-MG,Mirassol,3,1,5,3,14,7,5,6
+BRA,16/05/2026,22:30,Internacional,Vasco,4,1,7,3,12,14,3,4
+BRA,16/05/2026,23:00,Fluminense,Sao Paulo,2,1,3,7,10,14,3,5
 CHN,16/05/2026,12:00,Wuhan Three Towns,Liaoning Tieren,2,2,,,,,,
 CHN,16/05/2026,12:35,Shandong Taishan,Chongqing Tonglianglong,3,1,,,,,,
 CHN,16/05/2026,13:00,Yunnan Yukun,Shanghai Shenhua,1,0,,,,,,
@@ -6643,13 +6643,13 @@ ARG,17/05/2026,21:00,Argentinos Jrs,Belgrano,1,1,,,,,,
 AUT,17/05/2026,13:30,Austria Vienna,LASK,0,3,,,,,,
 AUT,17/05/2026,13:30,Salzburg,Hartberg,1,3,,,,,,
 AUT,17/05/2026,13:30,Sturm Graz,SK Rapid,2,0,,,,,,
-BRA,17/05/2026,01:00,Palmeiras,Cruzeiro,1,1,,,,,,
-BRA,17/05/2026,15:00,Santos,Coritiba,0,3,,,,,,
-BRA,17/05/2026,20:00,Bahia,Gremio,1,1,,,,,,
-BRA,17/05/2026,20:00,Botafogo RJ,Corinthians,3,1,,,,,,
-BRA,17/05/2026,22:30,Bragantino,Vitoria,2,0,,,,,,
-BRA,17/05/2026,22:30,Chapecoense-SC,Remo,2,3,,,,,,
-BRA,17/05/2026,23:30,Athletico-PR,Flamengo RJ,1,1,,,,,,
+BRA,17/05/2026,01:00,Palmeiras,Cruzeiro,1,1,2,4,16,11,6,5
+BRA,17/05/2026,15:00,Santos,Coritiba,0,3,3,5,13,9,3,3
+BRA,17/05/2026,20:00,Bahia,Gremio,1,1,6,1,17,3,7,3
+BRA,17/05/2026,20:00,Botafogo RJ,Corinthians,3,1,5,1,13,19,3,2
+BRA,17/05/2026,22:30,Bragantino,Vitoria,2,0,5,2,23,8,7,6
+BRA,17/05/2026,22:30,Chapecoense-SC,Remo,2,3,8,4,18,11,3,9
+BRA,17/05/2026,23:30,Athletico-PR,Flamengo RJ,1,1,5,3,18,12,9,7
 DEN,17/05/2026,13:00,FC Copenhagen,Randers FC,5,0,,,,,,
 DEN,17/05/2026,13:00,Fredericia,Silkeborg,4,1,,,,,,
 DEN,17/05/2026,13:00,Odense,Vejle,0,1,,,,,,
@@ -6724,10 +6724,10 @@ IRL,22/05/2026,20:00,Shamrock Rovers,Sligo Rovers,1,2,,,,,,
 MEX,22/05/2026,03:00,Cruz Azul,UNAM Pumas,0,0,,,,,,
 ROM,22/05/2026,18:30,CFR Cluj,FC Arges,1,1,,,,,,
 SWE,22/05/2026,18:00,Djurgarden,Brommapojkarna,1,2,,,,,,
-BRA,23/05/2026,21:00,Sao Paulo,Botafogo RJ,1,1,,,,,,
-BRA,23/05/2026,21:00,Vitoria,Internacional,2,0,,,,,,
-BRA,23/05/2026,23:00,Gremio,Santos,3,2,,,,,,
-BRA,23/05/2026,23:00,Mirassol,Fluminense,1,0,,,,,,
+BRA,23/05/2026,21:00,Sao Paulo,Botafogo RJ,1,1,4,6,14,14,4,3
+BRA,23/05/2026,21:00,Vitoria,Internacional,2,0,3,2,7,20,4,6
+BRA,23/05/2026,23:00,Gremio,Santos,3,2,5,3,14,13,8,5
+BRA,23/05/2026,23:00,Mirassol,Fluminense,1,0,8,1,13,10,4,5
 CHN,23/05/2026,12:00,Shanghai Port,Tianjin Jinmen Tiger,1,1,,,,,,
 CHN,23/05/2026,12:35,Beijing Guoan,Henan Songshan Longmen,1,2,,,,,,
 CHN,23/05/2026,13:00,Dalian Yingbo,Chengdu Rongcheng,2,0,,,,,,
@@ -6752,10 +6752,10 @@ SWE,23/05/2026,14:00,Kalmar,Degerfors,2,1,,,,,,
 USA,23/05/2026,19:45,St. Louis City,Austin FC,3,0,,,,,,
 USA,23/05/2026,21:30,Minnesota United,Real Salt Lake,1,1,,,,,,
 ARG,24/05/2026,19:30,River Plate,Belgrano,2,3,,,,,,
-BRA,24/05/2026,01:00,Flamengo RJ,Palmeiras,0,3,,,,,,
-BRA,24/05/2026,20:00,Cruzeiro,Chapecoense-SC,2,1,,,,,,
-BRA,24/05/2026,20:00,Remo,Athletico-PR,1,2,,,,,,
-BRA,24/05/2026,22:30,Corinthians,Atletico-MG,1,0,,,,,,
+BRA,24/05/2026,01:00,Flamengo RJ,Palmeiras,0,3,3,6,22,12,8,4
+BRA,24/05/2026,20:00,Cruzeiro,Chapecoense-SC,2,1,7,4,18,8,9,2
+BRA,24/05/2026,20:00,Remo,Athletico-PR,1,2,2,9,3,16,3,10
+BRA,24/05/2026,22:30,Corinthians,Atletico-MG,1,0,4,1,10,11,3,0
 CHN,24/05/2026,10:00,Qingdao Hainiu,Chongqing Tonglianglong,0,1,,,,,,
 CHN,24/05/2026,12:00,Yunnan Yukun,Qingdao West Coast,2,3,,,,,,
 CHN,24/05/2026,12:35,Shandong Taishan,Wuhan Three Towns,3,3,,,,,,
@@ -6779,7 +6779,7 @@ USA,24/05/2026,02:30,Portland Timbers,San Jose Earthquakes,1,3,,,,,,
 USA,24/05/2026,02:30,San Diego FC,Vancouver Whitecaps,2,4,,,,,,
 USA,24/05/2026,03:30,Los Angeles Galaxy,Houston Dynamo,1,1,,,,,,
 USA,24/05/2026,22:00,Columbus Crew,Atlanta Utd,2,0,,,,,,
-BRA,25/05/2026,00:30,Vasco,Bragantino,0,3,,,,,,
+BRA,25/05/2026,00:30,Vasco,Bragantino,0,3,6,9,14,21,6,6
 IRL,25/05/2026,19:45,Derry City,Shelbourne,0,0,,,,,,
 IRL,25/05/2026,20:00,Bohemians,Shamrock Rovers,1,2,,,,,,
 MEX,25/05/2026,02:00,UNAM Pumas,Cruz Azul,1,2,,,,,,
@@ -6794,7 +6794,7 @@ SWE,25/05/2026,18:00,Elfsborg,Hacken,1,1,,,,,,
 SWE,25/05/2026,18:00,Goteborg,Mjallby,1,1,,,,,,
 USA,25/05/2026,00:00,Inter Miami,Philadelphia Union,6,4,,,,,,
 USA,25/05/2026,02:15,Los Angeles FC,Seattle Sounders,1,0,,,,,,
-BRA,26/05/2026,00:00,Coritiba,Bahia,3,2,,,,,,
+BRA,26/05/2026,00:00,Coritiba,Bahia,3,2,7,1,13,14,3,6
 CHN,29/05/2026,12:35,Liaoning Tieren,Shanghai Port,3,2,,,,,,
 IRL,29/05/2026,19:45,Drogheda,Waterford,3,3,,,,,,
 IRL,29/05/2026,19:45,Dundalk,Derry City,2,1,,,,,,
@@ -6809,10 +6809,10 @@ NOR,29/05/2026,18:00,Rosenborg,Bodo/Glimt,2,2,,,,,,
 NOR,29/05/2026,18:00,Valerenga,Kristiansund,3,1,,,,,,
 ROM,29/05/2026,18:30,Dinamo Bucuresti,FCSB,1,1,,,,,,
 SWE,29/05/2026,18:00,Orgryte,Elfsborg,2,2,,,,,,
-BRA,30/05/2026,20:00,Athletico-PR,Mirassol,1,0,,,,,,
-BRA,30/05/2026,20:00,Flamengo RJ,Coritiba,3,0,,,,,,
-BRA,30/05/2026,21:30,Bahia,Botafogo RJ,2,1,,,,,,
-BRA,30/05/2026,21:30,Gremio,Corinthians,1,3,,,,,,
+BRA,30/05/2026,20:00,Athletico-PR,Mirassol,1,0,2,2,13,10,6,4
+BRA,30/05/2026,20:00,Flamengo RJ,Coritiba,3,0,9,2,21,10,6,4
+BRA,30/05/2026,21:30,Bahia,Botafogo RJ,2,1,9,6,24,13,10,4
+BRA,30/05/2026,21:30,Gremio,Corinthians,1,3,3,9,10,24,4,8
 CHN,30/05/2026,11:00,Qingdao West Coast,Shanghai Shenhua,2,2,,,,,,
 CHN,30/05/2026,12:00,Henan Songshan Longmen,Zhejiang Professional,0,2,,,,,,
 CHN,30/05/2026,12:35,Chengdu Rongcheng,Shandong Taishan,1,0,,,,,,
@@ -6827,10 +6827,10 @@ NOR,30/05/2026,15:00,Molde,Sandefjord,2,1,,,,,,
 SWE,30/05/2026,14:00,AIK,Sirius,0,3,,,,,,
 SWE,30/05/2026,14:00,GAIS,Kalmar,3,0,,,,,,
 SWE,30/05/2026,14:00,Malmo FF,Halmstad,5,2,,,,,,
-BRA,31/05/2026,00:00,Santos,Vitoria,3,1,,,,,,
-BRA,31/05/2026,15:00,Bragantino,Internacional,3,1,,,,,,
-BRA,31/05/2026,20:00,Palmeiras,Chapecoense-SC,1,0,,,,,,
-BRA,31/05/2026,20:00,Vasco,Atletico-MG,0,1,,,,,,
+BRA,31/05/2026,00:00,Santos,Vitoria,3,1,4,9,5,22,1,5
+BRA,31/05/2026,15:00,Bragantino,Internacional,3,1,7,2,18,8,6,1
+BRA,31/05/2026,20:00,Palmeiras,Chapecoense-SC,1,0,4,3,13,15,3,2
+BRA,31/05/2026,20:00,Vasco,Atletico-MG,0,1,8,4,26,10,3,4
 CHN,31/05/2026,12:00,Tianjin Jinmen Tiger,Dalian Yingbo,1,0,,,,,,
 CHN,31/05/2026,12:35,Wuhan Three Towns,Yunnan Yukun,1,1,,,,,,
 FIN,31/05/2026,14:00,AC Oulu,Jaro,2,1,,,,,,
@@ -6838,8 +6838,8 @@ ROM,31/05/2026,18:30,Farul Constanta,Chindia Targoviste,1,1,,,,,,
 SWE,31/05/2026,13:00,Degerfors,Brommapojkarna,2,2,,,,,,
 SWE,31/05/2026,13:00,Hacken,Hammarby,3,2,,,,,,
 SWE,31/05/2026,13:00,Vasteras SK,Goteborg,4,5,,,,,,
-BRA,01/06/2026,00:30,Cruzeiro,Fluminense,1,1,,,,,,
-BRA,01/06/2026,00:30,Remo,Sao Paulo,1,0,,,,,,
+BRA,01/06/2026,00:30,Cruzeiro,Fluminense,1,1,3,5,19,10,5,4
+BRA,01/06/2026,00:30,Remo,Sao Paulo,1,0,2,4,9,9,6,8
 ROM,01/06/2026,18:30,FC Voluntari,FC Hermannstadt,3,0,,,,,,
 IRL,12/06/2026,19:45,Derry City,Bohemians,4,1,,,,,,
 IRL,12/06/2026,19:45,Galway,Dundalk,0,1,,,,,,
@@ -6942,10 +6942,10 @@ SWE,12/07/2026,15:30,Brommapojkarna,Sirius,1,2,,,,,,
 SWE,12/07/2026,15:30,GAIS,Elfsborg,1,0,,,,,,
 SWE,13/07/2026,18:00,Djurgarden,Halmstad,3,0,,,,,,
 CHN,14/07/2026,12:35,Zhejiang Professional,Qingdao Hainiu,3,2,,,,,,
-BRA,16/07/2026,23:30,Botafogo RJ,Santos,2,1,,,,,,
-BRA,16/07/2026,23:30,Vitoria,Vasco,1,0,,,,,,
+BRA,16/07/2026,23:30,Botafogo RJ,Santos,2,1,6,9,17,22,5,5
+BRA,16/07/2026,23:30,Vitoria,Vasco,1,0,5,3,14,13,3,2
 NOR,16/07/2026,18:00,Valerenga,Aalesund,6,1,,,,,,
-BRA,17/07/2026,23:30,Bahia,Chapecoense-SC,2,0,,,,,,
+BRA,17/07/2026,23:30,Bahia,Chapecoense-SC,2,0,6,2,17,10,10,6
 CHN,17/07/2026,12:00,Qingdao West Coast,Chengdu Rongcheng,1,1,,,,,,
 CHN,17/07/2026,12:35,Beijing Guoan,Liaoning Tieren,1,1,,,,,,
 CHN,17/07/2026,12:35,Henan Songshan Longmen,Qingdao Hainiu,5,1,,,,,,
@@ -6960,8 +6960,8 @@ SWE,17/07/2026,18:00,Mjallby,Vasteras SK,0,0,,,,,,
 USA,17/07/2026,00:30,CF Montreal,Toronto FC,0,0,,,,,,
 USA,17/07/2026,01:30,St. Louis City,Sporting Kansas City,3,2,,,,,,
 USA,17/07/2026,03:30,Seattle Sounders,Portland Timbers,1,5,,,,,,
-BRA,18/07/2026,00:00,Fluminense,Bragantino,1,1,,,,,,
-BRA,18/07/2026,00:00,Mirassol,Gremio,2,1,,,,,,
+BRA,18/07/2026,00:00,Fluminense,Bragantino,1,1,4,2,25,6,11,4
+BRA,18/07/2026,00:00,Mirassol,Gremio,2,1,3,4,14,9,5,4
 CHN,18/07/2026,12:00,Chongqing Tonglianglong,Zhejiang Professional,1,1,,,,,,
 CHN,18/07/2026,12:35,Dalian Yingbo,Shandong Taishan,3,1,,,,,,
 CHN,18/07/2026,12:35,Shanghai Shenhua,Tianjin Jinmen Tiger,0,2,,,,,,
@@ -6999,19 +6999,19 @@ ROM,20/07/2026,16:30,Corvinul,Csikszereda M. Ciuc,3,0,,,,,,
 ROM,20/07/2026,19:30,FC Rapid Bucuresti,Sepsi Sf. Gheorghe,1,0,,,,,,
 SWE,20/07/2026,18:00,Kalmar,Malmo FF,2,2,,,,,,
 SWE,20/07/2026,18:00,Orgryte,Djurgarden,0,0,,,,,,
-BRA,21/07/2026,23:30,Atletico-MG,Bahia,1,1,,,,,,
-BRA,22/07/2026,23:30,Coritiba,Palmeiras,1,3,,,,,,
+BRA,21/07/2026,23:30,Atletico-MG,Bahia,1,1,4,4,16,21,6,4
+BRA,22/07/2026,23:30,Coritiba,Palmeiras,1,3,6,6,17,14,8,4
 MEX,22/07/2026,02:00,Cruz Azul,Puebla,2,1,,,,,,
 MEX,22/07/2026,04:05,Toluca,UNAM Pumas,1,2,,,,,,
 NOR,22/07/2026,18:00,Bodo/Glimt,HamKam,3,0,,,,,,
 NOR,22/07/2026,18:00,Lillestrom,Viking,1,2,,,,,,
 ARG,23/07/2026,23:30,Belgrano,Rosario Central,2,1,,,,,,
 ARG,23/07/2026,23:30,Sarmiento Junin,Argentinos Jrs,2,3,,,,,,
-BRA,23/07/2026,01:30,Chapecoense-SC,Flamengo RJ,0,4,,,,,,
-BRA,23/07/2026,01:30,Internacional,Cruzeiro,1,2,,,,,,
-BRA,23/07/2026,01:30,Sao Paulo,Athletico-PR,1,2,,,,,,
-BRA,23/07/2026,23:30,Botafogo RJ,Vitoria,0,0,,,,,,
-BRA,23/07/2026,23:30,Corinthians,Remo,3,0,,,,,,
+BRA,23/07/2026,01:30,Chapecoense-SC,Flamengo RJ,0,4,3,6,13,10,5,3
+BRA,23/07/2026,01:30,Internacional,Cruzeiro,1,2,3,6,21,13,5,7
+BRA,23/07/2026,01:30,Sao Paulo,Athletico-PR,1,2,3,3,18,11,7,3
+BRA,23/07/2026,23:30,Botafogo RJ,Vitoria,0,0,6,1,19,5,9,3
+BRA,23/07/2026,23:30,Corinthians,Remo,3,0,7,0,15,3,3,4
 USA,23/07/2026,00:30,Columbus Crew,New York City,1,2,,,,,,
 USA,23/07/2026,00:30,FC Cincinnati,Vancouver Whitecaps,4,3,,,,,,
 USA,23/07/2026,00:30,Inter Miami,Chicago Fire,3,2,,,,,,
@@ -7045,8 +7045,8 @@ ARG,25/07/2026,01:15,Platense,Union de Santa Fe,2,2,,,,,,
 ARG,25/07/2026,18:45,Estudiantes Rio Cuarto,Tigre,1,0,,,,,,
 ARG,25/07/2026,21:00,Newells Old Boys,Talleres Cordoba,1,0,,,,,,
 ARG,25/07/2026,23:15,River Plate,Barracas Central,0,1,,,,,,
-BRA,25/07/2026,22:30,Athletico-PR,Internacional,2,0,,,,,,
-BRA,25/07/2026,22:30,Santos,Chapecoense-SC,2,2,,,,,,
+BRA,25/07/2026,22:30,Athletico-PR,Internacional,2,0,4,3,14,13,3,7
+BRA,25/07/2026,22:30,Santos,Chapecoense-SC,2,2,7,3,21,5,12,1
 CHN,25/07/2026,10:30,Qingdao Hainiu,Tianjin Jinmen Tiger,0,2,,,,,,
 CHN,25/07/2026,12:35,Liaoning Tieren,Qingdao West Coast,0,1,,,,,,
 CHN,25/07/2026,12:35,Shanghai Port,Shanghai Shenhua,2,0,,,,,,
@@ -7078,14 +7078,14 @@ ARG,26/07/2026,01:30,Lanus,San Lorenzo,1,0,,,,,,
 ARG,26/07/2026,19:00,Atl. Tucuman,Ind. Rivadavia,0,0,,,,,,
 ARG,26/07/2026,21:15,Estudiantes L.P.,Independiente,0,2,,,,,,
 ARG,26/07/2026,23:30,Dep. Riestra,Boca Juniors,3,0,,,,,,
-BRA,26/07/2026,00:30,Vasco,Mirassol,1,1,,,,,,
-BRA,26/07/2026,20:00,Bahia,Corinthians,1,1,,,,,,
-BRA,26/07/2026,20:00,Cruzeiro,Botafogo RJ,0,1,,,,,,
-BRA,26/07/2026,22:30,Bragantino,Coritiba,0,0,,,,,,
-BRA,26/07/2026,22:30,Flamengo RJ,Sao Paulo,1,1,,,,,,
-BRA,26/07/2026,22:30,Gremio,Fluminense,1,1,,,,,,
-BRA,26/07/2026,23:30,Palmeiras,Atletico-MG,1,2,,,,,,
-BRA,26/07/2026,23:30,Remo,Vitoria,2,0,,,,,,
+BRA,26/07/2026,00:30,Vasco,Mirassol,1,1,4,3,20,10,9,5
+BRA,26/07/2026,20:00,Bahia,Corinthians,1,1,2,2,13,5,7,2
+BRA,26/07/2026,20:00,Cruzeiro,Botafogo RJ,0,1,6,4,16,8,9,1
+BRA,26/07/2026,22:30,Bragantino,Coritiba,0,0,3,3,20,5,8,1
+BRA,26/07/2026,22:30,Flamengo RJ,Sao Paulo,1,1,6,1,18,4,5,2
+BRA,26/07/2026,22:30,Gremio,Fluminense,1,1,5,3,12,7,9,2
+BRA,26/07/2026,23:30,Palmeiras,Atletico-MG,1,2,6,4,22,9,10,5
+BRA,26/07/2026,23:30,Remo,Vitoria,2,0,9,6,15,14,4,9
 CHN,26/07/2026,12:00,Yunnan Yukun,Shenzhen Xinpengcheng,4,3,,,,,,
 CHN,26/07/2026,12:35,Chengdu Rongcheng,Beijing Guoan,2,2,,,,,,
 CHN,26/07/2026,12:35,Shandong Taishan,Henan Songshan Longmen,1,2,,,,,,
@@ -7148,19 +7148,19 @@ ARG,29/07/2026,01:15,Rosario Central,Racing Club,0,0,,,,,,
 ARG,29/07/2026,18:30,Barracas Central,Aldosivi,1,0,,,,,,
 ARG,29/07/2026,21:00,Defensa y Justicia,Dep. Riestra,2,1,,,,,,
 ARG,29/07/2026,23:15,Gimnasia L.P.,River Plate,1,0,,,,,,
-BRA,29/07/2026,23:30,Internacional,Flamengo RJ,1,1,,,,,,
-BRA,29/07/2026,23:30,Mirassol,Remo,2,1,,,,,,
+BRA,29/07/2026,23:30,Internacional,Flamengo RJ,1,1,5,5,16,14,2,3
+BRA,29/07/2026,23:30,Mirassol,Remo,2,1,4,2,8,13,6,3
 ARG,30/07/2026,01:30,Instituto,Platense,2,1,,,,,,
 ARG,30/07/2026,23:00,Ind. Rivadavia,Huracan,2,1,,,,,,
 ARG,30/07/2026,23:00,Talleres Cordoba,Velez Sarsfield,1,3,,,,,,
-BRA,30/07/2026,01:30,Fluminense,Bahia,0,0,,,,,,
-BRA,30/07/2026,01:30,Vitoria,Palmeiras,0,4,,,,,,
-BRA,30/07/2026,23:30,Corinthians,Athletico-PR,0,0,,,,,,
+BRA,30/07/2026,01:30,Fluminense,Bahia,0,0,11,0,25,10,8,1
+BRA,30/07/2026,01:30,Vitoria,Palmeiras,0,4,3,5,10,16,6,1
+BRA,30/07/2026,23:30,Corinthians,Athletico-PR,0,0,4,1,7,4,6,2
 SC0,31/07/2026,20:00,Dundee United,Rangers,1,1,3,6,11,21,5,10
 ARG,31/07/2026,01:15,Central Cordoba,Atl. Tucuman,0,2,,,,,,
 ARG,31/07/2026,01:15,Independiente,Newells Old Boys,1,0,,,,,,
 AUT,31/07/2026,18:30,LASK,Grazer AK,3,0,,,,,,
-BRA,31/07/2026,01:30,Coritiba,Cruzeiro,0,1,,,,,,
+BRA,31/07/2026,01:30,Coritiba,Cruzeiro,0,1,2,4,19,20,4,2
 CHN,31/07/2026,12:35,Henan Songshan Longmen,Dalian Yingbo,1,1,,,,,,
 IRL,31/07/2026,19:45,Dundalk,Sligo Rovers,1,1,,,,,,
 IRL,31/07/2026,20:00,Drogheda,Shamrock Rovers,0,0,,,,,,
@@ -7374,8 +7374,8 @@ ARG,08/08/2026,21:00,Tigre,River Plate,1,0,,,,,,
 ARG,08/08/2026,23:15,Boca Juniors,Velez Sarsfield,1,1,,,,,,
 AUT,08/08/2026,16:00,Grazer AK,A. Lustenau,2,1,,,,,,
 AUT,08/08/2026,18:30,Hartberg,Sturm Graz,0,2,,,,,,
-BRA,08/08/2026,20:00,Gremio,Sao Paulo,2,1,,,,,,
-BRA,08/08/2026,22:30,Remo,Atletico-MG,2,2,,,,,,
+BRA,08/08/2026,20:00,Gremio,Sao Paulo,2,1,5,5,12,19,7,7
+BRA,08/08/2026,22:30,Remo,Atletico-MG,2,2,4,2,12,10,5,2
 CHN,08/08/2026,12:00,Qingdao Hainiu,Shanghai Shenhua,0,1,,,,,,
 CHN,08/08/2026,12:35,Dalian Yingbo,Liaoning Tieren,1,0,,,,,,
 CHN,08/08/2026,13:00,Yunnan Yukun,Chengdu Rongcheng,1,0,,,,,,
@@ -7427,14 +7427,14 @@ ARG,09/08/2026,21:45,Gimnasia L.P.,Barracas Central,2,0,,,,,,
 AUT,09/08/2026,16:00,Ried,SK Rapid,1,2,,,,,,
 AUT,09/08/2026,16:00,Wolfsberger AC,Salzburg,1,1,,,,,,
 AUT,09/08/2026,18:00,Austria Vienna,LASK,0,2,,,,,,
-BRA,09/08/2026,00:30,Coritiba,Chapecoense-SC,2,1,,,,,,
-BRA,09/08/2026,01:00,Botafogo RJ,Fluminense,1,1,,,,,,
-BRA,09/08/2026,15:00,Cruzeiro,Mirassol,3,1,,,,,,
-BRA,09/08/2026,20:00,Bahia,Vasco,0,0,,,,,,
-BRA,09/08/2026,20:00,Palmeiras,Internacional,0,0,,,,,,
-BRA,09/08/2026,22:30,Bragantino,Corinthians,0,2,,,,,,
-BRA,09/08/2026,22:30,Santos,Athletico-PR,0,2,,,,,,
-BRA,09/08/2026,23:30,Flamengo RJ,Vitoria,2,0,,,,,,
+BRA,09/08/2026,00:30,Coritiba,Chapecoense-SC,2,1,4,3,15,12,5,6
+BRA,09/08/2026,01:00,Botafogo RJ,Fluminense,1,1,7,4,20,14,7,7
+BRA,09/08/2026,15:00,Cruzeiro,Mirassol,3,1,3,4,11,13,4,1
+BRA,09/08/2026,20:00,Bahia,Vasco,0,0,2,3,11,14,4,6
+BRA,09/08/2026,20:00,Palmeiras,Internacional,0,0,3,2,22,9,5,2
+BRA,09/08/2026,22:30,Bragantino,Corinthians,0,2,2,4,10,9,3,2
+BRA,09/08/2026,22:30,Santos,Athletico-PR,0,2,2,4,22,8,10,2
+BRA,09/08/2026,23:30,Flamengo RJ,Vitoria,2,0,6,1,20,7,8,1
 CHN,09/08/2026,12:00,Henan Songshan Longmen,Qingdao West Coast,0,0,,,,,,
 CHN,09/08/2026,12:35,Chongqing Tonglianglong,Shanghai Port,2,3,,,,,,
 CHN,09/08/2026,13:00,Shandong Taishan,Tianjin Jinmen Tiger,2,1,,,,,,
@@ -7589,8 +7589,8 @@ ARG,15/08/2026,23:00,Belgrano,Ind. Rivadavia,2,0,,,,,,
 ARG,15/08/2026,23:00,Newells Old Boys,Dep. Riestra,2,0,,,,,,
 AUT,15/08/2026,16:00,A. Lustenau,Wolfsberger AC,2,1,,,,,,
 AUT,15/08/2026,18:30,Sturm Graz,Altach,1,0,,,,,,
-BRA,15/08/2026,20:30,Fluminense,Palmeiras,3,2,,,,,,
-BRA,15/08/2026,22:30,Athletico-PR,Bragantino,1,1,,,,,,
+BRA,15/08/2026,20:30,Fluminense,Palmeiras,3,2,6,7,17,16,5,5
+BRA,15/08/2026,22:30,Athletico-PR,Bragantino,1,1,7,5,20,16,8,5
 CHN,15/08/2026,12:00,Liaoning Tieren,Shenzhen Xinpengcheng,1,2,,,,,,
 CHN,15/08/2026,12:35,Tianjin Jinmen Tiger,Beijing Guoan,2,4,,,,,,
 CHN,15/08/2026,12:35,Zhejiang Professional,Chengdu Rongcheng,2,3,,,,,,
@@ -7644,13 +7644,13 @@ ARG,16/08/2026,22:00,River Plate,Argentinos Jrs,2,0,,,,,,
 AUT,16/08/2026,16:00,Hartberg,Austria Vienna,0,2,,,,,,
 AUT,16/08/2026,16:00,Tirol,Salzburg,0,3,,,,,,
 AUT,16/08/2026,18:00,SK Rapid,Grazer AK,8,0,,,,,,
-BRA,16/08/2026,01:00,Sao Paulo,Coritiba,1,1,,,,,,
-BRA,16/08/2026,15:00,Chapecoense-SC,Bahia,3,3,,,,,,
-BRA,16/08/2026,20:00,Atletico-MG,Gremio,3,0,,,,,,
-BRA,16/08/2026,20:00,Vasco,Santos,0,3,,,,,,
-BRA,16/08/2026,22:30,Mirassol,Flamengo RJ,1,5,,,,,,
-BRA,16/08/2026,22:30,Vitoria,Botafogo RJ,1,0,,,,,,
-BRA,16/08/2026,23:30,Corinthians,Cruzeiro,1,2,,,,,,
+BRA,16/08/2026,01:00,Sao Paulo,Coritiba,1,1,6,1,19,8,6,3
+BRA,16/08/2026,15:00,Chapecoense-SC,Bahia,3,3,3,4,12,19,3,5
+BRA,16/08/2026,20:00,Atletico-MG,Gremio,3,0,5,1,15,9,8,6
+BRA,16/08/2026,20:00,Vasco,Santos,0,3,3,5,19,11,4,2
+BRA,16/08/2026,22:30,Mirassol,Flamengo RJ,1,5,5,8,16,15,4,3
+BRA,16/08/2026,22:30,Vitoria,Botafogo RJ,1,0,4,3,22,17,8,4
+BRA,16/08/2026,23:30,Corinthians,Cruzeiro,1,2,6,6,20,15,3,8
 DEN,16/08/2026,13:00,Nordsjaelland,Silkeborg,1,0,,,,,,
 DEN,16/08/2026,13:00,Odense,Horsens,1,2,,,,,,
 DEN,16/08/2026,15:00,Lyngby,Midtjylland,1,1,,,,,,
@@ -7712,7 +7712,7 @@ SWE,17/08/2026,18:00,Hacken,Halmstad,1,0,,,,,,
 USA,17/08/2026,01:30,Austin FC,FC Dallas,1,2,,,,,,
 USA,17/08/2026,03:30,Seattle Sounders,Vancouver Whitecaps,0,2,,,,,,
 ARG,18/08/2026,01:30,Gimnasia Mendoza,Talleres Cordoba,3,1,,,,,,
-BRA,18/08/2026,00:00,Internacional,Remo,1,1,,,,,,
+BRA,18/08/2026,00:00,Internacional,Remo,1,1,3,3,11,12,4,5
 CHN,18/08/2026,12:35,Shanghai Shenhua,Beijing Guoan,0,3,,,,,,
 MEX,18/08/2026,02:00,Necaxa,Club Leon,1,2,,,,,,
 MEX,18/08/2026,04:06,Pachuca,Puebla,2,3,,,,,,
@@ -7871,8 +7871,8 @@ ARG,22/08/2026,20:00,Gimnasia L.P.,Gimnasia Mendoza,2,3,,,,,,
 ARG,22/08/2026,22:30,Independiente,Ind. Rivadavia,0,0,,,,,,
 AUT,22/08/2026,16:00,Altach,Hartberg,1,2,,,,,,
 AUT,22/08/2026,18:30,Sturm Graz,A. Lustenau,1,1,,,,,,
-BRA,22/08/2026,20:00,Fluminense,Remo,2,1,,,,,,
-BRA,22/08/2026,22:30,Internacional,Atletico-MG,0,0,,,,,,
+BRA,22/08/2026,20:00,Fluminense,Remo,2,1,9,1,20,7,11,2
+BRA,22/08/2026,22:30,Internacional,Atletico-MG,0,0,3,5,23,11,6,5
 CHN,22/08/2026,12:00,Wuhan Three Towns,Tianjin Jinmen Tiger,0,0,,,,,,
 CHN,22/08/2026,12:35,Chengdu Rongcheng,Shanghai Shenhua,4,5,,,,,,
 CHN,22/08/2026,12:35,Shenzhen Xinpengcheng,Zhejiang Professional,1,1,,,,,,
@@ -7942,13 +7942,13 @@ ARG,23/08/2026,18:45,Barracas Central,Platense,1,2,,,,,,
 ARG,23/08/2026,18:45,Sarmiento Junin,Estudiantes L.P.,2,0,,,,,,
 ARG,23/08/2026,21:00,Belgrano,Defensa y Justicia,1,2,,,,,,
 ARG,23/08/2026,23:15,River Plate,Velez Sarsfield,2,2,,,,,,
-BRA,23/08/2026,00:30,Cruzeiro,Flamengo RJ,2,1,,,,,,
-BRA,23/08/2026,20:00,Bragantino,Gremio,1,0,,,,,,
-BRA,23/08/2026,20:00,Palmeiras,Vasco,4,1,,,,,,
-BRA,23/08/2026,20:00,Vitoria,Bahia,0,2,,,,,,
-BRA,23/08/2026,22:30,Chapecoense-SC,Sao Paulo,1,0,,,,,,
-BRA,23/08/2026,22:30,Santos,Mirassol,1,1,,,,,,
-BRA,23/08/2026,23:30,Coritiba,Corinthians,2,1,,,,,,
+BRA,23/08/2026,00:30,Cruzeiro,Flamengo RJ,2,1,6,3,24,14,3,3
+BRA,23/08/2026,20:00,Bragantino,Gremio,1,0,4,1,27,14,8,5
+BRA,23/08/2026,20:00,Palmeiras,Vasco,4,1,5,4,13,12,5,3
+BRA,23/08/2026,20:00,Vitoria,Bahia,0,2,2,9,14,28,7,7
+BRA,23/08/2026,22:30,Chapecoense-SC,Sao Paulo,1,0,4,5,13,22,7,3
+BRA,23/08/2026,22:30,Santos,Mirassol,1,1,7,3,21,5,10,2
+BRA,23/08/2026,23:30,Coritiba,Corinthians,2,1,3,3,12,16,4,14
 CHN,23/08/2026,12:00,Liaoning Tieren,Henan Songshan Longmen,4,4,,,,,,
 CHN,23/08/2026,12:35,Shanghai Port,Qingdao Hainiu,2,1,,,,,,
 CHN,23/08/2026,13:00,Chongqing Tonglianglong,Dalian Yingbo,0,1,,,,,,
@@ -8011,7 +8011,7 @@ USA,24/08/2026,00:00,Atlanta Utd,Sporting Kansas City,2,1,,,,,,
 SP1,25/08/2026,20:00,Valencia,Betis,0,1,3,3,16,15,8,2
 ARG,25/08/2026,01:15,Lanus,Argentinos Jrs,1,1,,,,,,
 ARG,25/08/2026,01:15,Talleres Cordoba,Rosario Central,2,2,,,,,,
-BRA,25/08/2026,00:00,Botafogo RJ,Athletico-PR,2,3,,,,,,
+BRA,25/08/2026,00:00,Botafogo RJ,Athletico-PR,2,3,8,6,33,7,13,2
 SP1,26/08/2026,20:00,Real Madrid,Sociedad,4,1,11,3,20,10,4,7
 EC,27/08/2026,19:45,Boreham Wood,Boston Utd,2,1,5,2,17,3,7,1
 SP1,27/08/2026,19:30,Celta,Osasuna,1,2,2,5,4,13,5,3
@@ -8170,7 +8170,7 @@ ARG,29/08/2026,21:00,Rosario Central,Gimnasia L.P.,1,2,,,,,,
 ARG,29/08/2026,23:00,Huracan,Estudiantes Rio Cuarto,1,1,,,,,,
 AUT,29/08/2026,16:00,Grazer AK,Wolfsberger AC,0,0,,,,,,
 AUT,29/08/2026,18:30,LASK,Altach,3,0,,,,,,
-BRA,29/08/2026,22:30,Atletico-MG,Vitoria,2,1,,,,,,
+BRA,29/08/2026,22:30,Atletico-MG,Vitoria,2,1,8,3,18,14,4,5
 CHN,29/08/2026,10:00,Qingdao Hainiu,Wuhan Three Towns,1,5,,,,,,
 CHN,29/08/2026,12:00,Tianjin Jinmen Tiger,Qingdao West Coast,1,1,,,,,,
 CHN,29/08/2026,12:00,Zhejiang Professional,Yunnan Yukun,6,0,,,,,,
@@ -8261,14 +8261,14 @@ ARG,30/08/2026,23:15,Independiente,Gimnasia Mendoza,0,3,,,,,,
 AUT,30/08/2026,16:00,Hartberg,Ried,3,2,,,,,,
 AUT,30/08/2026,16:00,SK Rapid,Sturm Graz,3,1,,,,,,
 AUT,30/08/2026,18:00,Salzburg,Austria Vienna,4,1,,,,,,
-BRA,30/08/2026,00:00,Sao Paulo,Bragantino,2,1,,,,,,
-BRA,30/08/2026,01:20,Vasco,Cruzeiro,3,1,,,,,,
-BRA,30/08/2026,15:00,Athletico-PR,Fluminense,3,3,,,,,,
-BRA,30/08/2026,20:00,Corinthians,Santos,0,1,,,,,,
-BRA,30/08/2026,20:00,Flamengo RJ,Botafogo RJ,3,0,,,,,,
-BRA,30/08/2026,22:30,Gremio,Chapecoense-SC,3,1,,,,,,
-BRA,30/08/2026,22:30,Mirassol,Palmeiras,1,1,,,,,,
-BRA,30/08/2026,23:30,Bahia,Internacional,3,2,,,,,,
+BRA,30/08/2026,00:00,Sao Paulo,Bragantino,2,1,7,3,16,8,9,7
+BRA,30/08/2026,01:20,Vasco,Cruzeiro,3,1,9,6,21,11,11,3
+BRA,30/08/2026,15:00,Athletico-PR,Fluminense,3,3,8,6,17,12,8,3
+BRA,30/08/2026,20:00,Corinthians,Santos,0,1,2,4,18,8,8,1
+BRA,30/08/2026,20:00,Flamengo RJ,Botafogo RJ,3,0,6,4,18,14,5,3
+BRA,30/08/2026,22:30,Gremio,Chapecoense-SC,3,1,5,9,12,32,5,7
+BRA,30/08/2026,22:30,Mirassol,Palmeiras,1,1,5,3,11,14,3,4
+BRA,30/08/2026,23:30,Bahia,Internacional,3,2,6,3,13,12,3,3
 DEN,30/08/2026,13:00,Lyngby,Odense,1,1,,,,,,
 DEN,30/08/2026,13:00,Silkeborg,Midtjylland,1,1,,,,,,
 DEN,30/08/2026,15:00,Randers FC,Aarhus,2,1,,,,,,
@@ -8381,7 +8381,7 @@ EC,01/09/2026,19:45,Halifax,Hartlepool,1,0,8,5,11,10,8,7
 ARG,01/09/2026,01:15,Instituto,San Lorenzo,1,0,,,,,,
 ARG,01/09/2026,01:15,Tigre,Barracas Central,0,0,,,,,,
 AUT,01/09/2026,18:30,Wolfsberger AC,LASK,1,3,,,,,,
-BRA,01/09/2026,00:00,Remo,Coritiba,2,3,,,,,,
+BRA,01/09/2026,00:00,Remo,Coritiba,2,3,7,5,32,11,9,4
 SUI,01/09/2026,19:30,Zurich,Young Boys,2,4,,,,,,
 B1,02/09/2026,19:30,St Truiden,St. Gilloise,0,3,2,6,6,12,3,1
 E1,02/09/2026,19:45,Millwall,Wrexham,0,3,0,3,4,9,1,2
@@ -8400,7 +8400,7 @@ SC0,02/09/2026,19:45,Motherwell,Dundee United,3,0,8,1,25,5,9,3
 SC0,02/09/2026,20:00,Falkirk,Rangers,1,2,5,6,12,16,5,6
 AUT,02/09/2026,17:30,Austria Vienna,Tirol,0,1,,,,,,
 AUT,02/09/2026,19:30,Salzburg,SK Rapid,5,1,,,,,,
-BRA,02/09/2026,23:30,Flamengo RJ,Mirassol,2,0,,,,,,
+BRA,02/09/2026,23:30,Flamengo RJ,Mirassol,2,0,4,2,14,8,9,7
 DEN,02/09/2026,19:00,Aarhus,Midtjylland,0,2,,,,,,
 JAP,02/09/2026,11:00,Avispa Fukuoka,Urawa Reds,2,3,,,,,,
 JAP,02/09/2026,11:00,Cerezo Osaka,Kashiwa Reysol,2,0,,,,,,
@@ -8575,8 +8575,8 @@ ARG,05/09/2026,17:30,Aldosivi,Banfield,3,1,,,,,,
 ARG,05/09/2026,18:30,Gimnasia L.P.,Tigre,2,1,,,,,,
 ARG,05/09/2026,20:30,Gimnasia Mendoza,Boca Juniors,2,2,,,,,,
 ARG,05/09/2026,23:00,San Lorenzo,Talleres Cordoba,1,0,,,,,,
-BRA,05/09/2026,20:00,Bragantino,Bahia,2,3,,,,,,
-BRA,05/09/2026,22:30,Sao Paulo,Atletico-MG,2,0,,,,,,
+BRA,05/09/2026,20:00,Bragantino,Bahia,2,3,10,5,24,11,10,8
+BRA,05/09/2026,22:30,Sao Paulo,Atletico-MG,2,0,5,0,23,4,16,2
 CHN,05/09/2026,12:00,Wuhan Three Towns,Qingdao West Coast,2,2,,,,,,
 CHN,05/09/2026,12:35,Dalian Yingbo,Qingdao Hainiu,2,1,,,,,,
 CHN,05/09/2026,12:35,Shanghai Port,Beijing Guoan,0,0,,,,,,
@@ -8654,13 +8654,13 @@ ARG,06/09/2026,18:45,Rosario Central,Newells Old Boys,1,1,,,,,,
 ARG,06/09/2026,21:00,Central Cordoba,Independiente,0,1,,,,,,
 ARG,06/09/2026,21:00,Lanus,Defensa y Justicia,1,0,,,,,,
 ARG,06/09/2026,23:15,River Plate,Ind. Rivadavia,3,1,,,,,,
-BRA,06/09/2026,01:00,Fluminense,Vasco,1,0,,,,,,
-BRA,06/09/2026,15:00,Coritiba,Mirassol,1,2,,,,,,
-BRA,06/09/2026,20:00,Cruzeiro,Athletico-PR,3,1,,,,,,
-BRA,06/09/2026,20:00,Internacional,Santos,2,3,,,,,,
-BRA,06/09/2026,20:00,Remo,Flamengo RJ,0,1,,,,,,
-BRA,06/09/2026,22:30,Botafogo RJ,Palmeiras,0,0,,,,,,
-BRA,06/09/2026,23:30,Corinthians,Chapecoense-SC,1,2,,,,,,
+BRA,06/09/2026,01:00,Fluminense,Vasco,1,0,4,4,7,14,6,6
+BRA,06/09/2026,15:00,Coritiba,Mirassol,1,2,6,7,17,20,5,7
+BRA,06/09/2026,20:00,Cruzeiro,Athletico-PR,3,1,6,7,19,17,7,2
+BRA,06/09/2026,20:00,Internacional,Santos,2,3,6,3,15,5,7,2
+BRA,06/09/2026,20:00,Remo,Flamengo RJ,0,1,1,5,7,21,8,9
+BRA,06/09/2026,22:30,Botafogo RJ,Palmeiras,0,0,4,5,15,17,5,9
+BRA,06/09/2026,23:30,Corinthians,Chapecoense-SC,1,2,6,5,16,7,5,2
 CHN,06/09/2026,12:00,Chongqing Tonglianglong,Shanghai Shenhua,1,3,,,,,,
 CHN,06/09/2026,12:35,Henan Songshan Longmen,Chengdu Rongcheng,0,0,,,,,,
 CHN,06/09/2026,12:35,Yunnan Yukun,Liaoning Tieren,5,0,,,,,,
@@ -8738,7 +8738,7 @@ E1,08/09/2026,20:00,Bolton,West Ham,2,3,6,7,13,11,4,4
 N1,08/09/2026,13:00,Utrecht,Go Ahead Eagles,3,3,6,7,19,13,7,5
 N1,08/09/2026,17:45,Nijmegen,Excelsior,2,2,3,5,11,14,2,4
 ARG,08/09/2026,01:15,Union de Santa Fe,Instituto,3,2,,,,,,
-BRA,08/09/2026,00:00,Vitoria,Gremio,1,0,,,,,,
+BRA,08/09/2026,00:00,Vitoria,Gremio,1,0,6,5,20,11,6,1
 FIN,08/09/2026,16:00,Ilves,Jaro,2,0,,,,,,
 FIN,08/09/2026,16:00,Lahti,Mariehamn,2,1,,,,,,
 FIN,08/09/2026,16:00,TPS,SJK,0,0,,,,,,
@@ -8928,11 +8928,11 @@ ARG,12/09/2026,18:45,Ind. Rivadavia,Aldosivi,4,3,,,,,,
 ARG,12/09/2026,21:30,Atl. Tucuman,River Plate,1,2,,,,,,
 AUT,12/09/2026,16:00,Altach,Grazer AK,1,2,,,,,,
 AUT,12/09/2026,18:30,Wolfsberger AC,SK Rapid,0,3,,,,,,
-BRA,12/09/2026,01:00,Coritiba,Athletico-PR,3,3,,,,,,
-BRA,12/09/2026,20:00,Atletico-MG,Fluminense,3,1,,,,,,
-BRA,12/09/2026,20:00,Gremio,Vasco,1,2,,,,,,
-BRA,12/09/2026,21:00,Chapecoense-SC,Internacional,1,2,,,,,,
-BRA,12/09/2026,22:30,Palmeiras,Sao Paulo,2,0,,,,,,
+BRA,12/09/2026,01:00,Coritiba,Athletico-PR,3,3,7,5,22,15,8,3
+BRA,12/09/2026,20:00,Atletico-MG,Fluminense,3,1,7,3,15,10,5,2
+BRA,12/09/2026,20:00,Gremio,Vasco,1,2,4,5,14,17,3,5
+BRA,12/09/2026,21:00,Chapecoense-SC,Internacional,1,2,2,2,13,4,4,2
+BRA,12/09/2026,22:30,Palmeiras,Sao Paulo,2,0,7,2,19,8,9,6
 CHN,12/09/2026,12:00,Tianjin Jinmen Tiger,Liaoning Tieren,1,0,,,,,,
 CHN,12/09/2026,12:35,Wuhan Three Towns,Henan Songshan Longmen,1,1,,,,,,
 FIN,12/09/2026,15:00,Mariehamn,TPS,1,0,,,,,,
@@ -9011,10 +9011,10 @@ ARG,13/09/2026,23:15,Independiente,San Lorenzo,1,1,,,,,,
 AUT,13/09/2026,13:30,Austria Vienna,A. Lustenau,2,1,,,,,,
 AUT,13/09/2026,13:30,Tirol,Hartberg,2,2,,,,,,
 AUT,13/09/2026,16:00,Sturm Graz,LASK,2,1,,,,,,
-BRA,13/09/2026,00:30,Botafogo RJ,Bragantino,1,1,,,,,,
-BRA,13/09/2026,01:00,Santos,Cruzeiro,2,1,,,,,,
-BRA,13/09/2026,20:00,Mirassol,Vitoria,2,2,,,,,,
-BRA,13/09/2026,21:30,Flamengo RJ,Corinthians,2,1,,,,,,
+BRA,13/09/2026,00:30,Botafogo RJ,Bragantino,1,1,6,8,21,14,5,3
+BRA,13/09/2026,01:00,Santos,Cruzeiro,2,1,9,4,31,9,13,3
+BRA,13/09/2026,20:00,Mirassol,Vitoria,2,2,6,6,27,8,12,5
+BRA,13/09/2026,21:30,Flamengo RJ,Corinthians,2,1,10,1,32,3,20,0
 DEN,13/09/2026,13:00,Lyngby,Sonderjyske,1,1,,,,,,
 DEN,13/09/2026,13:00,Silkeborg,Viborg,1,1,,,,,,
 DEN,13/09/2026,15:00,Randers FC,Odense,1,2,,,,,,
@@ -9105,7 +9105,7 @@ SP1,15/09/2026,18:00,Vallecano,Espanol,2,1,2,5,16,19,3,5
 SP1,15/09/2026,19:00,Alaves,Valencia,0,1,3,3,15,10,2,5
 SP1,15/09/2026,20:30,Elche,Real Madrid,2,3,3,4,11,20,2,5
 ARG,15/09/2026,01:15,Instituto,Estudiantes Rio Cuarto,2,1,,,,,,
-BRA,15/09/2026,00:00,Bahia,Remo,2,1,,,,,,
+BRA,15/09/2026,00:00,Bahia,Remo,2,1,9,3,17,14,7,6
 MEX,15/09/2026,02:00,Club Leon,Atl. San Luis,2,0,,,,,,
 POL,15/09/2026,17:00,Rakow,Zaglebie,2,3,,,,,,
 POL,15/09/2026,19:30,Korona Kielce,Gornik Zabrze,0,2,,,,,,
@@ -9116,7 +9116,7 @@ EC,16/09/2026,19:45,Scunthorpe,Boreham Wood,1,2,3,4,8,12,4,10
 SP1,16/09/2026,18:00,Ath Madrid,Osasuna,4,0,11,1,27,3,8,0
 SP1,16/09/2026,18:00,La Coruna,Sevilla,0,1,3,6,4,11,4,4
 SP1,16/09/2026,20:30,Barcelona,Santander,7,2,9,3,30,5,18,0
-BRA,16/09/2026,23:30,Botafogo RJ,Gremio,3,2,,,,,,
+BRA,16/09/2026,23:30,Botafogo RJ,Gremio,3,2,7,3,10,13,3,3
 MEX,16/09/2026,02:00,Puebla,Toluca,0,1,,,,,,
 SWE,16/09/2026,18:00,AIK,Mjallby,1,1,,,,,,
 SUI,16/09/2026,18:00,Lugano,St. Gallen,4,1,,,,,,
@@ -9289,9 +9289,9 @@ ARG,19/09/2026,20:45,Union de Santa Fe,Independiente,1,2,,,,,,
 ARG,19/09/2026,23:00,River Plate,Huracan,1,2,,,,,,
 AUT,19/09/2026,16:00,A. Lustenau,Altach,2,0,,,,,,
 AUT,19/09/2026,18:30,Grazer AK,Austria Vienna,2,2,,,,,,
-BRA,19/09/2026,20:00,Atletico-MG,Chapecoense-SC,1,1,,,,,,
-BRA,19/09/2026,21:00,Mirassol,Botafogo RJ,2,0,,,,,,
-BRA,19/09/2026,22:30,Remo,Santos,1,2,,,,,,
+BRA,19/09/2026,20:00,Atletico-MG,Chapecoense-SC,1,1,11,1,26,7,11,2
+BRA,19/09/2026,21:00,Mirassol,Botafogo RJ,2,0,7,5,12,12,3,4
+BRA,19/09/2026,22:30,Remo,Santos,1,2,4,4,14,11,5,4
 DEN,19/09/2026,17:00,Odense,Midtjylland,1,1,,,,,,
 FIN,19/09/2026,13:00,TPS,Ilves,0,3,,,,,,
 FIN,19/09/2026,15:00,VPS,KuPS,0,2,,,,,,
@@ -9385,13 +9385,13 @@ ARG,20/09/2026,23:15,Belgrano,Estudiantes Rio Cuarto,2,1,,,,,,
 AUT,20/09/2026,13:30,Hartberg,LASK,3,3,,,,,,
 AUT,20/09/2026,13:30,Ried,Wolfsberger AC,4,1,,,,,,
 AUT,20/09/2026,16:00,Salzburg,Sturm Graz,3,0,,,,,,
-BRA,20/09/2026,00:30,Vasco,Coritiba,5,0,,,,,,
-BRA,20/09/2026,01:00,Sao Paulo,Internacional,1,0,,,,,,
-BRA,20/09/2026,15:00,Gremio,Palmeiras,0,0,,,,,,
-BRA,20/09/2026,20:00,Corinthians,Fluminense,1,3,,,,,,
-BRA,20/09/2026,20:00,Vitoria,Cruzeiro,1,3,,,,,,
-BRA,20/09/2026,22:30,Flamengo RJ,Bragantino,2,1,,,,,,
-BRA,20/09/2026,23:30,Athletico-PR,Bahia,2,1,,,,,,
+BRA,20/09/2026,00:30,Vasco,Coritiba,5,0,11,1,32,4,12,2
+BRA,20/09/2026,01:00,Sao Paulo,Internacional,1,0,1,1,6,13,3,3
+BRA,20/09/2026,15:00,Gremio,Palmeiras,0,0,4,10,7,31,2,9
+BRA,20/09/2026,20:00,Corinthians,Fluminense,1,3,7,6,20,10,11,1
+BRA,20/09/2026,20:00,Vitoria,Cruzeiro,1,3,8,5,21,14,8,2
+BRA,20/09/2026,22:30,Flamengo RJ,Bragantino,2,1,6,5,11,15,2,5
+BRA,20/09/2026,23:30,Athletico-PR,Bahia,2,1,6,3,11,10,6,3
 DEN,20/09/2026,13:00,Brondby,FC Copenhagen,0,1,,,,,,
 DEN,20/09/2026,13:00,Sonderjyske,Randers FC,4,2,,,,,,
 DEN,20/09/2026,15:00,Horsens,Aarhus,2,2,,,,,,
@@ -9570,8 +9570,8 @@ ARG,03/10/2026,01:30,Ind. Rivadavia,Gimnasia L.P.,1,1,,,,,,
 ARG,03/10/2026,18:45,Defensa y Justicia,San Lorenzo,3,0,,,,,,
 ARG,03/10/2026,21:00,Atl. Tucuman,Barracas Central,2,3,,,,,,
 ARG,03/10/2026,21:00,Newells Old Boys,Lanus,0,0,,,,,,
-BRA,03/10/2026,00:00,Sao Paulo,Santos,1,2,,,,,,
-BRA,03/10/2026,22:30,Atletico-MG,Bragantino,1,0,,,,,,
+BRA,03/10/2026,00:00,Sao Paulo,Santos,1,2,8,4,20,9,14,1
+BRA,03/10/2026,22:30,Atletico-MG,Bragantino,1,0,3,7,8,23,5,10
 SP2,04/10/2026,13:00,Sociedad B,Granada,2,3,6,5,17,23,1,7
 SP2,04/10/2026,15:15,Sp Gijon,Celta B,3,2,7,8,13,14,6,6
 SP2,04/10/2026,17:30,Castellon,Ceuta,1,1,2,4,10,13,3,7
@@ -9587,15 +9587,15 @@ ARG,05/10/2026,20:45,Dep. Riestra,Central Cordoba,1,1,,,,,,
 ARG,05/10/2026,23:00,Estudiantes L.P.,Gimnasia Mendoza,3,0,,,,,,
 ARG,05/10/2026,23:00,Velez Sarsfield,Platense,2,2,,,,,,
 ARG,06/10/2026,01:15,Banfield,Rosario Central,1,1,,,,,,
-BRA,07/10/2026,23:30,Bragantino,Mirassol,1,1,,,,,,
-BRA,07/10/2026,23:30,Internacional,Corinthians,2,1,,,,,,
-BRA,07/10/2026,23:30,Remo,Gremio,1,1,,,,,,
+BRA,07/10/2026,23:30,Bragantino,Mirassol,1,1,9,2,33,8,11,3
+BRA,07/10/2026,23:30,Internacional,Corinthians,2,1,7,7,17,22,3,12
+BRA,07/10/2026,23:30,Remo,Gremio,1,1,9,5,23,17,10,4
 FIN,07/10/2026,17:00,Gnistan,Inter Turku,0,0,,,,,,
 USA,07/10/2026,01:30,Chicago Fire,Vancouver Whitecaps,3,1,,,,,,
-BRA,08/10/2026,00:00,Vitoria,Chapecoense-SC,4,0,,,,,,
-BRA,08/10/2026,00:30,Botafogo RJ,Vasco,1,2,,,,,,
-BRA,08/10/2026,01:30,Cruzeiro,Sao Paulo,2,0,,,,,,
-BRA,08/10/2026,23:30,Santos,Flamengo RJ,2,2,,,,,,
+BRA,08/10/2026,00:00,Vitoria,Chapecoense-SC,4,0,8,4,20,11,3,6
+BRA,08/10/2026,00:30,Botafogo RJ,Vasco,1,2,2,8,11,17,7,14
+BRA,08/10/2026,01:30,Cruzeiro,Sao Paulo,2,0,9,3,22,19,8,8
+BRA,08/10/2026,23:30,Santos,Flamengo RJ,2,2,4,6,16,12,5,5
 FIN,08/10/2026,16:00,HJK,VPS,6,0,,,,,,
 FIN,08/10/2026,17:00,KuPS,AC Oulu,0,1,,,,,,
 IRL,08/10/2026,20:00,Shamrock Rovers,Drogheda,3,1,,,,,,
@@ -9621,9 +9621,9 @@ T1,09/10/2026,18:00,Galatasaray,Kasimpasa,3,1,11,3,25,9,8,1
 ARG,09/10/2026,18:30,Aldosivi,Sarmiento Junin,1,3,,,,,,
 ARG,09/10/2026,22:00,Gimnasia L.P.,Atl. Tucuman,1,1,,,,,,
 ARG,09/10/2026,23:30,Instituto,Boca Juniors,2,2,,,,,,
-BRA,09/10/2026,00:00,Athletico-PR,Atletico-MG,2,2,,,,,,
-BRA,09/10/2026,01:30,Fluminense,Coritiba,4,0,,,,,,
-BRA,09/10/2026,01:30,Palmeiras,Bahia,1,0,,,,,,
+BRA,09/10/2026,00:00,Athletico-PR,Atletico-MG,2,2,10,9,31,15,10,4
+BRA,09/10/2026,01:30,Fluminense,Coritiba,4,0,10,0,22,8,3,2
+BRA,09/10/2026,01:30,Palmeiras,Bahia,1,0,11,1,26,10,7,3
 CHN,09/10/2026,12:35,Qingdao Hainiu,Beijing Guoan,0,3,,,,,,
 CHN,09/10/2026,12:35,Shenzhen Xinpengcheng,Henan Songshan Longmen,2,2,,,,,,
 CHN,09/10/2026,13:00,Zhejiang Professional,Shanghai Port,2,4,,,,,,
@@ -9766,7 +9766,7 @@ ARG,10/10/2026,23:15,Tigre,Banfield,1,2,,,,,,
 AUT,10/10/2026,16:00,Grazer AK,Salzburg,0,0,,,,,,
 AUT,10/10/2026,16:00,Tirol,Ried,1,2,,,,,,
 AUT,10/10/2026,18:30,Austria Vienna,Sturm Graz,0,2,,,,,,
-BRA,10/10/2026,22:00,Vasco,Remo,0,0,,,,,,
+BRA,10/10/2026,22:00,Vasco,Remo,0,0,5,3,17,9,6,5
 CHN,10/10/2026,12:35,Chengdu Rongcheng,Tianjin Jinmen Tiger,0,1,,,,,,
 CHN,10/10/2026,12:35,Shanghai Shenhua,Yunnan Yukun,7,1,,,,,,
 FIN,10/10/2026,15:00,TPS,Jaro,0,1,,,,,,
@@ -9848,12 +9848,12 @@ ARG,11/10/2026,23:15,Racing Club,Belgrano,0,2,,,,,,
 AUT,11/10/2026,13:30,Altach,Wolfsberger AC,3,0,,,,,,
 AUT,11/10/2026,13:30,Hartberg,A. Lustenau,4,3,,,,,,
 AUT,11/10/2026,16:00,LASK,SK Rapid,0,2,,,,,,
-BRA,11/10/2026,01:00,Sao Paulo,Vitoria,2,1,,,,,,
-BRA,11/10/2026,20:00,Atletico-MG,Santos,2,1,,,,,,
-BRA,11/10/2026,21:30,Flamengo RJ,Fluminense,1,0,,,,,,
-BRA,11/10/2026,21:30,Gremio,Internacional,1,1,,,,,,
-BRA,11/10/2026,21:30,Palmeiras,Corinthians,4,1,,,,,,
-BRA,11/10/2026,23:30,Bahia,Mirassol,1,0,,,,,,
+BRA,11/10/2026,01:00,Sao Paulo,Vitoria,2,1,6,2,21,12,6,2
+BRA,11/10/2026,20:00,Atletico-MG,Santos,2,1,5,3,21,10,12,3
+BRA,11/10/2026,21:30,Flamengo RJ,Fluminense,1,0,6,4,17,12,4,2
+BRA,11/10/2026,21:30,Gremio,Internacional,1,1,3,3,12,14,6,5
+BRA,11/10/2026,21:30,Palmeiras,Corinthians,4,1,8,3,22,12,7,3
+BRA,11/10/2026,23:30,Bahia,Mirassol,1,0,2,2,16,10,6,2
 CHN,11/10/2026,11:00,Qingdao West Coast,Dalian Yingbo,0,4,,,,,,
 CHN,11/10/2026,12:35,Chongqing Tonglianglong,Shandong Taishan,1,1,,,,,,
 CHN,11/10/2026,12:35,Liaoning Tieren,Wuhan Three Towns,1,1,,,,,,
@@ -9911,8 +9911,8 @@ T1,12/10/2026,18:00,Eyupspor,Goztep,0,4,4,7,7,19,3,7
 ARG,12/10/2026,01:30,Talleres Cordoba,Independiente,0,0,,,,,,
 ARG,12/10/2026,20:00,Lanus,Velez Sarsfield,2,0,,,,,,
 ARG,12/10/2026,22:30,Gimnasia Mendoza,Newells Old Boys,1,0,,,,,,
-BRA,12/10/2026,20:00,Coritiba,Botafogo RJ,1,1,,,,,,
-BRA,12/10/2026,23:30,Chapecoense-SC,Athletico-PR,1,4,,,,,,
+BRA,12/10/2026,20:00,Coritiba,Botafogo RJ,1,1,3,5,13,18,8,7
+BRA,12/10/2026,23:30,Chapecoense-SC,Athletico-PR,1,4,7,8,21,11,6,7
 DEN,12/10/2026,18:00,Aarhus,Sonderjyske,3,0,,,,,,
 FIN,12/10/2026,16:00,VPS,Gnistan,1,0,,,,,,
 FIN,12/10/2026,17:00,AC Oulu,HJK,3,4,,,,,,
@@ -9937,7 +9937,7 @@ E1,13/10/2026,19:45,Wrexham,West Brom,1,2,4,3,8,9,3,7
 E1,13/10/2026,20:00,Birmingham,Preston,4,0,7,1,19,6,6,3
 E1,13/10/2026,20:00,Stoke,Middlesbrough,2,3,1,9,8,20,4,3
 SC1,13/10/2026,19:45,Queens Park,Inverness C,2,1,5,9,5,16,5,11
-BRA,13/10/2026,01:00,Bragantino,Cruzeiro,4,2,,,,,,
+BRA,13/10/2026,01:00,Bragantino,Cruzeiro,4,2,10,13,20,25,7,6
 E1,14/10/2026,19:45,Norwich,Southampton,0,1,4,4,12,15,5,3
 E1,14/10/2026,19:45,Portsmouth,Sheffield United,3,2,7,4,24,11,10,6
 E1,14/10/2026,19:45,QPR,Derby,4,1,7,6,9,15,1,3
@@ -10095,10 +10095,10 @@ ARG,17/10/2026,21:30,Ind. Rivadavia,Tigre,2,2,,,,,,
 ARG,17/10/2026,21:30,Platense,Lanus,0,1,,,,,,
 AUT,17/10/2026,16:00,A. Lustenau,LASK,0,4,,,,,,
 AUT,17/10/2026,18:30,Ried,Austria Vienna,3,2,,,,,,
-BRA,17/10/2026,00:00,Mirassol,Internacional,2,0,,,,,,
-BRA,17/10/2026,22:00,Botafogo RJ,Chapecoense-SC,1,0,,,,,,
-BRA,17/10/2026,22:30,Atletico-MG,Coritiba,1,0,,,,,,
-BRA,17/10/2026,23:30,Athletico-PR,Palmeiras,0,2,,,,,,
+BRA,17/10/2026,00:00,Mirassol,Internacional,2,0,7,4,24,13,5,2
+BRA,17/10/2026,22:00,Botafogo RJ,Chapecoense-SC,1,0,11,0,20,9,4,4
+BRA,17/10/2026,22:30,Atletico-MG,Coritiba,1,0,10,3,22,13,10,5
+BRA,17/10/2026,23:30,Athletico-PR,Palmeiras,0,2,6,3,24,6,16,1
 CHN,17/10/2026,12:00,Dalian Yingbo,Shenzhen Xinpengcheng,3,1,,,,,,
 CHN,17/10/2026,12:35,Qingdao Hainiu,Liaoning Tieren,0,4,,,,,,
 CHN,17/10/2026,12:35,Yunnan Yukun,Chongqing Tonglianglong,1,1,,,,,,
@@ -10183,11 +10183,11 @@ ARG,18/10/2026,22:00,Estudiantes Rio Cuarto,Aldosivi,2,1,,,,,,
 AUT,18/10/2026,13:30,Salzburg,Altach,3,0,,,,,,
 AUT,18/10/2026,13:30,Wolfsberger AC,Tirol,0,2,,,,,,
 AUT,18/10/2026,16:00,Sturm Graz,Grazer AK,6,1,,,,,,
-BRA,18/10/2026,01:00,Sao Paulo,Vasco,1,0,,,,,,
-BRA,18/10/2026,20:00,Fluminense,Santos,1,2,,,,,,
-BRA,18/10/2026,20:00,Gremio,Cruzeiro,2,4,,,,,,
-BRA,18/10/2026,22:30,Bahia,Flamengo RJ,0,3,,,,,,
-BRA,18/10/2026,23:30,Remo,Bragantino,1,1,,,,,,
+BRA,18/10/2026,01:00,Sao Paulo,Vasco,1,0,2,2,9,13,3,4
+BRA,18/10/2026,20:00,Fluminense,Santos,1,2,2,5,8,17,4,5
+BRA,18/10/2026,20:00,Gremio,Cruzeiro,2,4,6,6,17,13,8,9
+BRA,18/10/2026,22:30,Bahia,Flamengo RJ,0,3,3,15,9,21,4,14
+BRA,18/10/2026,23:30,Remo,Bragantino,1,1,6,5,25,16,14,3
 CHN,18/10/2026,11:00,Wuhan Three Towns,Shanghai Shenhua,1,3,,,,,,
 CHN,18/10/2026,12:00,Beijing Guoan,Qingdao West Coast,1,0,,,,,,
 CHN,18/10/2026,13:00,Shanghai Port,Chengdu Rongcheng,3,0,,,,,,
@@ -10276,7 +10276,7 @@ E3,20/10/2026,19:45,York,Accrington,1,1,6,4,16,12,7,6
 E3,20/10/2026,20:00,Gillingham,Port Vale,1,1,3,3,9,11,9,4
 SC1,20/10/2026,19:45,Dunfermline,Partick,1,1,5,5,12,6,5,2
 ARG,20/10/2026,01:15,Dep. Riestra,Union de Santa Fe,1,1,,,,,,
-BRA,20/10/2026,00:00,Corinthians,Vitoria,1,1,,,,,,
+BRA,20/10/2026,00:00,Corinthians,Vitoria,1,1,6,5,21,5,9,1
 E2,21/10/2026,20:00,Reading,Leyton Orient,1,0,2,8,9,23,3,6
 SP1,21/10/2026,19:00,Levante,Ath Bilbao,3,1,7,4,12,21,3,9
 FIN,21/10/2026,16:30,PK-35,Jaro,1,1,,,,,,
@@ -10321,7 +10321,7 @@ T1,23/10/2026,18:00,Alanyaspor,Kocaelispor,1,2,4,5,11,17,7,7
 ARG,23/10/2026,22:00,Gimnasia L.P.,Sarmiento Junin,2,0,,,,,,
 ARG,23/10/2026,22:30,Gimnasia Mendoza,Platense,1,2,,,,,,
 AUT,23/10/2026,18:30,Altach,Austria Vienna,2,1,,,,,,
-BRA,23/10/2026,00:00,Cruzeiro,Remo,1,0,,,,,,
+BRA,23/10/2026,00:00,Cruzeiro,Remo,1,0,4,2,9,9,7,6
 DEN,23/10/2026,18:00,Randers FC,Brondby,1,3,,,,,,
 IRL,23/10/2026,19:45,Bohemians,Shelbourne,0,1,,,,,,
 IRL,23/10/2026,19:45,Derry City,Dundalk,2,1,,,,,,
@@ -10450,12 +10450,12 @@ ARG,24/10/2026,23:15,San Lorenzo,Newells Old Boys,0,0,,,,,,
 AUT,24/10/2026,16:00,Hartberg,Wolfsberger AC,1,0,,,,,,
 AUT,24/10/2026,16:00,Tirol,Grazer AK,1,1,,,,,,
 AUT,24/10/2026,18:30,SK Rapid,A. Lustenau,5,1,,,,,,
-BRA,24/10/2026,20:30,Internacional,Botafogo RJ,3,0,,,,,,
-BRA,24/10/2026,20:30,Mirassol,Sao Paulo,1,1,,,,,,
-BRA,24/10/2026,20:30,Vitoria,Athletico-PR,1,1,,,,,,
-BRA,24/10/2026,22:30,Palmeiras,Bragantino,2,0,,,,,,
-BRA,24/10/2026,22:30,Vasco,Corinthians,3,2,,,,,,
-BRA,24/10/2026,23:30,Chapecoense-SC,Fluminense,2,1,,,,,,
+BRA,24/10/2026,20:30,Internacional,Botafogo RJ,3,0,7,4,17,11,9,7
+BRA,24/10/2026,20:30,Mirassol,Sao Paulo,1,1,4,3,18,14,7,7
+BRA,24/10/2026,20:30,Vitoria,Athletico-PR,1,1,4,0,11,10,3,5
+BRA,24/10/2026,22:30,Palmeiras,Bragantino,2,0,7,2,24,11,10,9
+BRA,24/10/2026,22:30,Vasco,Corinthians,3,2,8,4,25,12,3,3
+BRA,24/10/2026,23:30,Chapecoense-SC,Fluminense,2,1,3,4,6,16,3,6
 CHN,24/10/2026,08:30,Chengdu Rongcheng,Dalian Yingbo,0,1,,,,,,
 CHN,24/10/2026,08:30,Chongqing Tonglianglong,Qingdao Hainiu,2,0,,,,,,
 CHN,24/10/2026,08:30,Henan Songshan Longmen,Beijing Guoan,3,4,,,,,,
@@ -10550,7 +10550,7 @@ ARG,25/10/2026,20:00,Independiente,Boca Juniors,0,1,,,,,,
 ARG,25/10/2026,22:15,River Plate,Racing Club,1,0,,,,,,
 AUT,25/10/2026,13:30,Sturm Graz,Ried,2,2,,,,,,
 AUT,25/10/2026,16:00,LASK,Salzburg,1,3,,,,,,
-BRA,25/10/2026,01:00,Santos,Bahia,1,1,,,,,,
+BRA,25/10/2026,01:00,Santos,Bahia,1,1,11,2,23,16,14,8
 DEN,25/10/2026,13:00,Midtjylland,Lyngby,3,2,,,,,,
 DEN,25/10/2026,13:00,Silkeborg,Nordsjaelland,1,1,,,,,,
 DEN,25/10/2026,15:00,Horsens,Sonderjyske,5,1,,,,,,
@@ -10606,8 +10606,8 @@ T1,26/10/2026,18:30,Galatasaray,Fenerbahce,2,1,8,3,23,4,10,4
 ARG,26/10/2026,00:30,Barracas Central,Estudiantes Rio Cuarto,2,1,,,,,,
 ARG,26/10/2026,00:30,Central Cordoba,Velez Sarsfield,0,5,,,,,,
 ARG,26/10/2026,22:00,Union de Santa Fe,Estudiantes L.P.,3,1,,,,,,
-BRA,26/10/2026,22:30,Coritiba,Gremio,0,1,,,,,,
-BRA,26/10/2026,23:00,Flamengo RJ,Atletico-MG,3,2,,,,,,
+BRA,26/10/2026,22:30,Coritiba,Gremio,0,1,4,6,12,17,5,10
+BRA,26/10/2026,23:00,Flamengo RJ,Atletico-MG,3,2,9,4,29,5,14,0
 DEN,26/10/2026,18:00,FC Copenhagen,Odense,1,1,,,,,,
 MEX,26/10/2026,01:00,Queretaro,Cruz Azul,1,3,,,,,,
 MEX,26/10/2026,01:05,Club America,Pachuca,1,2,,,,,,
@@ -10661,9 +10661,9 @@ SC0,28/10/2026,19:45,Dundee,Kilmarnock,3,1,5,3,15,15,7,5
 SC0,28/10/2026,19:45,St Johnstone,Motherwell,2,2,3,9,15,17,2,8
 SC0,28/10/2026,19:45,St Mirren,Hibernian,1,1,3,1,11,9,3,5
 SC0,28/10/2026,20:00,Hearts,Rangers,2,2,6,6,17,14,4,4
-BRA,28/10/2026,22:30,Bragantino,Chapecoense-SC,3,0,,,,,,
-BRA,28/10/2026,22:30,Fluminense,Internacional,2,1,,,,,,
-BRA,28/10/2026,22:30,Santos,Palmeiras,0,0,,,,,,
+BRA,28/10/2026,22:30,Bragantino,Chapecoense-SC,3,0,11,3,23,9,7,4
+BRA,28/10/2026,22:30,Fluminense,Internacional,2,1,6,5,16,13,8,5
+BRA,28/10/2026,22:30,Santos,Palmeiras,0,0,5,5,16,14,1,3
 FIN,28/10/2026,16:00,AC Oulu,VPS,0,0,,,,,,
 SWE,28/10/2026,18:00,Brommapojkarna,Hacken,0,0,,,,,,
 SWE,28/10/2026,18:00,Degerfors,Vasteras SK,0,3,,,,,,
@@ -10676,10 +10676,10 @@ USA,28/10/2026,23:30,New York City,Atlanta Utd,2,1,,,,,,
 USA,28/10/2026,23:30,Toronto FC,DC United,2,1,,,,,,
 I1,29/10/2026,17:30,Frosinone,Lecce,5,1,9,6,26,15,10,3
 I1,29/10/2026,19:45,Fiorentina,Atalanta,2,2,4,5,14,2,8,2
-BRA,29/10/2026,00:30,Bahia,Sao Paulo,3,2,,,,,,
-BRA,29/10/2026,00:30,Remo,Botafogo RJ,2,1,,,,,,
-BRA,29/10/2026,22:30,Atletico-MG,Cruzeiro,0,1,,,,,,
-BRA,29/10/2026,23:00,Vasco,Flamengo RJ,1,4,,,,,,
+BRA,29/10/2026,00:30,Bahia,Sao Paulo,3,2,4,6,13,14,7,11
+BRA,29/10/2026,00:30,Remo,Botafogo RJ,2,1,4,2,11,15,3,8
+BRA,29/10/2026,22:30,Atletico-MG,Cruzeiro,0,1,2,6,17,17,7,2
+BRA,29/10/2026,23:00,Vasco,Flamengo RJ,1,4,2,6,15,14,6,4
 FIN,29/10/2026,16:00,Inter Turku,HJK,2,4,,,,,,
 FIN,29/10/2026,17:00,KuPS,Gnistan,1,1,,,,,,
 MEX,29/10/2026,03:00,Club America,Club Tijuana,1,1,,,,,,
@@ -10717,8 +10717,8 @@ T1,30/10/2026,17:00,Konyaspor,Galatasaray,0,4,1,8,9,16,3,9
 ARG,30/10/2026,22:00,Estudiantes Rio Cuarto,Gimnasia L.P.,1,2,,,,,,
 ARG,30/10/2026,22:00,Huracan,Tigre,0,2,,,,,,
 AUT,30/10/2026,18:30,Grazer AK,Hartberg,0,4,,,,,,
-BRA,30/10/2026,00:30,Gremio,Athletico-PR,2,0,,,,,,
-BRA,30/10/2026,23:00,Corinthians,Mirassol,2,0,,,,,,
+BRA,30/10/2026,00:30,Gremio,Athletico-PR,2,0,5,4,19,16,6,8
+BRA,30/10/2026,23:00,Corinthians,Mirassol,2,0,8,0,35,1,4,2
 DEN,30/10/2026,18:00,Lyngby,Randers FC,2,1,,,,,,
 IRL,30/10/2026,19:45,Drogheda,Galway,2,0,,,,,,
 IRL,30/10/2026,19:45,Dundalk,Shamrock Rovers,3,1,,,,,,
@@ -10847,7 +10847,7 @@ ARG,31/10/2026,20:00,Dep. Riestra,Talleres Cordoba,0,3,,,,,,
 ARG,31/10/2026,22:15,Velez Sarsfield,San Lorenzo,2,2,,,,,,
 AUT,31/10/2026,16:00,Altach,Ried,1,1,,,,,,
 AUT,31/10/2026,18:30,LASK,Tirol,2,1,,,,,,
-BRA,31/10/2026,19:00,Coritiba,Vitoria,2,0,,,,,,
+BRA,31/10/2026,19:00,Coritiba,Vitoria,2,0,7,1,20,7,7,5
 JAP,31/10/2026,05:00,Kyoto,Shimizu S-Pulse,2,0,,,,,,
 JAP,31/10/2026,05:00,Mito,Sanfrecce Hiroshima,0,3,,,,,,
 JAP,31/10/2026,05:00,Okayama,FC Tokyo,0,4,,,,,,
@@ -10985,7 +10985,7 @@ SP2,02/11/2026,20:00,Mallorca,Cadiz,2,1,6,3,23,10,10,2
 T1,02/11/2026,17:00,Genclerbirligi,Alanyaspor,5,0,7,3,12,9,3,1
 ARG,02/11/2026,22:00,Defensa y Justicia,Independiente,1,1,,,,,,
 ARG,02/11/2026,22:00,Platense,Central Cordoba,2,0,,,,,,
-BRA,02/11/2026,23:00,Bragantino,Santos,2,1,,,,,,
+BRA,02/11/2026,23:00,Bragantino,Santos,2,1,5,5,15,17,7,5
 DEN,02/11/2026,18:00,Sonderjyske,FC Copenhagen,0,2,,,,,,
 FIN,02/11/2026,16:00,Inter Turku,Gnistan,4,3,,,,,,
 FIN,02/11/2026,16:00,VPS,HJK,0,4,,,,,,
@@ -11014,21 +11014,21 @@ E2,03/11/2026,19:45,Wigan,Mansfield,0,0,2,3,16,7,5,2
 E3,03/11/2026,19:45,Northampton,Oldham,0,1,4,3,13,10,3,2
 ARG,03/11/2026,00:15,Atl. Tucuman,Argentinos Jrs,1,2,,,,,,
 ARG,03/11/2026,00:15,Ind. Rivadavia,Banfield,3,1,,,,,,
-BRA,03/11/2026,22:30,Chapecoense-SC,Mirassol,1,2,,,,,,
+BRA,03/11/2026,22:30,Chapecoense-SC,Mirassol,1,2,4,4,11,15,4,5
 SWE,03/11/2026,18:00,Sirius,Halmstad,2,0,,,,,,
 B1,04/11/2026,19:30,Kortrijk,Mechelen,1,3,2,8,11,14,2,4
 E1,04/11/2026,19:45,Cardiff,West Ham,3,3,4,10,7,18,4,6
 E1,04/11/2026,19:45,Wrexham,Middlesbrough,2,0,4,2,15,12,3,2
 E1,04/11/2026,20:00,Bristol City,Wolves,1,2,3,8,5,17,2,5
 E2,04/11/2026,19:45,Oxford,Reading,2,0,7,3,12,13,5,8
-BRA,04/11/2026,00:30,Internacional,Coritiba,1,0,,,,,,
-BRA,04/11/2026,22:30,Athletico-PR,Vasco,1,3,,,,,,
-BRA,04/11/2026,22:30,Flamengo RJ,Gremio,3,1,,,,,,
+BRA,04/11/2026,00:30,Internacional,Coritiba,1,0,6,1,19,6,15,2
+BRA,04/11/2026,22:30,Athletico-PR,Vasco,1,3,4,3,15,7,7,0
+BRA,04/11/2026,22:30,Flamengo RJ,Gremio,3,1,8,4,17,7,7,4
 ARG,05/11/2026,18:00,Aldosivi,River Plate,0,2,,,,,,
 ARG,05/11/2026,22:15,Gimnasia L.P.,Belgrano,2,1,,,,,,
-BRA,05/11/2026,00:30,Botafogo RJ,Atletico-MG,1,0,,,,,,
-BRA,05/11/2026,00:30,Sao Paulo,Corinthians,0,0,,,,,,
-BRA,05/11/2026,22:30,Palmeiras,Remo,6,1,,,,,,
+BRA,05/11/2026,00:30,Botafogo RJ,Atletico-MG,1,0,3,3,13,13,4,4
+BRA,05/11/2026,00:30,Sao Paulo,Corinthians,0,0,5,4,20,18,6,8
+BRA,05/11/2026,22:30,Palmeiras,Remo,6,1,9,5,19,11,5,3
 B1,06/11/2026,19:45,Standard,Beveren,3,0,5,3,16,9,3,5
 D1,06/11/2026,19:30,Hamburg,M'gladbach,3,1,9,6,18,19,5,3
 D2,06/11/2026,17:30,Braunschweig,Cottbus,0,0,1,2,9,10,5,4
@@ -11054,8 +11054,8 @@ ARG,06/11/2026,22:15,Independiente,Dep. Riestra,2,1,,,,,,
 ARG,06/11/2026,22:15,San Lorenzo,Platense,0,2,,,,,,
 ARG,06/11/2026,22:15,Union de Santa Fe,Velez Sarsfield,2,0,,,,,,
 AUT,06/11/2026,18:30,SK Rapid,Wolfsberger AC,6,0,,,,,,
-BRA,06/11/2026,00:30,Cruzeiro,Bahia,3,2,,,,,,
-BRA,06/11/2026,23:00,Vitoria,Fluminense,0,3,,,,,,
+BRA,06/11/2026,00:30,Cruzeiro,Bahia,3,2,8,5,22,13,5,7
+BRA,06/11/2026,23:00,Vitoria,Fluminense,0,3,5,7,11,14,9,6
 DEN,06/11/2026,18:00,Silkeborg,Lyngby,1,0,,,,,,
 POL,06/11/2026,17:00,Motor Lublin,Wisla Plock,3,2,,,,,,
 POL,06/11/2026,19:30,Wisla,Cracovia,2,1,,,,,,
@@ -11346,22 +11346,22 @@ SP2,14/11/2026,15:15,Sociedad B,Sp Gijon,2,2,4,4,18,13,6,6
 SP2,14/11/2026,17:30,Almeria,Andorra,2,1,4,5,5,16,0,6
 SP2,14/11/2026,17:30,Mallorca,Cordoba,3,3,7,4,16,14,8,3
 SP2,14/11/2026,20:00,Oviedo,Girona,1,2,5,5,17,17,6,6
-BRA,14/11/2026,21:30,Mirassol,Atletico-MG,0,0,,,,,,
-BRA,14/11/2026,23:30,Chapecoense-SC,Vasco,0,2,,,,,,
+BRA,14/11/2026,21:30,Mirassol,Atletico-MG,0,0,2,1,11,16,4,3
+BRA,14/11/2026,23:30,Chapecoense-SC,Vasco,0,2,2,6,13,17,6,4
 MEX,14/11/2026,23:00,Queretaro,Monterrey,0,1,,,,,,
 SP2,15/11/2026,13:00,Tenerife,Ceuta,2,0,5,2,11,15,5,7
 SP2,15/11/2026,15:15,Granada,Las Palmas,1,0,3,6,17,12,2,7
 SP2,15/11/2026,17:30,Eibar,Cadiz,1,1,9,5,18,8,4,2
 SP2,15/11/2026,17:30,Eldense,Sabadell,2,0,6,0,14,5,1,2
 SP2,16/11/2026,19:30,Albacete,Celta B,1,0,6,3,16,11,9,5
-BRA,18/11/2026,22:30,Coritiba,Santos,0,1,,,,,,
-BRA,18/11/2026,23:00,Remo,Chapecoense-SC,2,0,,,,,,
-BRA,18/11/2026,23:30,Cruzeiro,Palmeiras,2,1,,,,,,
-BRA,18/11/2026,23:30,Flamengo RJ,Athletico-PR,2,1,,,,,,
-BRA,19/11/2026,00:30,Corinthians,Botafogo RJ,4,0,,,,,,
-BRA,19/11/2026,00:30,Gremio,Bahia,0,0,,,,,,
-BRA,19/11/2026,22:30,Vasco,Internacional,2,1,,,,,,
-BRA,19/11/2026,22:30,Vitoria,Bragantino,2,1,,,,,,
+BRA,18/11/2026,22:30,Coritiba,Santos,0,1,4,6,14,13,5,3
+BRA,18/11/2026,23:00,Remo,Chapecoense-SC,2,0,8,4,18,11,4,5
+BRA,18/11/2026,23:30,Cruzeiro,Palmeiras,2,1,5,3,16,9,7,1
+BRA,18/11/2026,23:30,Flamengo RJ,Athletico-PR,2,1,4,3,10,5,5,4
+BRA,19/11/2026,00:30,Corinthians,Botafogo RJ,4,0,4,0,16,5,2,2
+BRA,19/11/2026,00:30,Gremio,Bahia,0,0,6,3,25,14,7,4
+BRA,19/11/2026,22:30,Vasco,Internacional,2,1,4,3,9,15,12,8
+BRA,19/11/2026,22:30,Vitoria,Bragantino,2,1,5,7,12,20,7,8
 B1,20/11/2026,19:45,Cercle Brugge,Westerlo,1,0,6,6,18,16,2,4
 D1,20/11/2026,19:30,Bayern Munich,FC Koln,1,1,1,4,17,7,5,0
 D2,20/11/2026,17:30,Bielefeld,Magdeburg,1,2,4,6,18,9,7,1
@@ -11379,7 +11379,7 @@ SC1,20/11/2026,19:30,Inverness C,Ayr,0,0,6,1,12,5,6,3
 SP1,20/11/2026,20:00,Ath Bilbao,Espanol,0,1,6,3,17,6,9,2
 SP2,20/11/2026,19:30,Andorra,Leganes,1,3,8,7,23,10,7,1
 ARG,20/11/2026,23:00,Velez Sarsfield,Belgrano,3,2,,,,,,
-BRA,20/11/2026,00:30,Sao Paulo,Fluminense,0,1,,,,,,
+BRA,20/11/2026,00:30,Sao Paulo,Fluminense,0,1,0,4,12,9,8,6
 DEN,20/11/2026,18:00,Aarhus,Lyngby,2,1,,,,,,
 JAP,20/11/2026,10:00,Kashima Antlers,Shimizu S-Pulse,1,1,,,,,,
 JAP,20/11/2026,10:00,Kashiwa Reysol,Chiba,0,1,,,,,,
@@ -11516,8 +11516,8 @@ ARG,21/11/2026,20:00,Argentinos Jrs,Independiente,1,2,,,,,,
 AUT,21/11/2026,16:00,LASK,Hartberg,2,1,,,,,,
 AUT,21/11/2026,16:00,Tirol,A. Lustenau,0,1,,,,,,
 AUT,21/11/2026,18:30,Grazer AK,SK Rapid,0,3,,,,,,
-BRA,21/11/2026,19:30,Palmeiras,Flamengo RJ,1,1,,,,,,
-BRA,21/11/2026,20:30,Bahia,Coritiba,0,1,,,,,,
+BRA,21/11/2026,19:30,Palmeiras,Flamengo RJ,1,1,6,7,13,17,2,10
+BRA,21/11/2026,20:30,Bahia,Coritiba,0,1,4,5,14,11,8,9
 JAP,21/11/2026,05:00,Kyoto,Urawa Reds,2,1,,,,,,
 JAP,21/11/2026,05:00,Machida,V-Varen Nagasaki,0,0,,,,,,
 JAP,21/11/2026,05:00,Sanfrecce Hiroshima,Yokohama F. Marinos,2,2,,,,,,
@@ -11597,10 +11597,10 @@ ARG,22/11/2026,22:00,River Plate,Lanus,3,1,,,,,,
 AUT,22/11/2026,13:30,Altach,Sturm Graz,1,0,,,,,,
 AUT,22/11/2026,13:30,Wolfsberger AC,Ried,1,2,,,,,,
 AUT,22/11/2026,16:00,Austria Vienna,Salzburg,1,0,,,,,,
-BRA,22/11/2026,00:00,Chapecoense-SC,Cruzeiro,1,2,,,,,,
-BRA,22/11/2026,19:00,Athletico-PR,Remo,4,2,,,,,,
-BRA,22/11/2026,21:30,Fluminense,Mirassol,1,0,,,,,,
-BRA,22/11/2026,22:30,Bragantino,Vasco,1,0,,,,,,
+BRA,22/11/2026,00:00,Chapecoense-SC,Cruzeiro,1,2,3,9,13,20,4,7
+BRA,22/11/2026,19:00,Athletico-PR,Remo,4,2,8,7,14,14,4,4
+BRA,22/11/2026,21:30,Fluminense,Mirassol,1,0,9,0,18,5,8,1
+BRA,22/11/2026,22:30,Bragantino,Vasco,1,0,4,2,20,11,5,4
 DEN,22/11/2026,13:00,Horsens,Silkeborg,3,1,,,,,,
 DEN,22/11/2026,13:00,Viborg,Randers FC,0,0,,,,,,
 DEN,22/11/2026,15:00,Sonderjyske,Odense,1,2,,,,,,
@@ -11635,8 +11635,8 @@ SP2,23/11/2026,19:30,Ceuta,Almeria,2,3,7,6,18,14,9,3
 T1,23/11/2026,17:00,Buyuksehyr,Corum,4,2,5,3,26,11,3,1
 ARG,23/11/2026,01:00,Instituto,Huracan,2,1,,,,,,
 ARG,23/11/2026,20:00,Gimnasia L.P.,Newells Old Boys,2,2,,,,,,
-BRA,23/11/2026,22:30,Internacional,Vitoria,2,5,,,,,,
-BRA,23/11/2026,23:00,Botafogo RJ,Sao Paulo,1,1,,,,,,
+BRA,23/11/2026,22:30,Internacional,Vitoria,2,5,4,8,23,12,11,5
+BRA,23/11/2026,23:00,Botafogo RJ,Sao Paulo,1,1,7,7,23,13,6,3
 DEN,23/11/2026,18:00,Brondby,Midtjylland,0,2,,,,,,
 MEX,23/11/2026,01:10,Queretaro,Necaxa,2,2,,,,,,
 POL,23/11/2026,18:00,Wieczysta Krakow,Motor Lublin,2,1,,,,,,
@@ -11675,8 +11675,8 @@ I2,24/11/2026,19:00,Vicenza,Carrarese,0,1,2,2,12,10,8,3
 I2,24/11/2026,19:00,Virtus Entella,Verona,2,1,6,5,11,14,7,5
 SC0,24/11/2026,19:45,Hibernian,Dundee,2,1,3,3,12,12,5,3
 SC0,24/11/2026,20:00,Rangers,Aberdeen,3,2,5,6,20,11,2,3
-BRA,24/11/2026,00:00,Santos,Gremio,0,2,,,,,,
-BRA,24/11/2026,21:00,Chapecoense-SC,Palmeiras,3,0,,,,,,
+BRA,24/11/2026,00:00,Santos,Gremio,0,2,7,5,22,8,9,2
+BRA,24/11/2026,21:00,Chapecoense-SC,Palmeiras,3,0,8,6,10,26,5,10
 USA,24/11/2026,01:00,St. Louis City,Los Angeles FC,3,2,,,,,,
 E1,25/11/2026,19:45,Bolton,West Brom,1,3,2,7,10,10,1,4
 E1,25/11/2026,19:45,Burnley,Birmingham,0,2,4,8,13,19,9,7
@@ -11689,7 +11689,7 @@ I2,25/11/2026,18:00,Cremonese,Avellino,0,1,1,5,20,12,5,5
 I2,25/11/2026,19:00,Mantova,Arezzo,3,0,9,2,20,12,3,5
 I2,25/11/2026,19:00,Padova,Sampdoria,1,2,2,4,12,12,2,5
 I2,25/11/2026,19:00,Pisa,Modena,1,1,5,2,16,12,2,1
-BRA,25/11/2026,23:00,Atletico-MG,Corinthians,1,1,,,,,,
+BRA,25/11/2026,23:00,Atletico-MG,Corinthians,1,1,4,3,23,15,14,0
 JAP,25/11/2026,10:00,Avispa Fukuoka,Yokohama F. Marinos,1,2,,,,,,
 JAP,25/11/2026,10:00,Chiba,Nagoya Grampus,1,2,,,,,,
 JAP,25/11/2026,10:00,FC Tokyo,Sanfrecce Hiroshima,2,2,,,,,,
@@ -11700,7 +11700,7 @@ JAP,25/11/2026,10:30,Urawa Reds,Cerezo Osaka,2,2,,,,,,
 USA,25/11/2026,03:00,San Jose Earthquakes,Houston Dynamo,2,1,,,,,,
 E2,26/11/2026,20:00,Doncaster,Huddersfield,2,3,3,4,18,9,5,6
 ARG,26/11/2026,00:00,Boca Juniors,Ind. Rivadavia,2,0,,,,,,
-BRA,26/11/2026,23:00,Sao Paulo,Remo,3,1,,,,,,
+BRA,26/11/2026,23:00,Sao Paulo,Remo,3,1,4,1,9,6,4,3
 MEX,26/11/2026,01:00,Toluca,Atlas,2,0,,,,,,
 MEX,26/11/2026,03:10,Monterrey,Club America,0,0,,,,,,
 B1,27/11/2026,19:45,Oud-Heverlee Leuven,Kortrijk,2,2,8,3,23,10,9,2
@@ -11719,7 +11719,7 @@ SP2,27/11/2026,19:30,Leganes,Sabadell,0,0,2,3,9,12,5,9
 T1,27/11/2026,17:00,Alanyaspor,Konyaspor,1,2,2,4,12,12,3,3
 T1,27/11/2026,17:00,Rizespor,Kasimpasa,3,2,7,6,17,13,5,2
 AUT,27/11/2026,18:30,Grazer AK,Altach,2,3,,,,,,
-BRA,27/11/2026,23:00,Fluminense,Cruzeiro,0,1,,,,,,
+BRA,27/11/2026,23:00,Fluminense,Cruzeiro,0,1,6,3,23,8,4,5
 DEN,27/11/2026,18:00,Sonderjyske,Brondby,1,1,,,,,,
 MEX,27/11/2026,01:00,Pachuca,Guadalajara Chivas,2,1,,,,,,
 MEX,27/11/2026,03:10,Club Leon,Cruz Azul,0,4,,,,,,
@@ -11907,13 +11907,13 @@ ARG,29/11/2026,23:30,Boca Juniors,Gimnasia L.P.,0,0,,,,,,
 AUT,29/11/2026,13:30,Ried,Hartberg,0,0,,,,,,
 AUT,29/11/2026,13:30,Sturm Graz,Tirol,1,2,,,,,,
 AUT,29/11/2026,16:00,Salzburg,LASK,1,1,,,,,,
-BRA,29/11/2026,00:00,Botafogo RJ,Bahia,1,2,,,,,,
-BRA,29/11/2026,19:00,Coritiba,Flamengo RJ,2,2,,,,,,
-BRA,29/11/2026,19:00,Vitoria,Santos,2,3,,,,,,
-BRA,29/11/2026,21:30,Corinthians,Gremio,3,1,,,,,,
-BRA,29/11/2026,21:30,Internacional,Bragantino,1,0,,,,,,
-BRA,29/11/2026,21:30,Mirassol,Athletico-PR,3,0,,,,,,
-BRA,29/11/2026,22:30,Atletico-MG,Vasco,0,2,,,,,,
+BRA,29/11/2026,00:00,Botafogo RJ,Bahia,1,2,6,4,22,12,7,3
+BRA,29/11/2026,19:00,Coritiba,Flamengo RJ,2,2,7,7,16,20,2,5
+BRA,29/11/2026,19:00,Vitoria,Santos,2,3,6,5,18,12,5,6
+BRA,29/11/2026,21:30,Corinthians,Gremio,3,1,4,2,9,4,4,2
+BRA,29/11/2026,21:30,Internacional,Bragantino,1,0,3,3,11,7,7,9
+BRA,29/11/2026,21:30,Mirassol,Athletico-PR,3,0,5,5,10,13,3,4
+BRA,29/11/2026,22:30,Atletico-MG,Vasco,0,2,7,2,17,7,10,4
 DEN,29/11/2026,13:00,Lyngby,Viborg,2,4,,,,,,
 DEN,29/11/2026,13:00,Randers FC,Horsens,1,0,,,,,,
 DEN,29/11/2026,15:00,FC Copenhagen,Midtjylland,0,0,,,,,,
@@ -12005,16 +12005,16 @@ SC0,02/12/2026,19:45,St Johnstone,St Mirren,1,4,3,5,23,13,6,3
 SP1,02/12/2026,18:00,Sociedad,Real Madrid,0,4,3,9,8,16,4,12
 SP1,02/12/2026,20:30,Barcelona,Ath Madrid,2,1,7,5,13,10,5,7
 E0,03/12/2026,20:00,Tottenham,Fulham,1,1,1,2,12,9,5,1
-BRA,03/12/2026,00:30,Athletico-PR,Sao Paulo,1,1,,,,,,
-BRA,03/12/2026,00:30,Bahia,Atletico-MG,2,1,,,,,,
-BRA,03/12/2026,00:30,Bragantino,Fluminense,2,1,,,,,,
-BRA,03/12/2026,00:30,Cruzeiro,Internacional,3,2,,,,,,
-BRA,03/12/2026,00:30,Flamengo RJ,Chapecoense-SC,0,0,,,,,,
-BRA,03/12/2026,00:30,Gremio,Mirassol,1,0,,,,,,
-BRA,03/12/2026,00:30,Palmeiras,Coritiba,1,1,,,,,,
-BRA,03/12/2026,00:30,Remo,Corinthians,0,3,,,,,,
-BRA,03/12/2026,00:30,Santos,Botafogo RJ,4,0,,,,,,
-BRA,03/12/2026,00:30,Vasco,Vitoria,3,0,,,,,,
+BRA,03/12/2026,00:30,Athletico-PR,Sao Paulo,1,1,5,2,15,8,1,3
+BRA,03/12/2026,00:30,Bahia,Atletico-MG,2,1,2,4,12,14,7,4
+BRA,03/12/2026,00:30,Bragantino,Fluminense,2,1,12,7,24,18,8,2
+BRA,03/12/2026,00:30,Cruzeiro,Internacional,3,2,5,4,18,19,4,10
+BRA,03/12/2026,00:30,Flamengo RJ,Chapecoense-SC,0,0,7,1,22,5,14,0
+BRA,03/12/2026,00:30,Gremio,Mirassol,1,0,4,0,11,8,5,0
+BRA,03/12/2026,00:30,Palmeiras,Coritiba,1,1,3,2,28,6,9,2
+BRA,03/12/2026,00:30,Remo,Corinthians,0,3,1,7,6,18,3,4
+BRA,03/12/2026,00:30,Santos,Botafogo RJ,4,0,11,4,16,22,4,9
+BRA,03/12/2026,00:30,Vasco,Vitoria,3,0,6,5,18,8,7,3
 MEX,03/12/2026,02:00,Toluca,Cruz Azul,2,1,,,,,,
 USA,03/12/2026,00:00,New England Revolution,Philadelphia Union,2,1,,,,,,
 USA,03/12/2026,01:30,St. Louis City,Los Angeles FC,1,0,,,,,,

@@ -71,6 +71,15 @@ class MotorCopas(json: JsonObject, private val clubes: MotorClubes, nacional: Js
     private val viejos = listOf(json, nacional).flatMap { o -> o.getValue("viejos").jsonArray.map { it.jsonPrimitive.content } }.toSet()
     private fun vigente(t: String): Club? = clubes.clubes[t]?.takeIf { t !in viejos || (it.ultimo ?: 0) > cierre }
     val nacional = MotorNacional(nacional, ::vigente)
+    private val altura = json["altura"]?.jsonObject
+    private val efectoAltura = altura?.d("efecto") ?: 0.0; private val desdeAltura = altura?.d("desde") ?: 0.0
+    private val km = altura?.getValue("km")?.jsonObject?.mapValues { it.value.jsonPrimitive.double }.orEmpty()
+
+    /** Kilómetros que sube el visitante por encima de lo que acostumbra, contados desde los 1.500 m. Solo se midió en las copas de la Conmebol. */
+    fun sube(conf: String, local: String, visita: String, neutral: Boolean): Double =
+        if (conf != "SA" || neutral) 0.0 else maxOf(0.0, (km[local] ?: 0.0) - maxOf(km[visita] ?: 0.0, desdeAltura))
+    /** Altura en metros de la ciudad del club. */
+    fun metros(t: String): Int = ((km[t] ?: 0.0) * 1000).roundToInt()
 
     init { for ((k, v) in json.getValue("clubes").jsonObject) { paisDe[k] = v.jsonArray.s(0); ajuste[k] = v.jsonArray.d(1) } }
 
@@ -91,7 +100,7 @@ class MotorCopas(json: JsonObject, private val clubes: MotorClubes, nacional: Js
 
     private fun goles(conf: String, local: String, visita: String, neutral: Boolean): Pair<Double, Double> {
         if (conf in nacional) return nacional.goles(conf, local, visita, neutral)
-        val d = fuerza(local) - fuerza(visita) + if (neutral) 0.0 else casa.getValue(conf)
+        val d = fuerza(local) - fuerza(visita) + (if (neutral) 0.0 else casa.getValue(conf)) + efectoAltura * sube(conf, local, visita, neutral)
         val b = base.getValue(conf)
         return exp((b + d / 2).coerceIn(-6.0, 3.0)) to exp((b - d / 2).coerceIn(-6.0, 3.0))
     }

@@ -2,7 +2,7 @@
 
     python publicar_modelo.py --clave <modelo_privada.pem> [--version AAAAMMDDNN]
 
-Correrlo al final: exportar.py, espn.py, enlaces.py, copas.py, nacionales.py, semilla_resultados.py y las pruebas de Android.
+Correrlo al final: exportar.py, espn.py, enlaces.py, copas.py, nacionales.py, semilla_resultados.py, suramerica.py y las pruebas de Android.
 Toma lo que quedó en assets/datos, lo comprime con los casos de paridad y lo deja firmado en modelo_app/. Los teléfonos lo ven cuando
 llega a main. Si el código de motor/ o datos/ tuvo que cambiar para entender los archivos, sube ESQUEMA aquí y en Paquetes.kt: los
 teléfonos con la app anterior siguen con su modelo hasta instalar el APK nuevo.
@@ -10,7 +10,7 @@ teléfonos con la app anterior siguen con su modelo hasta instalar el APK nuevo.
 import argparse, base64, datetime, hashlib, json, subprocess, tempfile, zipfile
 from pathlib import Path
 
-ESQUEMA = 1
+ESQUEMA = 2
 AQUI = Path(__file__).resolve().parent; RAIZ = AQUI.parents[1]
 DATOS = AQUI.parent / 'app/src/main/assets/datos'; PARIDAD = AQUI.parent / 'app/src/test/resources/paridad'; SALIDA = RAIZ / 'modelo_app'
 

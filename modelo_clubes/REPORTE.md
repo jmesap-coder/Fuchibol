@@ -2,6 +2,25 @@
 
 Mismo rigor que el modelo de selecciones (`modelo_elite/`), pero rehecho para ligas de clubes. Todo lo que aparece aquí fue ejecutado; los números salen de `results/`.
 
+## Versión 4 (1 ene 2027): Suramérica
+
+Solo cambia Suramérica; las otras 37 ligas dan exactamente los mismos pronósticos que la v3. `clubes_v3.joblib` sigue intacto y esta versión es `modelos/clubes_v4.joblib`. Sigue sin usar cuotas. Selección con 2015-2023 y prueba con jul 2023 – dic 2026. Tiros, tiros a puerta y córners vienen de ESPN.
+
+| Competición | Partidos de prueba | Log-loss antes | Log-loss ahora | Acierto antes | Acierto ahora | z |
+|---|---|---|---|---|---|---|
+| BetPlay, frente a lo que traía la app (jun 2025 – dic 2026) | 670 | 1,0331 | 1,0160 | 45,4% | 49,0% | −3,3 |
+| Brasileirão | 1.380 | 1,0155 | 1,0103 | 49,5% | 50,4% | −2,0 |
+| Libertadores, Sudamericana y Recopa, con altura | 1.014 | 1,0104 | 0,9945 | | | −3,4 |
+| Argentina con tiros (no entra) | 1.848 | 1,0639 | 1,0666 | 43,1% | 43,1% | +1,0 |
+
+- **BetPlay:** pasa de su regresión propia a la general. La mayor parte de la mejora viene de ese cambio. Sumar los tiros, por sí solo, da −0,0038 en 1.519 partidos (z −1,4), así que su aporte en Colombia es probable, pero no está demostrado.
+- **Argentina:** los tiros mejoraban en la selección y empeoraron en la prueba. Se queda como estaba.
+- **Altura en copas:** cuenta lo que sube el visitante por encima de 1.500 m. ESPN ubica mal algunos estadios (Guayaquil en Quito, Sucre en Cochabamba) y se corrigieron a mano.
+- **Sin mejora confirmada, no entran:** altura dentro de la liga, distancia de viaje, descanso contando copas, partidos acumulados y recalibración regional.
+- **Mercado:** sigue siendo mejor en Argentina y Brasil, por unos 0,017 de log-loss.
+
+Los experimentos están en `suramerica/` y el paso a la app, en `android/herramientas/suramerica.py`.
+
 ## Versión 3 (31 dic 2026): modelo SIN cuotas
 
 **Pedido:** el modelo no debe usar cuotas de apuestas para predecir, ni siquiera las de partidos anteriores (el rating de mercado de v2). Las cuotas quedan solo como referencia para evaluar. Punto de partida: v1.

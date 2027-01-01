@@ -24,6 +24,15 @@ class CopasTest {
         assertTrue(ref.size > 100)
     }
 
+    /** La altura solo cuenta en las copas de la Conmebol, en casa del que juega alto y para quien no está acostumbrado. */
+    @Test fun altura() {
+        val bolivar = "x2681|Bolívar"; val strongest = "x2687|The Strongest"; val fla = "BRA|Flamengo RJ"; val c = e.copas
+        assertEquals(2.14, c.sube("SA", bolivar, fla, false), 1e-9); assertEquals(0.0, c.sube("SA", bolivar, strongest, false), 1e-9); assertEquals(0.0, c.sube("SA", fla, bolivar, false), 1e-9)
+        assertEquals(0.0, c.sube("SA", bolivar, fla, true), 1e-9); assertEquals(0.0, c.sube("FI", bolivar, fla, false), 1e-9)
+        val cruce = Cruce(bolivar, fla, "LIB"); assertTrue(factores(e, cruce, predecir(e, cruce)).any { it.titulo == "Altura" && "3.640 metros" in it.texto })
+        val otro = Cruce(fla, bolivar, "LIB"); assertTrue(factores(e, otro, predecir(e, otro)).none { it.titulo == "Altura" })
+    }
+
     /** Lo que lee el teléfono debe coincidir con lo que leyó el ajuste: goles a los 90, alargue, penales, grupo y edición. */
     private fun comparar(texto: String, cod: String, semilla: Map<String, Partido>): Int {
         val ids = Estado.equivalencias(::leerDato); var n = 0

@@ -18,7 +18,7 @@ trae los dos modelos del repositorio y descarga los resultados nuevos por su cue
 | martj42/international_results | Selecciones |
 | ESPN (marcadores públicos, sin documentar) | Marcadores en vivo, horas de los partidos, Liga BetPlay y copas internacionales |
 
-La Liga BetPlay tiene su propia regresión, entrenada con openfootball/south-america hasta mayo de 2025. De ahí en adelante los resultados vienen de ESPN.
+La Liga BetPlay y el Brasileirão usan la regresión general, con los tiros y córners de ESPN. Argentina no los usa porque en la prueba no mejoró. En las copas de Conmebol cuenta también la altura a la que sube el visitante. `herramientas/suramerica.py` prepara esos datos; los números están en `modelo_clubes/REPORTE.md`, versión 4. Este modelo es el esquema 2: la app 2.6 sigue con el suyo, el esquema 1.
 
 ## Copas internacionales
 

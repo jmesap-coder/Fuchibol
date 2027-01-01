@@ -18,9 +18,9 @@ class PaquetesTest {
     private val base = servidor.base
     @After fun cerrar() { servidor.cerrar(); dir.deleteRecursively() }
 
-    private fun vieja(n: String) = if (n == "paquete.json") """{"esquema":1,"version":2026010101}""" else leerDato(n)
+    private fun vieja(n: String) = if (n == "paquete.json") """{"esquema":${Paquetes.ESQUEMA},"version":2026010101}""" else leerDato(n)
     private fun nuevos(clave: String = Base64.getEncoder().encodeToString(llaves.public.encoded)) = Paquetes(dir, base, clave, ::vieja)
-    private val zipBueno by lazy { File(publicado, "datos-1.zip").readBytes() }
+    private val zipBueno by lazy { File(publicado, "datos-${Paquetes.ESQUEMA}.zip").readBytes() }
 
     private fun publicar(version: Int, zip: ByteArray = zipBueno, esquema: Int = Paquetes.ESQUEMA, sha: String? = null, firmante: PrivateKey = llaves.private) {
         val h = sha ?: MessageDigest.getInstance("SHA-256").digest(zip).joinToString("") { "%02x".format(it) }; web["d.zip"] = zip
@@ -54,7 +54,7 @@ class PaquetesTest {
         fun noEntra(motivo: String) { val p = nuevos(); assertFalse(motivo, runCatching { p.buscar() }.getOrDefault(false)); assertFalse(motivo, p.vigente().bajado) }
         publicar(2027020101, firmante = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair().private); noEntra("firma ajena")
         publicar(2027020101); web["manifiesto.json"] = web.getValue("manifiesto.json").decodeToString().replace("2027020101", "2027020102").toByteArray(); noEntra("manifiesto alterado")
-        publicar(2027020101, sha = "00"); noEntra("archivo alterado"); publicar(2025010101); noEntra("más viejo"); publicar(2027020101, esquema = 2); noEntra("de otro esquema")
+        publicar(2027020101, sha = "00"); noEntra("archivo alterado"); publicar(2025010101); noEntra("más viejo"); publicar(2027020101, esquema = Paquetes.ESQUEMA + 1); noEntra("de otro esquema")
         val fuera = ByteArrayOutputStream().also { o -> ZipOutputStream(o).use { z -> z.putNextEntry(ZipEntry("../../fuera.txt")); z.write(1) } }.toByteArray(); publicar(2027020101, fuera); noEntra("ruta"); assertFalse(File(dir.parentFile, "fuera.txt").exists())
         assertTrue(File(dir, "nuevo").let { !it.exists() })
         // firmado, pero con pronósticos distintos a los de Python: no entra y no se vuelve a bajar
