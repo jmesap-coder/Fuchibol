@@ -23,6 +23,9 @@ import com.fuchibol.app.datos.Fuentes
 import com.fuchibol.app.datos.Partido
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.*
 import java.io.File
 import java.net.HttpURLConnection
@@ -69,10 +72,10 @@ object Vivos {
     fun memoria(c: Context): SharedPreferences = c.getSharedPreferences("vivo", Context.MODE_PRIVATE)
     fun plan(c: Context) = Seguido.deTexto(memoria(c).getString("plan", null))
 
-    fun pedir(ruta: String, liga: String = "all"): String {
+    fun pedir(ruta: String, liga: String = "all", conexion: Int = 10000, lectura: Int = 15000): String {
         val con = URL("$API/$liga/$ruta").openConnection() as HttpURLConnection
         // sin cerrar la conexión: así la siguiente consulta, unos segundos después, sale por la misma y gasta menos
-        try { con.setRequestProperty("User-Agent", Fuentes.AGENTE); con.connectTimeout = 10000; con.readTimeout = 15000; check(con.responseCode == 200) { con.responseCode }; return con.inputStream.use { it.reader().readText() } } catch (e: Exception) { con.disconnect(); throw e }
+        try { con.setRequestProperty("User-Agent", Fuentes.AGENTE); con.connectTimeout = conexion; con.readTimeout = lectura; check(con.responseCode == 200) { con.responseCode }; return con.inputStream.use { it.reader().readText() } } catch (e: Exception) { con.disconnect(); throw e }
     }
 
     /** La fuente ordena los días con la hora de Nueva York. */
@@ -81,7 +84,8 @@ object Vivos {
 
     fun anotar(c: Context, l: List<EnVivo>) {
         val q = equivalencias(c).equipos
-        ahora.value = ahora.value + l.mapNotNull { x -> val a = q[x.local.id]; val b = q[x.visita.id]; if (a == null || b == null) null else "$a>$b" to x }
+        val nuevos = l.mapNotNull { x -> val a = q[x.local.id]; val b = q[x.visita.id]; if (a == null || b == null) null else "$a>$b" to x }
+        ahora.update { it + nuevos }
         (c.applicationContext as App).repo.anotarFinales(l)
     }
 
@@ -170,7 +174,8 @@ class Despertador : BroadcastReceiver() {
 }
 
 /**
- * Vive solo mientras se juega algún partido seguido. Consulta una versión liviana de cada partido cada 5 segundos con wifi y cada 8 con datos.
+ * Vive solo mientras se juega algún partido seguido. Consulta una versión liviana de cada partido cada 5 segundos con wifi y cada 8 con datos,
+ * cada uno por su lado.
  * El detalle, que pesa quince veces más, se pide cada 20 o 40 segundos (trae los penaltis) y apenas cambia algo.
  */
 class Seguimiento : Service() {
@@ -197,58 +202,45 @@ class Seguimiento : Service() {
     override fun onDestroy() { ambito.cancel(); titular = null; quitarMarcadores(emptySet()); soltar(); super.onDestroy() }
     private fun soltar() { candado?.let { if (it.isHeld) it.release() }; candado = null }
 
-    private suspend fun seguir() {
-        while (currentCoroutineContext().isActive) {
-            val t = System.currentTimeMillis() / 1000; val quedan = Vivos.pendientes(this).sortedBy { it.inicio }
+    /** Lo último que se contó de cada partido, en el orden en que empezaron. Solo se toca con [turno]. */
+    private val vistos = LinkedHashMap<String, Pair<Seguido, EnVivo>>()
+    private val turno = Mutex()
+
+    /** Mantiene un [Vigia] por partido: uno que no responde no demora los avisos de los demás. */
+    private suspend fun seguir() = coroutineScope {
+        val red = getSystemService(ConnectivityManager::class.java); val trabajos = java.util.concurrent.ConcurrentHashMap<String, Job>()
+        val vigia = Vigia(
+            ligera = { withContext(Dispatchers.IO) { LectorVivo.uno(Vivos.pedir("scoreboard/${it.id}", conexion = 5000, lectura = 5000)) } },
+            completa = { withContext(Dispatchers.IO) { LectorVivo.detalle(Vivos.pedir("summary?event=${it.id}", conexion = 8000, lectura = 12000)) } },
+            medido = { red.isActiveNetworkMetered }, cuantos = { trabajos.size }, reloj = SystemClock::elapsedRealtime, contar = ::contar)
+        turno.withLock { vistos.clear() }
+        while (isActive) {
+            trabajos.values.removeAll { !it.isActive }
+            val t = System.currentTimeMillis() / 1000; val plan = Vivos.plan(this@Seguimiento).filter { it.inicio > t - 4 * 3600 }.map { it.id }.toSet()
             // si falta rato para el siguiente, se apaga y deja la alarma puesta
-            val l = quedan.filter { it.inicio - t < 300 }
-            if (l.isEmpty() || !gustos.avisos.value) return
+            val l = Vivos.pendientes(this@Seguimiento).sortedBy { it.inicio }.filter { it.inicio - t < 300 }
+            if (!gustos.avisos.value || (l.isEmpty() && trabajos.isEmpty())) break
             // el procesador no se puede dormir entre consultas; el límite evita que se quede así por error
             if (candado == null) candado = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "fuchibol:partido").apply { setReferenceCounted(false) }
             candado?.acquire(5 * 60_000L)
-            val inicio = SystemClock.elapsedRealtime(); val medido = getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered
-            // primero lo liviano: si hay gol, el aviso sale sin esperar el detalle
-            val vistos = LinkedHashMap<String, Pair<Seguido, EnVivo>>()
-            val ligeras = traer(l) { LectorVivo.uno(Vivos.pedir("scoreboard/${it.id}")) }
-            for ((s, x) in ligeras) vistos[s.id] = s to fundir(x, detalles[s.id])
-            // un partido que se empieza a seguir ya en juego espera su primer detalle: lo anterior no es noticia
-            contar(l, vistos.values.filter { (s, x) -> x.estado == "pre" || s.id in pedidos })
-            val espera = if (medido) 40_000L else 20_000L
-            val tocan = l.filter { s ->
-                val x = ligeras.firstOrNull { it.first === s }?.second; val d = detalles[s.id]; val hace = inicio - (pedidos[s.id] ?: -espera)
-                hace >= espera - 1000 || (x != null && d != null && hace >= 4000 && (x.local.goles != d.local.goles || x.visita.goles != d.visita.goles || x.estado != d.estado))
-            }.take(6)
-            if (tocan.isNotEmpty()) {
-                for (s in tocan) pedidos[s.id] = inicio
-                val nuevos = traer(tocan) { LectorVivo.detalle(Vivos.pedir("summary?event=${it.id}")) }
-                for ((s, d) in nuevos) { detalles[s.id] = d; vistos[s.id] = s to (ligeras.firstOrNull { it.first === s }?.let { fundir(it.second, d) } ?: d) }
-                if (nuevos.isNotEmpty()) contar(l, vistos.values.toList())
-            }
-            if (Vivos.pendientes(this).none { it.inicio - t < 300 }) return
-            val jugando = vistos.isEmpty() || vistos.values.any { it.second.estado == "in" && it.second.detalle != "STATUS_HALFTIME" }
-            val ritmo = if (vistos.isEmpty()) 20_000L else if (!jugando) 30_000L else maxOf(if (medido) 8_000L else 5_000L, l.size * 500L)
-            delay((ritmo - (SystemClock.elapsedRealtime() - inicio)).coerceAtLeast(1000))
+            // la persona pudo quitar o agregar partidos mientras tanto
+            for ((id, j) in trabajos) if (id !in plan) { j.cancel(); turno.withLock { vistos -= id } }
+            for (s in l) if (!trabajos.containsKey(s.id)) trabajos[s.id] = launch(Dispatchers.Default.limitedParallelism(1)) { vigia.seguir(s) }
+            delay(3000)
         }
+        coroutineContext.cancelChildren()
     }
 
-    private val detalles = HashMap<String, EnVivo>()
-    private val pedidos = HashMap<String, Long>()
-
-    /** Compara con lo ya contado, avisa lo nuevo y actualiza los marcadores. */
-    private fun contar(l: List<Seguido>, vistos: List<Pair<Seguido, EnVivo>>) {
-        if (vistos.isEmpty()) return
-        val m = Vivos.memoria(this)
-        for ((s, x) in vistos) {
-            val antes = m.getString("m" + s.id, null); val (nueva, avisos) = comparar(Memoria.de(antes), x, s.local, s.visita)
-            nueva.texto().let { if (it != antes) m.edit { putString("m" + s.id, it) } }
-            val utiles = avisos.filter { gustos.clases.value and it.clase.bit != 0 }
-            if (utiles.isNotEmpty()) { cabeza(s, x); for (a in utiles) avisar(s, x, a) }
-        }
-        Vivos.anotar(this, vistos.map { it.second })
-        mostrarMarcadores(l, vistos)
+    /** Compara con lo ya contado, avisa lo nuevo y actualiza los marcadores. De a una lectura por vez, aunque lleguen varias juntas. */
+    private suspend fun contar(s: Seguido, x: EnVivo): Boolean = turno.withLock {
+        val m = Vivos.memoria(this); val antes = m.getString("m" + s.id, null); val (nueva, avisos) = comparar(Memoria.de(antes), x, s.local, s.visita)
+        nueva.texto().let { if (it != antes) m.edit { putString("m" + s.id, it) } }
+        val utiles = avisos.filter { gustos.clases.value and it.clase.bit != 0 }
+        if (utiles.isNotEmpty()) { cabeza(s, x); for (a in utiles) avisar(s, x, a) }
+        Vivos.anotar(this, listOf(x)); vistos[s.id] = s to x
+        val l = vistos.values.sortedBy { it.first.inicio }; mostrarMarcadores(l.map { it.first }, l)
+        x.estado != "post"
     }
-
-    private suspend fun traer(l: List<Seguido>, leer: (Seguido) -> EnVivo) = coroutineScope { l.map { s -> async { runCatching { s to leer(s) }.getOrNull() } }.awaitAll().filterNotNull() }
 
     /** Al tocar un aviso se abre ese partido. */
     private fun abrir(x: EnVivo?): PendingIntent {
