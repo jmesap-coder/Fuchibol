@@ -44,6 +44,12 @@ class PaquetesTest {
         assertFalse(Paquetes(dir, base, Paquetes.CLAVE, ::leerDato).vigente().bajado)
     }
 
+    /** Lo mismo desde GitHub. FUCHIBOL_MODELO es la dirección de la carpeta: la de main o la de una rama. */
+    @Test fun seBajaDeGitHub() {
+        val url = System.getenv("FUCHIBOL_MODELO"); org.junit.Assume.assumeTrue(url != null)
+        val p = Paquetes(dir, url!!, Paquetes.CLAVE, ::vieja); assertTrue(p.buscar()); assertTrue(p.vigente().bajado); println("MODELO bajado ${p.vigente().version}")
+    }
+
     @Test fun rechazaLoQueNoCuadra() {
         fun noEntra(motivo: String) { val p = nuevos(); assertFalse(motivo, runCatching { p.buscar() }.getOrDefault(false)); assertFalse(motivo, p.vigente().bajado) }
         publicar(2027020101, firmante = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair().private); noEntra("firma ajena")
