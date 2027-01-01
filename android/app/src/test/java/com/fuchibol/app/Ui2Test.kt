@@ -223,6 +223,8 @@ class Ui2Test {
         assertEquals(FiltroPartidos.TODOS, m.filtro)
         assertTrue(regla.estaEnLaLista(e.nombre(a.local)))
         // Sin campanas: Con campana queda vacío y lo dice.
+        // Los filtros suben con la lista: se vuelve arriba antes de tocarlos.
+        assertTrue(regla.estaEnLaLista("Con campana"))
         regla.onNodeWithText("Con campana").performScrollTo().performClick(); regla.waitForIdle()
         regla.onNodeWithText("No hay partidos con campana este día").assertExists()
         regla.onNodeWithText("Ver todos").performClick(); regla.waitForIdle()
@@ -253,7 +255,7 @@ class Ui2Test {
         montar(m)
         regla.onNodeWithText("No hay partidos este día").assertExists()
         // El atajo de la cabecera y la acción del vacío conviven; se toca la del vacío (la última).
-        assertEquals(2, regla.onAllNodesWithText("Próximo de mis equipos").fetchSemanticsNodes().size)
+        assertEquals(1, regla.onAllNodesWithText("Próximo de mis equipos").fetchSemanticsNodes().size)
         // El atajo de la cabecera es visible sin desplazar la fila de chips.
         regla.onNodeWithContentDescription("Ir al próximo partido de mis equipos").assertIsDisplayed()
         regla.onAllNodesWithText("Próximo de mis equipos").onLast().performClick(); regla.waitForIdle()

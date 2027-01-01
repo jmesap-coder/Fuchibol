@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cesped">#153527</color>
+    <color name="tinta">#0E1013</color>
     <style name="Tema.Fuchibol" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/cesped</item>
+        <item name="android:windowBackground">@color/tinta</item>
     </style>
     <style name="Tema.Inicio" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/cesped</item>
+        <item name="windowSplashScreenBackground">@color/tinta</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_frente</item>
         <item name="postSplashScreenTheme">@style/Tema.Fuchibol</item>
     </style>

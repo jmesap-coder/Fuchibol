@@ -49,7 +49,7 @@ fun DialogoCalendario(hoy: LocalDate, elegido: LocalDate, alElegir: (LocalDate) 
         confirmButton = {
             TextButton(onClick = {
                 estado.selectedDateMillis?.let { alElegir(fechaDeMillisUtc(it)) } ?: alCerrar()
-            }) { Text("Aceptar", style = T.cifra(15), color = C.local) }
+            }) { Text("Aceptar", style = T.cifra(15), color = C.tinta) }
         },
         dismissButton = {
             TextButton(onClick = alCerrar) { Text("Cancelar", style = T.cifra(15), color = C.suave) }

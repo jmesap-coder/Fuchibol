@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -104,7 +103,7 @@ private fun pedirSinRestriccion(c: Context) {
 private fun Interruptor(titulo: String, texto: String?, si: Boolean, alTocar: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).tocar(Role.Switch, alTocar).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) { Text(titulo, style = T.medio); if (texto != null) Text(texto, style = T.nota, color = C.suave) }
-        Spacer(Modifier.width(12.dp)); Switch(si, { alTocar() }, colors = SwitchDefaults.colors(checkedTrackColor = C.local, checkedThumbColor = C.hoja))
+        Spacer(Modifier.width(12.dp)); Switch(si, { alTocar() }, colors = SwitchDefaults.colors(checkedTrackColor = C.acento, checkedThumbColor = C.sobreAcento, uncheckedTrackColor = C.hueco, uncheckedThumbColor = C.suave, uncheckedBorderColor = C.hueco))
     }
 }
 
@@ -115,7 +114,7 @@ fun Campana(vm: Modelo, p: Partido) {
     if (remember(p) { p.div !in Vivos.equivalencias(ctx).divisiones || p.aplazado || (p.inicio ?: 0) < System.currentTimeMillis() / 1000 - 3 * 3600 }) return
     val campanas by g.campanas.collectAsStateWithLifecycle(); val fav by g.favoritos.collectAsStateWithLifecycle(); val puestos by g.avisos.collectAsStateWithLifecycle()
     val k = Vivos.campana(p.local, p.visita, p.dia); val marcado = k in campanas; val mio = p.local in fav || p.visita in fav; val si = puestos && (marcado || mio); val con = conPermiso(vm)
-    BotonIcono(if (si) R.drawable.ic_campana_llena else R.drawable.ic_campana, if (si) "Quitar los avisos de este partido" else "Avisarme de goles, penaltis y rojas de este partido", C.cal) {
+    BotonIcono(if (si) R.drawable.ic_campana_llena else R.drawable.ic_campana, if (si) "Quitar los avisos de este partido" else "Avisarme de goles, penaltis y rojas de este partido") {
         if (!si) con { if (!marcado && !mio) g.alternarCampana(k) } else if (marcado) g.alternarCampana(k) else vm.ir(Ruta.Ajustes)
     }
 }
@@ -140,5 +139,3 @@ fun enVivo(p: Partido?): EnVivo? {
     return x.takeIf { (it.estado == "in" || it.terminado) && kotlin.math.abs(it.inicio / 86400 - p.dia) <= 1 }
 }
 
-@Composable
-fun Minuto(x: EnVivo, color: androidx.compose.ui.graphics.Color, tam: Int = 18) = Text(x.minuto, style = T.cifra(tam, FontWeight.Bold), color = color, maxLines = 1)

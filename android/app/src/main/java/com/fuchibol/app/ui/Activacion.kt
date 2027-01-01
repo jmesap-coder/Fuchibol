@@ -45,18 +45,12 @@ private val SUGERENCIAS_SELECCIONES = listOf("Colombia", "Argentina", "Brazil", 
 /** Tarjeta persistente de Inicio mientras no haya equipos elegidos. Lleva a la activación inicial. */
 @Composable
 fun TarjetaActivacion(vm: Modelo) {
-    Column(
-        Modifier.fillMaxWidth().padding(16.dp, 8.dp, 16.dp, 4.dp)
-            .background(C.hoja, RoundedCornerShape(12.dp)).border(1.dp, C.linea, RoundedCornerShape(12.dp)).padding(16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icono(R.drawable.ic_estrella, null, color = C.local, tam = 20.dp); Spacer(Modifier.width(8.dp))
-            Text("Elige tus equipos y activa avisos", style = T.seccion, modifier = Modifier.weight(1f).semantics { heading() })
+    Row(Modifier.padding(top = 14.dp).fillMaxWidth().background(C.hueco).padding(MARGEN, 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Elige tus equipos y activa avisos", style = T.cifra(20), modifier = Modifier.semantics { heading() })
+            Text("Los verás primero y sabrás de sus goles.", style = T.nota, color = C.suave)
         }
-        Spacer(Modifier.height(8.dp))
-        Text("Marca tus equipos o selecciones y te avisamos de goles, penaltis, rojas, inicio y final, y del pronóstico del día. También verás sus partidos primero.", style = T.nota, color = C.suave)
-        Spacer(Modifier.height(12.dp))
-        Boton("Elegir equipos", Modifier.fillMaxWidth()) { vm.abrirOnboarding() }
+        Spacer(Modifier.width(12.dp)); BotonLinea("Elegir equipos") { vm.abrirOnboarding() }
     }
 }
 
@@ -118,23 +112,20 @@ fun PantallaOnboarding(vm: Modelo) {
     }
 
     Column(Modifier.fillMaxSize().background(C.fondo).imePadding()) {
-        Column(Modifier.fillMaxWidth().cancha().statusBarsPadding()) {
-            Row(Modifier.padding(start = 4.dp, end = 4.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (paso > 0) BotonIcono(R.drawable.ic_atras, "Paso anterior", C.cal) { paso-- } else Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Fuchibol", style = T.cifra(18), color = C.cal)
-                    Text("Paso ${paso + 1} de 3", style = T.chico, color = C.cal.copy(alpha = .75f))
-                }
-                TextButton(onClick = { vm.cerrarOnboarding() }) { Text("Saltar", style = T.cifra(15), color = C.cal) }
+        Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+            Row(Modifier.padding(horizontal = 4.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (paso > 0) BotonIcono(R.drawable.ic_atras, "Paso anterior") { paso-- } else { Spacer(Modifier.width(14.dp)); Marca(22.dp); Spacer(Modifier.width(10.dp)) }
+                Text("Paso ${paso + 1} de 3", style = T.cifra(14), color = C.suave, modifier = Modifier.weight(1f))
+                TextButton(onClick = { vm.cerrarOnboarding() }) { Text("Saltar", style = T.cifra(15), color = C.tinta) }
             }
-            Row(Modifier.padding(horizontal = 16.dp).padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                repeat(3) { i -> Box(Modifier.weight(1f).height(3.dp).background(if (i <= paso) C.cal else C.cal.copy(alpha = .25f))) }
+            Row(Modifier.padding(horizontal = MARGEN).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                repeat(3) { i -> Box(Modifier.weight(1f).height(4.dp).background(if (i <= paso) C.acento else C.linea)) }
             }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(MARGEN, 14.dp)) {
             when (paso) {
                 0 -> {
-                    Text("Elige tus equipos", style = T.cifra(22), modifier = Modifier.semantics { heading() })
+                    Text("Elige tus equipos", style = T.cifra(40), modifier = Modifier.semantics { heading() })
                     Spacer(Modifier.height(6.dp))
                     Text("Te avisaremos cuando jueguen y verás sus partidos primero. Puedes elegir entre 1 y 3 equipos o selecciones.", style = T.nota, color = C.suave)
                     Spacer(Modifier.height(14.dp))
@@ -147,16 +138,16 @@ fun PantallaOnboarding(vm: Modelo) {
                         Spacer(Modifier.height(12.dp))
                     }
                     if (avisoLimite) {
-                        Text("Puedes elegir hasta 3 equipos. Quita uno para agregar otro.", style = T.nota, color = C.amarilla)
+                        Text("Puedes elegir hasta 3 equipos. Quita uno para agregar otro.", style = T.nota, color = C.mal)
                         Spacer(Modifier.height(8.dp))
                     }
-                    CampoBuscar(q, "Buscar equipo o selección") { q = it }
+                    CampoBuscar(q, "Buscar equipo o selección", 0.dp) { q = it }
                     if (q.isNotBlank()) {
                         if (resultados.isEmpty()) Vacio("Sin resultados", "Prueba con otro nombre.")
                         else {
                             Text("Resultados", style = T.seccion, modifier = Modifier.semantics { heading() })
                             Spacer(Modifier.height(6.dp))
-                            Column(Modifier.background(C.hoja)) {
+                            Column {
                                 for ((i, k) in resultados.withIndex()) {
                                     if (i > 0) Linea()
                                     FilaElegir(k, k in elegidos, duplicados) { alternarEquipo(k) }
@@ -167,7 +158,7 @@ fun PantallaOnboarding(vm: Modelo) {
                         if (sugiSelecciones.isNotEmpty()) {
                             Text("Selecciones", style = T.seccion, modifier = Modifier.semantics { heading() })
                             Spacer(Modifier.height(6.dp))
-                            Column(Modifier.background(C.hoja)) {
+                            Column {
                                 for ((i, k) in sugiSelecciones.withIndex()) {
                                     if (i > 0) Linea()
                                     FilaElegir(k, k in elegidos, duplicados) { alternarEquipo(k) }
@@ -178,7 +169,7 @@ fun PantallaOnboarding(vm: Modelo) {
                         if (sugiClubes.isNotEmpty()) {
                             Text("Clubes", style = T.seccion, modifier = Modifier.semantics { heading() })
                             Spacer(Modifier.height(6.dp))
-                            Column(Modifier.background(C.hoja)) {
+                            Column {
                                 for ((i, k) in sugiClubes.withIndex()) {
                                     if (i > 0) Linea()
                                     FilaElegir(k, k in elegidos, duplicados) { alternarEquipo(k) }
@@ -190,12 +181,12 @@ fun PantallaOnboarding(vm: Modelo) {
                     }
                 }
                 1 -> {
-                    Text("Avisos de tus equipos", style = T.cifra(22), modifier = Modifier.semantics { heading() })
+                    Text("Avisos de tus equipos", style = T.cifra(40), modifier = Modifier.semantics { heading() })
                     Spacer(Modifier.height(6.dp))
                     Text("Cuando jueguen los equipos que elegiste, te avisaremos de:", style = T.nota, color = C.suave)
                     Spacer(Modifier.height(12.dp))
                     for (t in listOf("Goles, con autor y minuto", "Penaltis pitados, fallados o anulados por el VAR", "Tarjetas rojas", "Inicio y final del partido", "Pronóstico del día, unas horas antes del partido")) {
-                        Row(Modifier.padding(vertical = 3.dp)) { Text("·", style = T.fuerte, color = C.local); Spacer(Modifier.width(8.dp)); Text(t, style = T.normal) }
+                        Row(Modifier.padding(vertical = 6.dp)) { Icono(R.drawable.ic_visto, null, color = C.tinta, tam = 20.dp); Spacer(Modifier.width(12.dp)); Text(t, style = T.normal) }
                     }
                     Spacer(Modifier.height(12.dp))
                     Text("Para eso necesitamos permiso para enviarte notificaciones. Puedes cambiar qué se avisa o desactivarlas cuando quieras en Ajustes.", style = T.nota, color = C.suave)
@@ -218,7 +209,7 @@ fun PantallaOnboarding(vm: Modelo) {
                     }
                 }
                 else -> {
-                    Text("Prueba un aviso", style = T.cifra(22), modifier = Modifier.semantics { heading() })
+                    Text("Prueba un aviso", style = T.cifra(40), modifier = Modifier.semantics { heading() })
                     Spacer(Modifier.height(6.dp))
                     Text("Así se verán los avisos de tus equipos. Envía una notificación de prueba para comprobar que llegan a tu teléfono.", style = T.nota, color = C.suave)
                     Spacer(Modifier.height(16.dp))
@@ -290,14 +281,14 @@ private fun Pie(contenido: @Composable ColumnScope.() -> Unit) {
 private fun ChipElegido(clave: String, duplicados: Set<String>, quitar: () -> Unit) {
     val e = LocalEstado.current
     Row(
-        Modifier.clip(RoundedCornerShape(8.dp)).background(C.tinta).tocar { quitar() }
+        Modifier.clip(ESQUINA).background(C.acento).tocar { quitar() }
             .semantics(true) { contentDescription = descripcionEquipo(e, clave, duplicados, "Quitar") + " de tus equipos" }
-            .padding(start = 8.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = 8.dp, end = 13.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Escudo(clave, 22.dp); Spacer(Modifier.width(6.dp))
-        Text(e.nombre(clave), style = T.cifra(13), color = C.hoja, maxLines = 1)
-        Spacer(Modifier.width(8.dp)); Text("×", style = T.cifra(15), color = C.hoja)
+        Text(e.nombre(clave), style = T.cifra(13), color = C.sobreAcento, maxLines = 1)
+        Spacer(Modifier.width(8.dp)); Text("×", style = T.cifra(15), color = C.sobreAcento)
     }
 }
 
@@ -307,7 +298,7 @@ private fun FilaElegir(clave: String, elegido: Boolean, duplicados: Set<String>,
     Row(
         Modifier.fillMaxWidth().tocar(Role.Checkbox) { alTocar() }
             .semantics(true) { contentDescription = descripcionEquipo(e, clave, duplicados, if (elegido) "Quitar" else "Elegir"); selected = elegido }
-            .heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+            .heightIn(min = 52.dp).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Escudo(clave, 30.dp); Spacer(Modifier.width(10.dp))
@@ -315,8 +306,8 @@ private fun FilaElegir(clave: String, elegido: Boolean, duplicados: Set<String>,
             Text(e.nombre(clave), style = T.medio, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (e.esSeleccion(clave)) "Selección" else e.lugar(clave), style = T.chico, color = C.suave, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Box(Modifier.size(24.dp).clip(CircleShape).background(if (elegido) C.local else Color.Transparent).border(1.dp, if (elegido) C.local else C.linea, CircleShape), Alignment.Center) {
-            if (elegido) Text("✓", style = T.cifra(14), color = C.hoja)
+        Box(Modifier.size(24.dp).clip(CircleShape).background(if (elegido) C.acento else Color.Transparent).border(1.5.dp, if (elegido) C.acento else C.suave.copy(alpha = .4f), CircleShape), Alignment.Center) {
+            if (elegido) Icono(R.drawable.ic_visto, null, color = C.sobreAcento, tam = 17.dp)
         }
     }
 }

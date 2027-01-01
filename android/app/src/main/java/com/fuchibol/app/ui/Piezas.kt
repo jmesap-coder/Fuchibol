@@ -1,10 +1,12 @@
 package com.fuchibol.app.ui
 
-import android.graphics.BitmapFactory
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -14,137 +16,154 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.*
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
-import com.fuchibol.app.datos.Equipo
 import com.fuchibol.app.datos.Estado
 import com.fuchibol.app.juego.pct3
 
 val LocalEstado = staticCompositionLocalOf<Estado> { error("sin estado") }
 
-private val TELAS = mapOf(
-    "ro" to 0xFFB9232F, "bl" to 0xFFF0F1EF, "az" to 0xFF234F99, "am" to 0xFF14234B, "ce" to 0xFF7FB0D6, "ne" to 0xFF1B1B1D, "ve" to 0xFF17744A,
-    "ye" to 0xFFE8BE34, "na" to 0xFFDB7426, "gr" to 0xFF7A1733, "mo" to 0xFF573485, "rs" to 0xFFE0A2B5, "gi" to 0xFF9AA0A4, "mr" to 0xFF6B3F24, "ma" to 0xFF5A3522,
-)
-private fun tela(k: String) = if (k.startsWith('#')) Color(0xFF000000 or (k.drop(1).toLongOrNull(16) ?: 0xC3C9C6)) else Color(TELAS[k] ?: 0xFFC3C9C6)
+/** Margen del texto contra el borde de la pantalla. Todo se alinea a esta columna. */
+val MARGEN = 16.dp
+/** Las esquinas de lo que se toca. Lo demás va recto. */
+val ESQUINA = RoundedCornerShape(5.dp)
 
-/** Mitad izquierda y su espejo: hombros caídos, manga corta y cuerpo apenas entallado. */
-private fun DrawScope.silueta(): Path {
-    val w = size.width / 100f; val h = size.height / 100f
-    return Path().apply {
-        moveTo(36f * w, 7f * h)
-        cubicTo(29f * w, 10.5f * h, 22f * w, 12.5f * h, 17f * w, 16.5f * h); cubicTo(11f * w, 22f * h, 6f * w, 33f * h, 3f * w, 43f * h)
-        lineTo(19f * w, 49.5f * h); cubicTo(21f * w, 45f * h, 23f * w, 41.5f * h, 25.5f * w, 38f * h)
-        cubicTo(26.5f * w, 56f * h, 26f * w, 76f * h, 24.5f * w, 92f * h); cubicTo(40f * w, 95.5f * h, 60f * w, 95.5f * h, 75.5f * w, 92f * h)
-        cubicTo(74f * w, 76f * h, 73.5f * w, 56f * h, 74.5f * w, 38f * h); cubicTo(77f * w, 41.5f * h, 79f * w, 45f * h, 81f * w, 49.5f * h)
-        lineTo(97f * w, 43f * h); cubicTo(94f * w, 33f * h, 89f * w, 22f * h, 83f * w, 16.5f * h); cubicTo(78f * w, 12.5f * h, 71f * w, 10.5f * h, 64f * w, 7f * h)
-        cubicTo(60f * w, 16f * h, 40f * w, 16f * h, 36f * w, 7f * h); close()
+// ---- la hoja ----
+
+/** Un tramo de la hoja, de borde a borde. No tiene fondo ni esquinas: lo que separa son los filetes. */
+@Composable
+fun Tarjeta(modifier: Modifier = Modifier, contenido: @Composable ColumnScope.() -> Unit) = Column(modifier.fillMaxWidth(), content = contenido)
+
+/** Filas separadas por un filete fino. [queda]: después de la última sigue algo. */
+fun <X> LazyListScope.filas(l: List<X>, clave: (X) -> Any, queda: Boolean = false, sangria: Dp = MARGEN, fila: @Composable (Int, X) -> Unit) =
+    itemsIndexed(l, key = { _, x -> clave(x) }) { i, x -> Column(Modifier.fillMaxWidth()) { fila(i, x); if (i < l.lastIndex || queda) Linea(Modifier.padding(start = sangria)) } }
+
+@Composable
+fun Hoja(modifier: Modifier = Modifier, contenido: @Composable ColumnScope.() -> Unit) = Column(modifier.fillMaxWidth().padding(MARGEN, 18.dp, MARGEN, 4.dp), content = contenido)
+
+/** El filete grueso que abre cada sección, como en una página de resultados. */
+@Composable
+fun Filete(modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().height(2.dp).background(C.tinta))
+
+@Composable
+fun Encabezado(titulo: String, extra: String? = null, modifier: Modifier = Modifier) = Column(modifier.fillMaxWidth()) {
+    Filete(); Spacer(Modifier.height(9.dp))
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(titulo, style = T.seccion, modifier = Modifier.weight(1f).semantics { heading() })
+        if (extra != null) Text(extra, style = T.chico, color = C.suave, textAlign = TextAlign.End, modifier = Modifier.padding(start = 12.dp, bottom = 2.dp))
     }
 }
 
-private fun lado(der: Boolean, v: Float): Float = if (der) { 1f - v } else { v }
-
-/** La camiseta del equipo con su patrón y colores, con costuras y caída de tela. Sin colores conocidos, una neutra con sus iniciales. */
 @Composable
-fun Camiseta(e: Equipo, tam: Dp, modifier: Modifier = Modifier) {
-    val noche = C.noche; val medir = rememberTextMeasurer()
-    Canvas(modifier.size(tam)) {
-        val w = size.width; val h = size.height; val s = silueta(); val a = tela(e.c1); val b = tela(e.c2); val detalle = tam >= 40.dp
-        fun manga(der: Boolean) = Path().apply { val x = { v: Float -> lado(der, v) * w }; moveTo(x(.33f), 0f); quadraticTo(x(.24f), h * .2f, x(.255f), h * .42f); lineTo(x(.255f), h * .6f); lineTo(x(-.02f), h * .6f); lineTo(x(-.02f), 0f); close() }
-        clipPath(s) {
-            drawRect(a)
-            when (e.patron) {
-                'R' -> for (i in 0..2) drawRect(b, Offset(w * (.305f + i * .155f), 0f), Size(w * .08f, h))
-                'H' -> for (i in 0..3) drawRect(b, Offset(0f, h * (.2f + i * .2f)), Size(w, h * .1f))
-                'M' -> drawRect(b, Offset(w / 2, 0f), Size(w / 2, h))
-                'F' -> drawRect(b, Offset(0f, h * .42f), Size(w, h * .17f))
-                'V' -> drawRect(b, Offset(w * .41f, 0f), Size(w * .18f, h))
-                'B' -> drawLine(b, Offset(w * .2f, h * .1f), Offset(w * .82f, h * .92f), w * .13f)
-                'G' -> { drawPath(manga(false), b); drawPath(manga(true), b) }
-            }
-            if (e.patron == 'L') { drawLine(b, Offset(w * .02f, h * .41f), Offset(w * .21f, h * .488f), w * .07f); drawLine(b, Offset(w * .98f, h * .41f), Offset(w * .79f, h * .488f), w * .07f) }
-            // la luz entra por la izquierda y el cuerpo se oscurece hacia los costados
-            drawRect(Brush.horizontalGradient(.0f to Color.Black.copy(.20f), .22f to Color.Black.copy(.04f), .40f to Color.White.copy(.09f), .62f to Color.Transparent, .78f to Color.Black.copy(.16f), 1f to Color.Black.copy(.28f)))
-            drawRect(Brush.verticalGradient(0f to Color.Transparent, .7f to Color.Transparent, 1f to Color.Black.copy(.14f)))
-            if (detalle) {
-                val hilo = Stroke(maxOf(1f, w * .011f), cap = StrokeCap.Round); val sombra = Color.Black.copy(.20f)
-                for (der in listOf(false, true)) { val x = { v: Float -> lado(der, v) * w }
-                    drawPath(Path().apply { moveTo(x(.315f), h * .095f); quadraticTo(x(.245f), h * .22f, x(.255f), h * .385f) }, sombra, style = hilo)
-                    drawPath(Path().apply { moveTo(x(.262f), h * .42f); quadraticTo(x(.33f), h * .52f, x(.31f), h * .66f) }, Color.Black.copy(.09f), style = Stroke(w * .03f, cap = StrokeCap.Round)) }
-            }
-        }
-        // cuello: el interior de la espalda y el ribete
-        val ribete = if (e.patron in "LRHFVB" && e.c2.isNotEmpty()) b else lerp(a, if (a.luminance() > .4f) Color.Black else Color.White, .16f)
-        val abajo = Path().apply { moveTo(w * .36f, h * .07f); cubicTo(w * .40f, h * .16f, w * .60f, h * .16f, w * .64f, h * .07f) }
-        drawPath(Path().apply { addPath(abajo); cubicTo(w * .57f, h * .045f, w * .43f, h * .045f, w * .36f, h * .07f); close() }, lerp(a, Color.Black, .45f))
-        drawPath(abajo, ribete, style = Stroke(w * .042f, cap = StrokeCap.Round))
-        drawPath(s, if (noche) Color.White.copy(.16f) else Color.Black.copy(.22f), style = Stroke(maxOf(1f, w * .012f), join = StrokeJoin.Round))
-        if (e.patron == 'N') {
-            val t = medir.measure(e.abr, T.cifra(1).copy(fontSize = (w * .19f).toSp(), lineHeight = (w * .22f).toSp(), color = Color(0xFF2A312E)))
-            drawText(t, topLeft = Offset((w - t.size.width) / 2, h * .4f))
-        }
-    }
-}
+fun Seccion(titulo: String, extra: String? = null, contenido: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().padding(MARGEN, 26.dp, MARGEN, 0.dp)) { Encabezado(titulo, extra); Spacer(Modifier.height(12.dp)); contenido() }
 
-/** Camiseta para clubes, bandera para selecciones. */
+/** Abre un grupo de filas. */
 @Composable
-fun Escudo(clave: String, tam: Dp, modifier: Modifier = Modifier) {
-    val e = LocalEstado.current
-    if (e.esSeleccion(clave)) Box(modifier.size(tam), Alignment.Center) { Bandera(e.bandera(clave), tam * .94f) } else Camiseta(e.equipo(clave), tam, modifier)
-}
-
-private val cache = HashMap<String, ImageBitmap?>()
+internal fun Titulo(t: String, extra: String? = null) = Column(Modifier.fillMaxWidth().padding(MARGEN, 26.dp, MARGEN, 8.dp)) { Encabezado(t); if (extra != null) Text(extra, style = T.nota, color = C.suave, modifier = Modifier.padding(top = 2.dp)) }
 
 @Composable
-fun Bandera(codigo: String?, ancho: Dp, modifier: Modifier = Modifier) {
-    val ctx = LocalContext.current; val forma = RoundedCornerShape(ancho * .08f)
-    val img = remember(codigo) { codigo?.let { cache.getOrPut(it) { runCatching { ctx.assets.open("banderas/$it.webp").use(BitmapFactory::decodeStream).asImageBitmap() }.getOrNull() } } }
-    val m = modifier.size(ancho, ancho * .75f).clip(forma).border(.5.dp, C.suave.copy(alpha = .35f), forma)
-    if (img != null) Image(img, null, m, contentScale = ContentScale.Crop) else Box(m.background(C.linea))
+fun Linea(modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().height(1.dp).background(C.linea))
+
+// ---- pronóstico ----
+
+/** Rayado en diagonal: así se reconoce el empate aunque no se distingan los colores. */
+fun DrawScope.rayado(c: Color, o: Offset, s: Size, paso: Float, grueso: Float) = clipRect(o.x, o.y, o.x + s.width, o.y + s.height) {
+    drawRect(c.copy(alpha = .22f), o, s); var x = o.x - s.height
+    while (x < o.x + s.width) { drawLine(c, Offset(x, o.y + s.height), Offset(x + s.height, o.y), grueso); x += paso }
 }
 
-/** La cancha vista desde arriba: corte del césped apenas visible, luz suave y, si se pide, las líneas del mediocampo y las áreas. */
-@Composable
-fun Modifier.cancha(lineas: Boolean = false): Modifier {
-    val a = C.cesped; val b = C.cespedClaro; val cal = C.cal.copy(alpha = .13f)
-    return drawBehind {
-        drawRect(a); val n = maxOf(1, (size.width / 46.dp.toPx()).toInt() or 1); val f = size.width / n
-        for (i in 0 until n step 2) drawRect(b, Offset(i * f, 0f), Size(f, size.height))
-        drawRect(Brush.verticalGradient(listOf(Color.White.copy(.035f), Color.Transparent, Color.Black.copy(.16f))))
-        if (lineas) clipRect {
-            val g = 1.2.dp.toPx(); val cx = size.width / 2; val cy = size.height * .52f; val r = 64.dp.toPx(); val trazo = Stroke(g)
-            drawLine(cal, Offset(cx, 0f), Offset(cx, size.height), g); drawCircle(cal, r, Offset(cx, cy), style = trazo)
-            for (i in 0..1) {
-                val aw = 52.dp.toPx(); val ah = 156.dp.toPx(); val cw = 18.dp.toPx(); val ch = 76.dp.toPx()
-                drawRect(cal, Offset(if (i == 0) -g else size.width - aw + g, cy - ah / 2), Size(aw, ah), style = trazo)
-                drawRect(cal, Offset(if (i == 0) -g else size.width - cw + g, cy - ch / 2), Size(cw, ch), style = trazo)
-                val d = 22.dp.toPx(); drawArc(cal, if (i == 0) -90f else 90f, 180f, false, Offset((if (i == 0) aw else size.width - aw) - d / 2, cy - d), Size(d, 2 * d), style = trazo)
-            }
-        }
-    }
-}
-
+/**
+ * La franja: las tres probabilidades a escala. El resultado más probable se para más alto que los otros dos y el empate va rayado,
+ * así que se lee sin depender del color.
+ */
 @Composable
 fun BarraTres(p: DoubleArray, alto: Dp, modifier: Modifier = Modifier) {
-    val c = listOf(C.local, C.empate, C.visita)
+    val cl = C.local; val ce = C.empate; val cv = C.visita
     Canvas(modifier.fillMaxWidth().height(alto)) {
-        val hueco = 2.dp.toPx(); val util = size.width - 2 * hueco; var x = 0f
-        for (i in 0..2) { val w = (util * p[i]).toFloat(); drawRoundRect(c[i], Offset(x, 0f), Size(w, size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 4)); x += w + hueco }
+        val hueco = (if (alto > 12.dp) 2.dp else 1.5.dp).toPx(); val util = size.width - 2 * hueco; var x = 0f; val k = p.indices.maxBy { p[it] }
+        for (i in 0..2) {
+            val w = (util * p[i]).toFloat(); val h = if (i == k) size.height else size.height * .55f; val o = Offset(x, size.height - h); val s = Size(w, h)
+            if (i == 1) rayado(ce, o, s, if (alto > 12.dp) 6.dp.toPx() else 3.dp.toPx(), if (alto > 12.dp) 1.6.dp.toPx() else 1.dp.toPx()) else drawRect(if (i == 0) cl else cv, o, s)
+            x += w + hueco
+        }
     }
 }
+
+/** La regla de 0 a 100 que va debajo de la franja grande. */
+@Composable
+private fun Regla() {
+    val c = C.suave
+    Canvas(Modifier.fillMaxWidth().padding(top = 3.dp).height(7.dp)) { for (i in 0..20) { val x = (size.width - 1.dp.toPx()) * i / 20 + .5.dp.toPx(); drawLine(c.copy(alpha = if (i % 5 == 0) .9f else .4f), Offset(x, 0f), Offset(x, size.height * if (i % 10 == 0) 1f else if (i % 5 == 0) .75f else .45f), 1.dp.toPx()) } }
+}
+
+/** Muestra de cómo se pinta cada resultado en la franja. */
+@Composable
+fun Muestra(i: Int, tam: Dp = 9.dp) { val c = if (i == 0) C.local else if (i == 1) C.empate else C.visita; Canvas(Modifier.size(tam)) { if (i == 1) rayado(c, Offset.Zero, size, 3.dp.toPx(), 1.dp.toPx()) else drawRect(c) } }
+
+/** La pieza central de la app: las tres cifras, la franja a escala y su regla. */
+@Composable
+fun Bloques(local: String, visita: String, p: DoubleArray, modifier: Modifier = Modifier, alto: Dp = 30.dp) {
+    val e = LocalEstado.current; val n = pct3(p); val k = p.indices.maxBy { p[it] }; val grande = alto >= 30.dp
+    val a by animateFloatAsState(p[0].toFloat(), tween(350), label = "local"); val v by animateFloatAsState(p[2].toFloat(), tween(350), label = "visita")
+    Column(modifier.semantics(true) { contentDescription = describir(e, local, visita, p) }) {
+        Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, verticalAlignment = Alignment.Bottom) {
+            for (i in 0..2) Column(Modifier.weight(if (i == 1) .8f else 1f), horizontalAlignment = listOf(Alignment.Start, Alignment.CenterHorizontally, Alignment.End)[i]) {
+                Text("${n[i]}%", style = T.cifra(if (i == k) (if (grande) 44 else 32) else if (grande) 26 else 22, if (i == k) FontWeight.Bold else FontWeight.Medium), color = if (i == k) C.tinta else C.suave, maxLines = 1, softWrap = false)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (i < 2) { Muestra(i); Spacer(Modifier.width(5.dp)) }
+                    Nombre(if (i == 1) "Empate" else e.nombre(if (i == 0) local else visita), T.chico.copy(fontWeight = if (i == k) FontWeight.Bold else FontWeight.Medium), if (i == k) C.tinta else C.suave, Modifier.weight(1f, false), lineas = 1, minimo = 10, centro = false)
+                    if (i == 2) { Spacer(Modifier.width(5.dp)); Muestra(i) }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp)); BarraTres(doubleArrayOf(a.toDouble(), (1.0 - a - v).coerceAtLeast(0.0), v.toDouble()), alto); if (grande) Regla()
+    }
+}
+
+/** Los últimos resultados, del más viejo al más nuevo: la victoria sube, la derrota baja y el empate queda en la línea. */
+@Composable
+fun Pulso(l: List<Char>, modifier: Modifier = Modifier, alto: Dp = 20.dp, cuantos: Int = 5) {
+    val g = C.bien; val p = C.mal; val e = C.suave; val eje = C.linea
+    Canvas(modifier.size(alto * .42f * cuantos, alto).semantics { if (l.isNotEmpty()) contentDescription = "Últimos ${l.size}: " + l.joinToString { when (it) { 'G' -> "ganó"; 'P' -> "perdió"; else -> "empató" } } }) {
+        val paso = size.width / cuantos; val w = paso * .56f; val m = size.height / 2; val g1 = 1.dp.toPx()
+        drawLine(eje, Offset(0f, m), Offset(size.width, m), g1)
+        l.takeLast(cuantos).forEachIndexed { i, c ->
+            val x = paso * (i + cuantos - minOf(l.size, cuantos)) + (paso - w) / 2
+            when (c) { 'G' -> drawRect(g, Offset(x, 0f), Size(w, m - g1)); 'P' -> drawRect(p, Offset(x, m + g1), Size(w, m - g1)); else -> drawRect(e, Offset(x, m - 1.5.dp.toPx()), Size(w, 3.dp.toPx())) }
+        }
+    }
+}
+
+/** Nombres de los dos equipos con la muestra de su color, para leer las barras de abajo. */
+@Composable
+fun Bandos(local: String, visita: String, modifier: Modifier = Modifier) {
+    val e = LocalEstado.current
+    Row(modifier.fillMaxWidth().clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
+        Muestra(0, 10.dp); Spacer(Modifier.width(7.dp)); Text(e.nombre(local), style = T.cifra(13), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(e.nombre(visita), style = T.cifra(13), textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)); Spacer(Modifier.width(7.dp)); Muestra(2, 10.dp)
+    }
+}
+
+/** Una parte del total, de 0 a 1. */
+@Composable
+fun Medidor(p: Double, modifier: Modifier = Modifier, color: Color = C.acento) {
+    Box(modifier.fillMaxWidth().height(4.dp).background(C.hueco)) { Box(Modifier.fillMaxWidth(p.toFloat().coerceIn(0f, 1f)).fillMaxHeight().background(color)) }
+}
+
+// ---- controles ----
 
 @Composable
 fun Icono(@DrawableRes id: Int, texto: String?, modifier: Modifier = Modifier, color: Color = LocalContentColor.current, tam: Dp = 24.dp) =
@@ -154,47 +173,32 @@ fun Icono(@DrawableRes id: Int, texto: String?, modifier: Modifier = Modifier, c
 fun BotonIcono(@DrawableRes id: Int, texto: String, color: Color = LocalContentColor.current, alTocar: () -> Unit) =
     IconButton(alTocar) { Icono(id, texto, color = color) }
 
-@Composable
-fun Hoja(modifier: Modifier = Modifier, contenido: @Composable ColumnScope.() -> Unit) =
-    Column(modifier.fillMaxWidth().background(C.hoja).padding(horizontal = 16.dp, vertical = 16.dp), content = contenido)
-
-@Composable
-fun Seccion(titulo: String, extra: String? = null, contenido: @Composable ColumnScope.() -> Unit) {
-    Spacer(Modifier.height(8.dp))
-    Hoja {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(titulo, style = T.seccion, modifier = Modifier.weight(1f).semantics { heading() })
-            if (extra != null) Text(extra, style = T.chico, color = C.suave)
-        }
-        Spacer(Modifier.height(10.dp)); contenido()
-    }
-}
-
-@Composable
-fun Linea(modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().height(1.dp).background(C.linea))
+private val FORMA = ESQUINA
 
 @Composable
 fun Boton(texto: String, modifier: Modifier = Modifier, activo: Boolean = true, alTocar: () -> Unit) =
-    Button(alTocar, modifier.heightIn(min = 48.dp), activo, RoundedCornerShape(8.dp), ButtonDefaults.buttonColors(C.local, MaterialTheme.colorScheme.onPrimary, C.linea, C.suave), contentPadding = PaddingValues(horizontal = 12.dp)) {
-        Nombre(texto, T.cifra(16), LocalContentColor.current, lineas = 1, minimo = 11)
+    Button(alTocar, modifier.heightIn(min = 48.dp), activo, FORMA, ButtonDefaults.buttonColors(C.acento, C.sobreAcento, C.hueco, C.suave), contentPadding = PaddingValues(horizontal = 12.dp)) {
+        Nombre(texto, T.cifra(15), LocalContentColor.current, lineas = 1, minimo = 11)
     }
 
+/** El botón secundario: solo el contorno. */
 @Composable
 fun BotonLinea(texto: String, modifier: Modifier = Modifier, @DrawableRes icono: Int? = null, color: Color = C.tinta, alTocar: () -> Unit) =
-    OutlinedButton(alTocar, modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, C.linea), contentPadding = PaddingValues(horizontal = 12.dp)) {
+    Button(alTocar, modifier.heightIn(min = 48.dp), shape = FORMA, colors = ButtonDefaults.buttonColors(Color.Transparent, color), border = BorderStroke(1.dp, if (C.noche) C.suave.copy(alpha = .6f) else C.tinta), contentPadding = PaddingValues(horizontal = 12.dp)) {
         if (icono != null) { Icono(icono, null, color = color, tam = 20.dp); Spacer(Modifier.width(8.dp)) }
         Nombre(texto, T.cifra(15), color, lineas = 1, minimo = 11)
     }
 
-/** Pestañas de una pantalla: la elegida va subrayada. */
+/** Vistas de una pantalla. Si no caben se deslizan, en lugar de encoger la letra. */
 @Composable
 fun Pestanas(opciones: List<String>, elegida: Int, modifier: Modifier = Modifier, alElegir: (Int) -> Unit) {
-    Column(modifier.fillMaxWidth().background(C.hoja)) {
-        Row(Modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = MARGEN - 10.dp)) {
             opciones.forEachIndexed { i, o ->
-                val si = i == elegida; val c = C.local
-                Box(Modifier.weight(1f).heightIn(min = 48.dp).clickable(role = Role.Tab) { alElegir(i) }.semantics { selected = si }.drawBehind { if (si) drawRect(c, Offset(0f, size.height - 2.dp.toPx()), Size(size.width, 2.dp.toPx())) }.padding(horizontal = 4.dp), Alignment.Center) {
-                    Nombre(o, T.cifra(14, if (si) FontWeight.SemiBold else FontWeight.Medium), if (si) C.tinta else C.suave, lineas = 1, minimo = 10)
+                val si = i == elegida; val c = C.tinta; val largo by animateFloatAsState(if (si) 1f else 0f, tween(180), label = "pestaña")
+                Box(Modifier.heightIn(min = 46.dp).clickable(role = Role.Tab) { alElegir(i) }.semantics { selected = si }
+                    .drawBehind { val m = 10.dp.toPx(); val g = 3.dp.toPx(); if (largo > 0) drawRect(c, Offset(m, size.height - g), Size((size.width - 2 * m) * largo, g)) }.padding(horizontal = 10.dp), Alignment.Center) {
+                    Text(o, style = T.cifra(15, if (si) FontWeight.Bold else FontWeight.Medium), color = if (si) C.tinta else C.suave, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -202,48 +206,93 @@ fun Pestanas(opciones: List<String>, elegida: Int, modifier: Modifier = Modifier
     }
 }
 
-/** Elección corta dentro de un formulario. */
+/** Elección corta dentro de un formulario: casillas pegadas, con la elegida en tinta. */
 @Composable
 fun Segmentos(opciones: List<String>, elegida: Int, modifier: Modifier = Modifier, alElegir: (Int) -> Unit) {
-    val f = RoundedCornerShape(8.dp)
-    Row(modifier.fillMaxWidth().clip(f).background(C.linea).padding(3.dp)) {
+    val b = if (C.noche) C.linea else C.tinta
+    Row(modifier.fillMaxWidth().clip(FORMA).border(1.dp, b, FORMA)) {
         opciones.forEachIndexed { i, o ->
-            val si = i == elegida; val g = RoundedCornerShape(6.dp)
-            Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(g).background(if (si) (if (C.noche) C.fondo else C.hoja) else Color.Transparent).clickable(role = Role.RadioButton) { alElegir(i) }.semantics { selected = si }.padding(horizontal = 6.dp), Alignment.Center) {
-                Text(o, style = T.cifra(14, if (si) FontWeight.SemiBold else FontWeight.Medium), color = if (si) C.tinta else C.suave, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val si = i == elegida; if (i > 0) Box(Modifier.width(1.dp).height(42.dp).background(b))
+            Box(Modifier.weight(1f).heightIn(min = 42.dp).background(if (si) C.acento else Color.Transparent).clickable(role = Role.RadioButton) { alElegir(i) }.semantics { selected = si }.padding(horizontal = 6.dp), Alignment.Center) {
+                Text(o, style = T.cifra(14, if (si) FontWeight.SemiBold else FontWeight.Medium), color = if (si) C.sobreAcento else C.tinta, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 }
 
-/** Texto que se encoge antes de cortarse: hay clubes con nombres muy largos. */
+/** Una opción entre varias que se deslizan de lado. */
 @Composable
-fun Nombre(texto: String, estilo: TextStyle, color: Color, modifier: Modifier = Modifier, lineas: Int = 2, minimo: Int = 13, centro: Boolean = true) =
-    BasicText(texto, modifier, estilo.copy(color = color, textAlign = if (centro) TextAlign.Center else TextAlign.Start), maxLines = lineas, overflow = TextOverflow.Ellipsis,
-        autoSize = TextAutoSize.StepBased(minFontSize = minimo.sp, maxFontSize = estilo.fontSize, stepSize = 1.sp))
-
-/** Ficha de resultado: G, E o P. */
-@Composable
-fun Ficha(letra: Char, tam: Dp = 22.dp) {
-    val c = when (letra) { 'G' -> C.bien; 'P' -> C.mal; else -> C.suave }
-    Box(Modifier.size(tam).background(c.copy(alpha = if (C.noche) .20f else .13f), RoundedCornerShape(4.dp)).semantics { contentDescription = when (letra) { 'G' -> "Ganó"; 'P' -> "Perdió"; else -> "Empató" } }, Alignment.Center) {
-        Text(letra.toString(), style = T.cifra((tam.value * .55f).toInt()), color = c, modifier = Modifier.clearAndSetSemantics { })
+fun Opcion(t: String, si: Boolean, bandera: String? = null, descripcion: String? = null, vivo: Boolean = false, alTocar: () -> Unit) {
+    Row(Modifier.heightIn(min = 40.dp).clip(ESQUINA).background(if (si) C.acento else Color.Transparent).border(1.dp, if (si) C.acento else C.linea, ESQUINA).tocar(Role.RadioButton, alTocar).semantics { selected = si; if (descripcion != null) contentDescription = descripcion }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (bandera != null) { Bandera(bandera, 18.dp); Spacer(Modifier.width(8.dp)) }
+        if (vivo) { Box(Modifier.size(7.dp).background(C.vivo, CircleShape)); Spacer(Modifier.width(7.dp)) }
+        Text(t, style = T.cifra(14, FontWeight.SemiBold), color = if (si) C.sobreAcento else C.tinta, maxLines = 1)
     }
 }
 
-/** El marcador, en cifras sobrias. Un pronóstico va más tenue que un resultado. */
+/** Texto que se encoge antes de cortarse: hay clubes con nombres muy largos. */
 @Composable
-fun Tablero(a: String, b: String, tam: Int, modifier: Modifier = Modifier, color: Color = C.cal) =
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(a, style = T.cifra(tam), color = color); Text("-", style = T.cifra((tam * .8f).toInt(), FontWeight.Normal), color = color.copy(alpha = color.alpha * .55f), modifier = Modifier.padding(horizontal = (tam / 4).dp)); Text(b, style = T.cifra(tam), color = color)
+fun Nombre(texto: String, estilo: TextStyle, color: Color, modifier: Modifier = Modifier, lineas: Int = 2, minimo: Int = 13, centro: Boolean = true) {
+    val t = estilo.copy(color = color, textAlign = if (centro) TextAlign.Center else TextAlign.Start)
+    @Composable fun texto(m: Modifier, max: TextUnit) = BasicText(texto, m, t, maxLines = lineas, overflow = TextOverflow.Ellipsis, autoSize = TextAutoSize.StepBased(minFontSize = minOf(minimo.toFloat(), max.value).sp, maxFontSize = max, stepSize = 1.sp))
+    // con varias líneas, la letra baja hasta que la palabra más larga quepa entera: un nombre nunca se parte por la mitad
+    if (lineas == 1) texto(modifier, estilo.fontSize) else BoxWithConstraints(modifier, if (centro) Alignment.Center else Alignment.CenterStart) {
+        val regla = rememberTextMeasurer(); val ancho = constraints.maxWidth
+        val max = remember(texto, t, ancho) { var n = estilo.fontSize.value; while (n > 9f && texto.split(' ').any { regla.measure(it, t.copy(fontSize = n.sp), softWrap = false).size.width >= ancho }) n -= 1f; n }
+        texto(if (centro) Modifier.fillMaxWidth() else Modifier, max.sp)
     }
+}
+
+/** Resultado de un partido: G, E o P. */
+@Composable
+fun Ficha(letra: Char, tam: Dp = 24.dp) {
+    val c = when (letra) { 'G' -> C.bien; 'P' -> C.mal; else -> if (C.noche) Color(0xFF4A505B) else Color(0xFF9AA1AC) }
+    Box(Modifier.size(tam).background(c, RoundedCornerShape(2.dp)).semantics { contentDescription = when (letra) { 'G' -> "Ganó"; 'P' -> "Perdió"; else -> "Empató" } }, Alignment.Center) {
+        Text(letra.toString(), style = T.cifra((tam.value * .5f).toInt(), FontWeight.Bold), color = if (letra == 'E') Color.White else sobre(c), modifier = Modifier.clearAndSetSemantics { })
+    }
+}
 
 @Composable
+fun Tablero(a: String, b: String, tam: Int, modifier: Modifier = Modifier, color: Color = C.tinta) =
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(a, style = T.cifra(tam), color = color); Box(Modifier.padding(horizontal = (tam * .28f).dp).size((tam * .22f).dp, (tam * .07f).dp.coerceAtLeast(2.dp)).background(color.copy(alpha = .5f))); Text(b, style = T.cifra(tam), color = color)
+    }
+
+/** Lo que se está jugando ahora: el minuto con un punto. */
+@Composable
+fun Ahora(minuto: String, terminado: Boolean, tam: Int = 13) = Row(verticalAlignment = Alignment.CenterVertically) {
+    if (!terminado) { Box(Modifier.size(6.dp).background(C.vivo, CircleShape)); Spacer(Modifier.width(5.dp)) }
+    Text(minuto, style = T.cifra(tam, FontWeight.Bold), color = if (terminado) C.suave else C.vivo, maxLines = 1, softWrap = false)
+}
+
+@Composable
+fun Lado(clave: String, modifier: Modifier, tam: Int = 60) {
+    val e = LocalEstado.current; val n = e.nombre(clave)
+    // en pantallas angostas o con letra grande una palabra larga se partiría: mejor más chica y entera
+    val justo = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp / it.fontScale } < 300 && n.split(' ').maxOf { it.length } > 7
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Escudo(clave, tam.dp); Spacer(Modifier.height(8.dp))
+        Nombre(n, T.cifra(20), C.tinta, Modifier.fillMaxWidth().padding(horizontal = 4.dp).heightIn(min = 26.dp), minimo = if (justo) 12 else 15)
+    }
+}
+
+/** Arriba en las pantallas que se abren encima de otra. */
+@Composable
 fun BarraArriba(titulo: String, atras: () -> Unit, acciones: @Composable RowScope.() -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        BotonIcono(com.fuchibol.app.R.drawable.ic_atras, "Volver", C.cal, atras)
-        Text(titulo, style = T.cifra(17), color = C.cal, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        BotonIcono(com.fuchibol.app.R.drawable.ic_atras, "Volver", C.tinta, atras)
+        Text(titulo, style = T.cifra(16), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 2.dp).semantics { heading() })
         acciones()
+    }
+}
+
+/** La marca: una F hecha con tres barras, las tres probabilidades de un partido. */
+@Composable
+fun Marca(tam: Dp, modifier: Modifier = Modifier) {
+    val a = C.tinta; val b = C.vivo
+    Canvas(modifier.size(tam)) {
+        val u = size.width / 20; val r = CornerRadius(u * .4f)
+        drawRoundRect(a, Offset(2.5f * u, u), Size(5f * u, 18 * u), r); drawRoundRect(a, Offset(8.5f * u, u), Size(9.5f * u, 5 * u), r); drawRoundRect(b, Offset(8.5f * u, 7.5f * u), Size(6 * u, 5 * u), r)
     }
 }
 
@@ -251,3 +300,47 @@ fun describir(e: Estado, l: String, v: String, p: DoubleArray): String = pct3(p)
 
 @Composable
 fun Modifier.tocar(rol: Role = Role.Button, alTocar: () -> Unit) = clickable(role = rol, onClick = alTocar)
+
+// ---- mientras llega, cuando falla y cuando no hay ----
+
+/** El lugar que van a ocupar las filas, mientras se calculan o se bajan. */
+@Composable
+fun Esqueleto(filas: Int = 6, modifier: Modifier = Modifier, dice: String = "Cargando") {
+    val t = rememberInfiniteTransition(label = "carga"); val a by t.animateFloat(1f, .45f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "carga")
+    Column(modifier.fillMaxWidth().padding(MARGEN, 12.dp).semantics { contentDescription = dice }.graphicsLayer { alpha = a }) {
+        repeat(filas) { i ->
+            Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(24.dp).background(C.hueco, CircleShape)); Spacer(Modifier.width(12.dp))
+                Box(Modifier.fillMaxWidth(listOf(.46f, .6f, .38f, .52f)[i % 4]).height(12.dp).background(C.hueco)); Spacer(Modifier.weight(1f)); Box(Modifier.size(44.dp, 12.dp).background(C.hueco))
+            }
+            Linea()
+        }
+    }
+}
+
+/** No hay nada que mostrar: qué pasa y qué se puede hacer. */
+@Composable
+fun Vacio(titulo: String, texto: String, accion: @Composable () -> Unit = {}) {
+    Column(Modifier.fillMaxWidth().padding(MARGEN, 36.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(titulo, style = T.cifra(24)); Text(texto, style = T.normal, color = C.suave); Spacer(Modifier.height(8.dp)); accion()
+    }
+}
+
+/** Dos barras que salen del centro: cada una mide la parte que puso ese equipo. El mayor va en negrita. */
+@Composable
+fun Enfrentado(nombre: String, a: Double, b: Double, ta: String, tb: String, mejorMenos: Boolean = false, dice: String) {
+    val cl = C.local; val cv = C.visita; val base = C.hueco; val total = a + b; val x = if (total > 0) a / total else 0.0; val y = if (total > 0) b / total else 0.0
+    val ga = if (mejorMenos) a <= b else a >= b; val gb = if (mejorMenos) b <= a else b >= a
+    Column(Modifier.padding(vertical = 7.dp).clearAndSetSemantics { contentDescription = dice }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(ta, style = T.cifra(20, if (ga) FontWeight.Bold else FontWeight.Medium), color = if (ga) C.tinta else C.suave, maxLines = 1, modifier = Modifier.width(64.dp))
+            Text(nombre, style = T.cifra(14, FontWeight.Medium), textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            Text(tb, style = T.cifra(20, if (gb) FontWeight.Bold else FontWeight.Medium), color = if (gb) C.tinta else C.suave, maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.width(64.dp))
+        }
+        Spacer(Modifier.height(4.dp))
+        Canvas(Modifier.fillMaxWidth().height(5.dp)) {
+            val h = 2.dp.toPx(); val m = size.width / 2 - h / 2; val w1 = m * x.toFloat(); val w2 = m * y.toFloat()
+            drawRect(base, Offset.Zero, Size(m, size.height)); drawRect(base, Offset(m + h, 0f), Size(m, size.height)); drawRect(cl, Offset(m - w1, 0f), Size(w1, size.height)); drawRect(cv, Offset(m + h, 0f), Size(w2, size.height))
+        }
+    }
+}

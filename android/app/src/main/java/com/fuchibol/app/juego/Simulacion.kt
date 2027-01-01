@@ -110,13 +110,38 @@ class Simulacion(val formato: Formato, val tablas: List<EtapaTabla> = formato.in
     }
 
     /** Qué tan seguido es campeón cada uno si se juega [veces] veces lo que falta desde aquí. */
-    fun favoritos(veces: Int = 1000, semilla: Int = 11, seguir: () -> Boolean = { true }): List<Pair<String, Double>> {
-        campeon?.let { return listOf(it to 1.0) }
-        val r = Random(semilla); val m = HashMap<String, Int>(); var n = 0
-        while (n < veces && seguir()) { m.merge(terminar(r).campeon!!, 1, Int::plus); n++ }
-        return m.map { (k, v) -> k to v.toDouble() / n }.sortedByDescending { it.second }
+    fun favoritos(veces: Int = 1000, semilla: Int = 11, seguir: () -> Boolean = { true }): List<Pair<String, Double>> = panorama(veces, semilla, seguir).filter { it.campeon > 0 }.map { it.clave to it.campeon }
+
+    /** Cuántos puestos de la tabla en juego dan algo y cómo se llama. Nulo si después viene otra ronda: ahí lo que cuenta es pasar. */
+    private val cupo: Tramo? by lazy { Puestos.liga(formato.codigo)?.tramos?.firstOrNull { it.directo && (it.zona == Zona.ORO || it.zona == Zona.SUBE || it.zona == Zona.SIGUE) } }
+    /** Qué significa [Porvenir.avanza] en este momento, o nulo si no hay nada que contar. */
+    val meta: String? get() = if (!enTabla || campeon != null) null else if (Puestos.copa(formato.codigo) != null || tablas.last().grupos.size > 1) "Pasa" else cupo?.texto?.removeSuffix(" League")
+
+    /** Lo que le espera a cada equipo: con qué frecuencia es campeón y con qué frecuencia alcanza la [meta]. */
+    fun panorama(veces: Int = 1000, semilla: Int = 11, seguir: () -> Boolean = { true }): List<Porvenir> {
+        campeon?.let { return listOf(Porvenir(it, 1.0, null)) }
+        val r = Random(semilla); val m = HashMap<String, Int>(); val av = HashMap<String, Int>(); var n = 0; val i = tablas.lastIndex; val conMeta = meta != null; val corte = if (meta == "Pasa") null else cupo?.hasta
+        while (n < veces && seguir()) {
+            val f = terminar(r); m.merge(f.campeon!!, 1, Int::plus); n++
+            if (conMeta) (if (corte != null) f.tablas[i].tablas(formato.orden).first().take(corte).map { it.clave } else f.rondas.firstOrNull()?.llaves.orEmpty().flatMap { listOfNotNull(it.a, it.b) } + (if (formato.codigo in DIRECTO_A_OCTAVOS) f.tablas[i].tablas(formato.orden).first().take(8).map { it.clave } else emptyList()))
+                .distinct().forEach { av.merge(it, 1, Int::plus) }
+        }
+        return (m.keys + av.keys).map { Porvenir(it, (m[it] ?: 0).toDouble() / n, if (conMeta) (av[it] ?: 0).toDouble() / n else null) }.sortedWith(compareBy({ -it.campeon }, { -(it.avanza ?: 0.0) }))
+    }
+
+    /** Cuántos puestos subió (positivo) o bajó cada equipo con la última fecha jugada en la tabla [k]. */
+    fun movimientos(k: Int): Map<String, Int> {
+        val t = tablas[k]; val u = t.fechas.indexOfLast { f -> f.isNotEmpty() && f.all { it.jugado } }; if (u < 0) return emptyMap()
+        if (t.fechas[u].none { it.origen == Origen.SIMULADO || it.origen == Origen.TUYO }) return emptyMap()
+        val antes = t.con(u, t.fechas[u].map { it.copy(gl = null, gv = null, origen = null) }).tablas(formato.orden); val ahora = t.tablas(formato.orden)
+        return antes.zip(ahora).flatMap { (x, y) -> y.mapIndexed { i, f -> f.clave to x.indexOfFirst { it.clave == f.clave } - i } }.toMap()
     }
 }
+
+/** En las copas europeas los ocho primeros esperan en octavos y no juegan el repechaje. */
+private val DIRECTO_A_OCTAVOS = setOf("UCL", "UEL", "UECL")
+
+class Porvenir(val clave: String, val campeon: Double, val avanza: Double?)
 
 /** Reparte partidos en fechas sin que nadie juegue dos veces en la misma, respetando el orden en que vienen. */
 fun enFechas(l: List<Cotejo>): List<List<Cotejo>> {

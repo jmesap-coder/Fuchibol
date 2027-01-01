@@ -6,7 +6,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -42,7 +45,7 @@ fun Alineaciones(vm: Modelo, e: Estado, p: Partido, f: Ficha) {
     if (!f.hayOnces && f.vivo.estado != "pre") { Hoja { Text("La fuente no publicó las alineaciones de este partido.", color = C.suave) }; return }
     if (!f.hayOnces) Hoja { Text("Aún no hay alineaciones", style = T.fuerte); Text("Suelen salir cerca de una hora antes del partido. Mientras tanto, estos son los que más arrancan en cada equipo.", style = T.nota, color = C.suave) }
     else Seccion("Titulares habituales que no arrancan") {
-        if (cos == null) Text("Comparando con los partidos anteriores…", color = C.suave)
+        if (cos == null) Esqueleto(2, dice = "Comparando con los partidos anteriores")
         else if (cos.fallo) { Text("No se pudieron cargar los partidos anteriores. Revisa tu conexión.", style = T.normal); Spacer(Modifier.height(12.dp)); BotonLinea("Intentar de nuevo", Modifier.fillMaxWidth()) { intento++ } }
         else for (i in 0..1) {
             if (i > 0) { Spacer(Modifier.height(10.dp)); Linea(); Spacer(Modifier.height(10.dp)) }
@@ -60,20 +63,22 @@ fun Alineaciones(vm: Modelo, e: Estado, p: Partido, f: Ficha) {
         }
     }
     Spacer(Modifier.height(8.dp))
-    Segmentos(claves.map { e.nombre(it) }, lado, Modifier.padding(16.dp, 8.dp)) { lado = it }
+    Segmentos(claves.map { e.nombre(it) }, lado, Modifier.padding(MARGEN, 16.dp, MARGEN, 12.dp)) { lado = it }
     val o = onces[lado]; val c = cs[lado]
     if (o != null) {
-        Column(Modifier.fillMaxWidth().campo().padding(vertical = 14.dp).semantics { contentDescription = "Once de ${e.nombre(claves[lado])}" }) {
-            if (o.formacion.isNotEmpty()) Text(o.formacion, style = T.cifra(14), color = C.cal.copy(alpha = .8f), modifier = Modifier.padding(start = 16.dp))
+        Column(Modifier.padding(horizontal = MARGEN).fillMaxWidth().campo().padding(vertical = 16.dp).semantics { contentDescription = "Once de ${e.nombre(claves[lado])}" }) {
+            if (o.formacion.isNotEmpty()) Text(o.formacion, style = T.cifra(22), modifier = Modifier.padding(start = 20.dp))
             for (l in o.lineas.asReversed()) Row(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
                 for (j in l) Column(Modifier.weight(1f).semantics(true) { contentDescription = "${j.numero}, ${j.nombre}" }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Escudo(claves[lado], 32.dp); Spacer(Modifier.height(3.dp)); Nombre(listOf(j.numero, j.corto).filter { it.isNotEmpty() }.joinToString(" "), T.chico, C.cal, Modifier.padding(horizontal = 2.dp).clearAndSetSemantics { }, lineas = 1, minimo = 9)
+                    val color = if (lado == 0) C.local else C.visita
+                    Box(Modifier.size(36.dp).background(color, CircleShape), Alignment.Center) { Text(j.numero, style = T.cifra(19, FontWeight.Bold), color = sobre(color), modifier = Modifier.clearAndSetSemantics { }) }
+                    Spacer(Modifier.height(4.dp)); Nombre(j.corto, T.chico, C.tinta, Modifier.padding(horizontal = 2.dp).clearAndSetSemantics { }, lineas = 1, minimo = 9)
                 }
             }
         }
         if (o.banco.isNotEmpty()) Seccion("Suplentes") { Text(o.banco.joinToString(", ") { it.nombre } + ".", style = T.normal) }
     } else if (f.hayOnces) Hoja { Text("La alineación de ${e.nombre(claves[lado])} aún no está publicada.", color = C.suave) }
-    else if (cos == null) Hoja { Text("Cargando los partidos anteriores…", color = C.suave) }
+    else if (cos == null) Esqueleto(8, dice = "Cargando los partidos anteriores")
     else if (cos.fallo) Hoja { Text("No se pudieron cargar los partidos anteriores. Revisa tu conexión.", style = T.normal); Spacer(Modifier.height(12.dp)); BotonLinea("Intentar de nuevo", Modifier.fillMaxWidth()) { intento++ } }
     else if (c == null) Hoja { Text("No hay suficientes partidos anteriores de ${e.nombre(claves[lado])}.", color = C.suave) }
     else Hoja {
@@ -85,40 +90,48 @@ fun Alineaciones(vm: Modelo, e: Estado, p: Partido, f: Ficha) {
 /** Media cancha vista desde arriba, con el arco abajo. */
 @Composable
 private fun Modifier.campo(): Modifier {
-    val a = C.cesped; val b = C.cespedClaro; val cal = C.cal.copy(alpha = .13f)
+    val a = C.hueco; val cal = C.suave.copy(alpha = .35f)
     return drawBehind {
-        drawRect(a); val f = size.height / 8; for (i in 0 until 8 step 2) drawRect(b, Offset(0f, i * f), Size(size.width, f))
+        drawRect(a)
         clipRect {
-            val g = 1.2.dp.toPx(); val t = Stroke(g); val m = 10.dp.toPx(); val cx = size.width / 2; val y = size.height - m
+            val g = 1.5.dp.toPx(); val t = Stroke(g); val m = 10.dp.toPx(); val cx = size.width / 2; val y = size.height - m
             drawRect(cal, Offset(m, -g), Size(size.width - 2 * m, y + g), style = t); drawCircle(cal, 58.dp.toPx(), Offset(cx, 0f), style = t)
             for ((w, h) in listOf(190.dp.toPx() to 74.dp.toPx(), 92.dp.toPx() to 28.dp.toPx())) drawRect(cal, Offset(cx - w / 2, y - h), Size(w, h), style = t)
         }
     }
 }
 
-/** El otro pronóstico: lo que dicen las cuotas. No toca el del modelo. */
+/**
+ * Las cuotas de las casas al lado del modelo. Se ven distintas a propósito: lo del modelo va relleno y lo de las casas, solo en contorno.
+ * No toca el pronóstico.
+ */
 @Composable
-fun SegunCuotas(e: Estado, p: Partido, f: Ficha, verOnce: () -> Unit) {
-    val q = f.cuotas; val ctx = LocalContext.current; if (q == null && !f.hayOnces) return
-    Seccion(if (q != null) "Según las cuotas" else "Alineaciones confirmadas") {
-        if (q != null) {
-            val a = q.ahora.toDoubleArray(); val n = pct3(a); val nombres = listOf(e.nombre(p.local), "Empate", e.nombre(p.visita))
-            Row(Modifier.semantics(true) { contentDescription = "Cuotas: " + describir(e, p.local, p.visita, a) }) {
-                for (i in 0..2) Column(Modifier.weight(if (i == 1) .7f else 1f), horizontalAlignment = listOf(Alignment.Start, Alignment.CenterHorizontally, Alignment.End)[i]) {
-                    Text("${n[i]}%", style = T.cifra(22), color = listOf(C.local, C.suave, C.visita)[i]); Text(if (i == 1) "Empate" else "Gana ${nombres[i]}", style = T.chico, color = C.suave, textAlign = listOf(TextAlign.Start, TextAlign.Center, TextAlign.End)[i])
-                }
-            }
-            Spacer(Modifier.height(8.dp)); BarraTres(a, 4.dp); Spacer(Modifier.height(10.dp))
-            // con alineaciones, contra lo último que se vio sin ellas; si no se vio, contra la apertura
-            val antes = if (f.hayOnces) remember(p) { Previas.de(ctx, Vivos.campana(p.local, p.visita, p.dia)) } else null
-            val base = antes ?: q.abrio
-            if (base != null) {
-                val i = (0..2).maxBy { abs(q.ahora[it] - base[it]) }; val x = (base[i] * 100).roundToInt(); val y = (q.ahora[i] * 100).roundToInt()
-                val cuando = if (antes != null) "Antes de las alineaciones" else "Al abrir las apuestas"; val quien = if (i == 1) "el empate" else "la victoria de ${nombres[i]}"
-                Text(if (abs(x - y) < 2) "$cuando daban casi lo mismo." else "$cuando, $quien tenía $x%. ${if (y > x) "Subió" else "Bajó"} a $y%.", style = T.fuerte); Spacer(Modifier.height(6.dp))
-            }
-            Text("Sale de las cuotas de ${q.casa}, sin el margen de la casa. Es aparte del modelo, que no usa las alineaciones.", style = T.nota, color = C.suave)
+fun ModeloYCuotas(e: Estado, p: Partido, f: Ficha, modelo: DoubleArray, verOnce: () -> Unit) {
+    val q = f.cuotas ?: return; val ctx = LocalContext.current; val nombres = listOf("Gana ${e.nombre(p.local)}", "Empate", "Gana ${e.nombre(p.visita)}"); val a = q.ahora.toDoubleArray(); val n = pct3(modelo); val m = pct3(a)
+    Seccion("El modelo y las casas") {
+        Row(Modifier.padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(18.dp, 9.dp).background(C.tinta)); Spacer(Modifier.width(6.dp)); Text("Modelo de Fuchibol", style = T.chico); Spacer(Modifier.width(18.dp))
+            Box(Modifier.size(18.dp, 9.dp).border(1.5.dp, C.suave)); Spacer(Modifier.width(6.dp)); Text(q.casa, style = T.chico, color = C.suave)
         }
+        val colores = listOf(C.local, C.empate, C.visita)
+        for (i in 0..2) Column(Modifier.padding(vertical = 10.dp).clearAndSetSemantics { contentDescription = "${nombres[i]}: el modelo dice ${n[i]} por ciento y las cuotas ${m[i]} por ciento" }) {
+            Row(verticalAlignment = Alignment.Bottom) { Text(nombres[i], style = T.medio, modifier = Modifier.weight(1f).padding(bottom = 3.dp)); val d = n[i] - m[i]; Text(if (d == 0) "igual" else "${if (d > 0) "+" else "−"}${abs(d)} ${if (abs(d) == 1) "punto" else "puntos"}", style = T.chico, color = C.suave, modifier = Modifier.padding(bottom = 3.dp)) }
+            for ((k, v) in listOf(modelo[i], a[i]).withIndex()) Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { Box(Modifier.fillMaxWidth(v.toFloat().coerceIn(.01f, 1f)).height(14.dp).then(if (k == 0) Modifier.background(colores[i]) else Modifier.border(1.5.dp, C.suave))) }
+                Text("${v0(k, n[i], m[i])}%", style = T.cifra(20, if (k == 0) FontWeight.Bold else FontWeight.Medium), color = if (k == 0) C.tinta else C.suave, textAlign = TextAlign.End, modifier = Modifier.width(52.dp))
+            }
+        }
+    }
+    // con alineaciones, contra lo último que se vio sin ellas; si no se vio, contra la apertura
+    val antes = if (f.hayOnces) remember(p) { Previas.de(ctx, Vivos.campana(p.local, p.visita, p.dia)) } else null; val base = antes ?: q.abrio
+    Hoja {
+        if (base != null) {
+            val i = (0..2).maxBy { abs(q.ahora[it] - base[it]) }; val x = (base[i] * 100).roundToInt(); val y = (q.ahora[i] * 100).roundToInt()
+            val cuando = if (antes != null) "Antes de las alineaciones" else "Al abrir las apuestas"; val quien = if (i == 1) "el empate" else "la victoria de ${e.nombre(if (i == 0) p.local else p.visita)}"
+            Text(if (abs(x - y) < 2) "$cuando daban casi lo mismo." else "$cuando, $quien tenía $x%. ${if (y > x) "Subió" else "Bajó"} a $y%.", style = T.fuerte); Spacer(Modifier.height(6.dp))
+        }
+        Text("Lo de ${q.casa} sale de sus cuotas, sin el margen de la casa. El modelo no las usa para calcular, ni tampoco las alineaciones. Fuchibol no es una app de apuestas: están aquí solo para comparar.", style = T.nota, color = C.suave)
         if (f.hayOnces) { Spacer(Modifier.height(12.dp)); BotonLinea("Ver quién falta en cada once", Modifier.fillMaxWidth(), alTocar = verOnce) }
     }
 }
+private fun v0(k: Int, a: Int, b: Int) = if (k == 0) a else b

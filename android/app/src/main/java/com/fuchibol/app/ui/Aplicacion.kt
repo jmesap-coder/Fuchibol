@@ -11,8 +11,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -21,14 +25,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.fuchibol.app.R
 
-private val TABS = listOf(Triple("Partidos", R.drawable.ic_partidos, R.drawable.ic_partidos_llena), Triple("Pronósticos", R.drawable.ic_predecir, R.drawable.ic_predecir_llena), Triple("Competiciones", R.drawable.ic_copa, R.drawable.ic_copa_llena))
+private class Destacada(val i: Int, val nombre: String, val icono: Int, val lleno: Int)
+private val TABS = listOf(Destacada(0, "Partidos", R.drawable.ic_partidos, R.drawable.ic_partidos_llena), Destacada(2, "Competiciones", R.drawable.ic_copa, R.drawable.ic_copa_llena),
+    Destacada(1, "Simulador", R.drawable.ic_simulador, R.drawable.ic_simulador_llena), Destacada(3, "Tú", R.drawable.ic_persona, R.drawable.ic_persona_llena))
 
 @Composable
 fun Aplicacion(vm: Modelo) {
     val estado by vm.repo.estado.collectAsStateWithLifecycle(); val fallo by vm.fallo.collectAsStateWithLifecycle()
     val e = estado
     if (e == null) {
-        Box(Modifier.fillMaxSize().cancha(), Alignment.Center) { if (fallo) Text("No se pudieron abrir los datos. Reinstala la app.", color = C.cal, modifier = Modifier.padding(32.dp)) }
+        Column(Modifier.fillMaxSize().background(C.fondo).statusBarsPadding()) {
+            Row(Modifier.padding(start = MARGEN).heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically) { Marca(22.dp); Spacer(Modifier.width(8.dp)); Text("Fuchibol", style = T.cifra(26)) }
+            if (fallo) Vacio("No se pudieron abrir los datos", "Algún archivo de la app está dañado. Reinstálala para arreglarlo.") else Esqueleto(8)
+        }
         return
     }
     val enOnboarding = vm.rutas.lastOrNull() == Ruta.Onboarding
@@ -49,14 +58,14 @@ fun Aplicacion(vm: Modelo) {
                     null -> Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) {
                             guardado.SaveableStateProvider("tab${vm.pestana}") {
-                                when (vm.pestana) { 0 -> Partidos(vm); 1 -> Pronosticos(vm); else -> Tablas(vm) }
+                                when (vm.pestana) { 0 -> Partidos(vm); 1 -> Simulador(vm); 2 -> Tablas(vm); else -> Tu(vm) }
                             }
                         }
                         BarraAbajo(vm)
                     }
                     is Ruta.Partido -> PantallaPartido(vm, r.c)
                     is Ruta.Equipo -> PantallaEquipo(vm, r.clave)
-                    is Ruta.Jugar -> Jugar(vm, r.c)
+                    is Ruta.Jugar -> Jugar(vm, r.c, r.arranque)
                     is Ruta.Elegir -> Elegir(vm, r.lado)
                     Ruta.ElegirTorneo -> ElegirTorneo(vm)
                     Ruta.BuscarTabla -> BuscarTabla(vm)
@@ -73,23 +82,22 @@ private fun BarraAbajo(vm: Modelo) {
     Column(Modifier.background(C.hoja)) {
         Linea()
         Row(Modifier.fillMaxWidth().navigationBarsPadding().height(60.dp)) {
-            TABS.forEachIndexed { i, (n, ic, lleno) ->
-                val si = i == vm.pestana; val c = if (si) C.local else C.suave
-                Column(Modifier.weight(1f).fillMaxHeight().selectable(si, role = Role.Tab) { vm.pestana = i }, Arrangement.Center, Alignment.CenterHorizontally) {
-                    Icono(if (si) lleno else ic, null, color = c); Spacer(Modifier.height(2.dp)); Text(n, style = T.cifra(12, if (si) FontWeight.Bold else FontWeight.SemiBold), color = c)
+            for (t in TABS) {
+                val si = t.i == vm.pestana; val c = if (si) C.tinta else C.suave
+                Column(Modifier.weight(1f).fillMaxHeight().drawBehind { if (si) drawRect(c, Offset(size.width * .28f, 0f), Size(size.width * .44f, 3.dp.toPx())) }.selectable(si, role = Role.Tab) { vm.pestana = t.i }, Arrangement.Center, Alignment.CenterHorizontally) {
+                    Icono(if (si) t.lleno else t.icono, null, color = c); Spacer(Modifier.height(3.dp)); Nombre(t.nombre, T.cifra(11, if (si) FontWeight.Bold else FontWeight.Medium), c, Modifier.padding(horizontal = 2.dp), lineas = 1, minimo = 7)
                 }
             }
         }
     }
 }
 
-/** Franja superior de las pestañas. */
+/** Título grande de las pestañas. */
 @Composable
-fun Cabecera(titulo: String, vm: Modelo, extra: @Composable ColumnScope.() -> Unit = {}) {
-    Column(Modifier.fillMaxWidth().cancha().statusBarsPadding()) {
-        Row(Modifier.padding(start = 16.dp, end = 4.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(titulo, style = T.titulo, color = C.cal, modifier = Modifier.weight(1f))
-            BotonIcono(R.drawable.ic_ajustes, "Ajustes", C.cal) { vm.ir(Ruta.Ajustes) }
+fun Cabecera(titulo: String, acciones: @Composable RowScope.() -> Unit = {}, extra: @Composable ColumnScope.() -> Unit = {}) {
+    Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+        Row(Modifier.padding(start = MARGEN, end = 4.dp).heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(titulo, style = T.cifra(26), modifier = Modifier.weight(1f).semantics { heading() }); acciones()
         }
         extra()
     }

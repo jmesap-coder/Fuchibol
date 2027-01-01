@@ -15,8 +15,8 @@ import java.time.LocalDate
 sealed interface Ruta {
     data class Partido(val c: Cruce) : Ruta
     data class Equipo(val clave: String) : Ruta
-    data class Jugar(val c: Cruce) : Ruta
-    /** lado: 0 local, 1 visitante, 2 favorito, 100+i puesto i del torneo propio */
+    data class Jugar(val c: Cruce, val arranque: Arranque = Arranque()) : Ruta
+    /** lado: 0 local, 1 visitante, 2 favorito, 3 buscar un equipo para ver su ficha, 100+i puesto i del torneo propio */
     data class Elegir(val lado: Int) : Ruta
     data object BuscarTabla : Ruta
     data object ElegirTorneo : Ruta
@@ -26,11 +26,12 @@ sealed interface Ruta {
 }
 
 /** Filtro de la lista de Partidos para el día elegido. "Con campana" son solo campanas explícitas. */
-enum class FiltroPartidos { TODOS, MIOS, CAMPANA }
+enum class FiltroPartidos { TODOS, VIVO, MIOS, CAMPANA }
 
 class Modelo(a: Application) : AndroidViewModel(a) {
     val repo = (a as App).repo
     val fallo = MutableStateFlow(false)
+    /** 0 Partidos, 1 Simulador, 2 Competiciones, 3 Tú. */
     var pestana by mutableIntStateOf(0)
     val rutas = mutableStateListOf<Ruta>()
 
@@ -50,10 +51,14 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     // Tablas
     var liga by mutableStateOf("E0")
     var vista by mutableIntStateOf(0)
+    /** La tabla con ganados, empatados, perdidos y goles, en lugar de la resumida con la forma. */
+    var tablaCompleta by mutableStateOf(false)
     /** Edición elegida de una copa: código y año. */
     var edicion by mutableStateOf<Pair<String, Int>?>(null)
-    /** Pronósticos: 0 partido, 1 torneo, 2 mis marcadores, 3 aciertos. */
+    /** Simulador: 0 partido, 1 torneo. */
     var vistaPron by mutableIntStateOf(0)
+    /** Tú: 0 marcadores, 1 aciertos, 2 equipos. */
+    var vistaTu by mutableIntStateOf(0)
     var mios by mutableStateOf(false)
     var mes by mutableStateOf<java.time.YearMonth?>(null)
     var todosLosMeses by mutableStateOf(false)

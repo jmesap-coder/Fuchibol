@@ -256,7 +256,7 @@ class Seguimiento : Service() {
         return PendingIntent.getActivity(this, x?.id?.hashCode() ?: 0, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    private fun base(canal: String, x: EnVivo?) = NotificationCompat.Builder(this, canal).setSmallIcon(R.drawable.ic_banderin).setColor(VERDE).setContentIntent(abrir(x))
+    private fun base(canal: String, x: EnVivo?) = NotificationCompat.Builder(this, canal).setSmallIcon(R.drawable.ic_banderin).setColor(BERMELLON).setContentIntent(abrir(x))
     private fun espera() = base(App.CANAL_SEGUIMIENTO, null).setOngoing(true).setSilent(true).setShowWhen(false).setContentTitle("Siguiendo tus partidos").setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).build()
 
     /** Cada partido tiene su propio bloque: el marcador, que se va actualizando, y debajo los avisos de ese partido. */
@@ -327,5 +327,5 @@ class Seguimiento : Service() {
             .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_EVENT).setOnlyAlertOnce(true).setAutoCancel(true).build())
     }
 
-    private companion object { const val FIJA = 1; const val MARCADOR = 2; const val CABEZA = 3; const val VERDE = 0xFF2F7D57.toInt() }
+    private companion object { const val FIJA = 1; const val MARCADOR = 2; const val CABEZA = 3; const val BERMELLON = 0xFFD5320F.toInt() }
 }

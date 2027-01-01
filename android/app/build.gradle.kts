@@ -17,11 +17,11 @@ android {
     namespace = "com.fuchibol.app"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.fuchibol.app"
+        applicationId = "com.fuchibol.app.nuevo"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "2.6"
+        versionCode = 2
+        versionName = "3.1 (intento)"
     }
     signingConfigs {
         if (firma.containsKey("almacen")) create("propia") {

@@ -54,9 +54,9 @@ fun cargarFicha(p: Partido?, activo: Boolean, intento: Int): Pair<Carga, Ficha?>
 @Composable
 fun SinFicha(c: Carga, reintentar: () -> Unit) = Hoja {
     when (c) {
-        Carga.TRAYENDO -> Text("Cargando el partido…", color = C.suave)
-        Carga.SIN_RED -> { Text("No se pudo cargar el partido. Revisa tu conexión.", style = T.normal); Spacer(Modifier.height(12.dp)); BotonLinea("Intentar de nuevo", Modifier.fillMaxWidth(), R.drawable.ic_refrescar, alTocar = reintentar) }
-        else -> Text("No hay jugadas ni estadísticas de este partido.", color = C.suave)
+        Carga.TRAYENDO -> Esqueleto(5, dice = "Cargando el partido")
+        Carga.SIN_RED -> { Text("No se pudo cargar el partido", style = T.cifra(24)); Text("Revisa tu conexión. Lo demás de esta pantalla no la necesita.", color = C.suave); Spacer(Modifier.height(12.dp)); BotonLinea("Intentar de nuevo", Modifier.fillMaxWidth(), R.drawable.ic_refrescar, alTocar = reintentar) }
+        else -> { Text("Sin datos de este partido", style = T.cifra(24)); Text("La fuente no publicó jugadas ni estadísticas.", color = C.suave) }
     }
 }
 
@@ -71,9 +71,7 @@ fun LoImportante(e: Estado, p: Partido, f: Ficha) {
 @Composable
 private fun Relato(e: Estado, p: Partido, l: List<Jugada>, enJuego: Boolean) {
     Seccion("Lo más importante", if (enJuego && l.isNotEmpty()) "Más reciente primero" else null) {
-        Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
-            Text(e.nombre(p.local), style = T.chico, color = C.local, modifier = Modifier.weight(1f)); Text(e.nombre(p.visita), style = T.chico, color = C.visita, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
-        }
+        Bandos(p.local, p.visita)
         Spacer(Modifier.height(6.dp))
         if (l.none { it.clave != Clave.CORTE }) { Text(if (enJuego) "Sin jugadas destacadas por ahora." else "La fuente no publicó las jugadas de este partido.", color = C.suave, modifier = Modifier.padding(vertical = 8.dp)); return@Seccion }
         for (j in l) if (j.clave == Clave.CORTE) Corte(j) else Renglon(e, p, j)
@@ -91,8 +89,8 @@ private fun Renglon(e: Estado, p: Partido, j: Jugada) {
     val club = when (j.lado) { 0 -> e.nombre(p.local); 1 -> e.nombre(p.visita); else -> "" }
     val (titulo, nota) = contar(j); val gol = j.clave == Clave.GOL || j.clave == Clave.GOL_PENAL || j.clave == Clave.AUTOGOL
     val dicho = listOf(j.minuto, club, when (j.clave) { Clave.AMARILLA -> "tarjeta amarilla"; Clave.ROJA -> "tarjeta roja"; Clave.GOL -> "gol"; else -> "" }, titulo, nota, if (gol) j.van?.let { "van ${it.first} a ${it.second}" }.orEmpty() else "").filter { it.isNotBlank() }.joinToString(", ")
-    val fondo = if (gol) C.fondo else Color.Transparent
-    Row(Modifier.fillMaxWidth().padding(vertical = 1.dp).background(fondo, RoundedCornerShape(4.dp)).padding(vertical = if (gol) 8.dp else 6.dp).clearAndSetSemantics { contentDescription = dicho }, verticalAlignment = Alignment.CenterVertically) {
+    val fondo = if (gol) C.hueco else Color.Transparent
+    Row(Modifier.fillMaxWidth().padding(vertical = 1.dp).background(fondo, RoundedCornerShape(0.dp)).padding(vertical = if (gol) 9.dp else 6.dp).clearAndSetSemantics { contentDescription = dicho }, verticalAlignment = Alignment.CenterVertically) {
         @Composable fun lado(i: Int) = Row(Modifier.weight(1f).padding(horizontal = 6.dp), if (i == 0) Arrangement.End else Arrangement.Start, Alignment.CenterVertically) {
             if (j.lado != i && !(j.lado < 0 && i == 1)) return@Row
             val texto: @Composable RowScope.() -> Unit = {
@@ -101,14 +99,14 @@ private fun Renglon(e: Estado, p: Partido, j: Jugada) {
                     Text(titulo, style = if (gol) T.fuerte else T.medio, textAlign = al); if (nota.isNotEmpty()) Text(nota, style = T.chico, color = C.suave, textAlign = al)
                 }
             }
-            if (i == 0) { if (gol) Van(j); texto(); Spacer(Modifier.width(8.dp)); Marca(j) } else { Marca(j); Spacer(Modifier.width(8.dp)); texto(); if (gol) Van(j) }
+            if (i == 0) { texto(); Spacer(Modifier.width(8.dp)); Marca(j) } else { Marca(j); Spacer(Modifier.width(8.dp)); texto() }
         }
-        lado(0); Text(j.minuto, style = T.cifra(14), color = if (gol) C.tinta else C.suave, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.width(50.dp)); lado(1)
+        lado(0); Column(Modifier.width(50.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text(j.minuto, style = T.cifra(if (j.minuto.length > 5) 12 else 14), color = C.suave, maxLines = 1, softWrap = false); if (gol) Van(j) }; lado(1)
     }
 }
 
 @Composable
-private fun Van(j: Jugada) = Text(j.van?.let { "${it.first}-${it.second}" }.orEmpty(), style = T.cifra(16), maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 6.dp))
+private fun Van(j: Jugada) = Text(j.van?.let { "${it.first}-${it.second}" }.orEmpty(), style = T.cifra(22), maxLines = 1, softWrap = false)
 
 /** Título y nota de una jugada, tal como se leen. */
 fun contar(j: Jugada): Pair<String, String> {
@@ -141,7 +139,7 @@ private fun Marca(j: Jugada) = Box(Modifier.width(22.dp), Alignment.Center) {
 private fun Tanda(e: Estado, p: Partido, t: Pair<List<Cobro>, List<Cobro>>) = Seccion("Penales", "${t.first.count { it.entro }}-${t.second.count { it.entro }}") {
     for ((n, l) in listOf(e.nombre(p.local) to t.first, e.nombre(p.visita) to t.second)) {
         Text(n, style = T.fuerte); Spacer(Modifier.height(4.dp))
-        for ((i, x) in l.withIndex()) Row(Modifier.padding(vertical = 2.dp).semantics(true) { }) { Text("${i + 1}", style = T.cifra(13), color = C.suave, modifier = Modifier.width(24.dp)); Text(x.jugador, modifier = Modifier.weight(1f)); Text(if (x.entro) "Gol" else "Falló", style = T.fuerte, color = if (x.entro) C.local else C.mal) }
+        for ((i, x) in l.withIndex()) Row(Modifier.padding(vertical = 2.dp).semantics(true) { }) { Text("${i + 1}", style = T.cifra(13), color = C.suave, modifier = Modifier.width(24.dp)); Text(x.jugador, modifier = Modifier.weight(1f)); Text(if (x.entro) "Gol" else "Falló", style = T.fuerte, color = if (x.entro) C.bien else C.mal) }
         Spacer(Modifier.height(10.dp))
     }
 }
@@ -151,28 +149,14 @@ fun Estadisticas(e: Estado, p: Partido, f: Ficha) {
     if (f.datos.isEmpty()) { Hoja { Text(if (f.vivo.terminado) "La fuente no publicó estadísticas de este partido." else "Las estadísticas aparecen unos minutos después de empezar.", color = C.suave) }; return }
     f.datos.groupBy { it.grupo }.entries.forEachIndexed { i, (g, l) ->
         Seccion(g) {
-            if (i == 0) { Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) { Text(e.nombre(p.local), style = T.chico, color = C.local, modifier = Modifier.weight(1f)); Text(e.nombre(p.visita), style = T.chico, color = C.visita, textAlign = TextAlign.End, modifier = Modifier.weight(1f)) }; Spacer(Modifier.height(4.dp)) }
+            if (i == 0) { Bandos(p.local, p.visita); Spacer(Modifier.height(6.dp)) }
             for (d in l) Comparado(e, p, d)
         }
     }
 }
 
-/** Dos barras que salen del centro: cada una mide la parte que puso ese equipo. */
 @Composable
 private fun Comparado(e: Estado, p: Partido, d: Dato) {
     fun t(x: Double) = "${x.roundToInt()}" + if (d.porcentaje) "%" else ""
-    val cl = C.local; val cv = C.visita; val base = C.linea; val total = d.local + d.visita; val a = if (total > 0) d.local / total else 0.0; val b = if (total > 0) d.visita / total else 0.0
-    Column(Modifier.padding(vertical = 7.dp).clearAndSetSemantics { contentDescription = "${d.nombre}: ${e.nombre(p.local)} ${t(d.local)}, ${e.nombre(p.visita)} ${t(d.visita)}" }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t(d.local), style = T.cifra(18, if (d.local >= d.visita) FontWeight.SemiBold else FontWeight.Normal), color = if (d.local >= d.visita) C.tinta else C.suave, modifier = Modifier.width(64.dp))
-            Text(d.nombre, style = T.medio, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-            Text(t(d.visita), style = T.cifra(18, if (d.visita >= d.local) FontWeight.SemiBold else FontWeight.Normal), color = if (d.visita >= d.local) C.tinta else C.suave, textAlign = TextAlign.End, modifier = Modifier.width(64.dp))
-        }
-        Spacer(Modifier.height(4.dp))
-        Canvas(Modifier.fillMaxWidth().height(5.dp)) {
-            val h = 2.dp.toPx(); val m = size.width / 2 - h / 2; val w1 = m * a.toFloat(); val w2 = m * b.toFloat()
-            drawRect(base, Offset.Zero, Size(m, size.height)); drawRect(base, Offset(m + h, 0f), Size(m, size.height))
-            drawRect(cl, Offset(m - w1, 0f), Size(w1, size.height)); drawRect(cv, Offset(m + h, 0f), Size(w2, size.height))
-        }
-    }
+    Enfrentado(d.nombre, d.local, d.visita, t(d.local), t(d.visita), dice = "${d.nombre}: ${e.nombre(p.local)} ${t(d.local)}, ${e.nombre(p.visita)} ${t(d.visita)}")
 }

@@ -13,6 +13,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import com.fuchibol.app.ui.*
 import kotlinx.coroutines.launch
@@ -27,6 +28,9 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) abrirPartido(intent)
         setContent {
             val tema by vm.repo.gustos.tema.collectAsStateWithLifecycle()
+            val noche = esNoche(tema)
+            // los íconos de la barra de estado siguen el tema elegido en la app, no el del teléfono
+            LaunchedEffect(noche) { val b = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { noche }; enableEdgeToEdge(b, b) }
             Tema(tema) { Aplicacion(vm) }
         }
     }

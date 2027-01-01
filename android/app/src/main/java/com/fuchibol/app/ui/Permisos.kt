@@ -69,7 +69,7 @@ object NotificacionPrueba {
     /** Ni FIJA, ni MARCADOR, ni CABEZA, ni los tags `partido/...` de los avisos en vivo. */
     const val ETIQUETA = "prueba"
     const val ID = 9001
-    private const val VERDE = 0xFF2F7D57.toInt()
+    private const val BERMELLON = 0xFFD5320F.toInt()
 
     /** Devuelve si se pudo publicar. Sin permiso no hace nada y no lanza. */
     @SuppressLint("MissingPermission")
@@ -83,7 +83,7 @@ object NotificacionPrueba {
             )
             val n = NotificationCompat.Builder(c, App.CANAL)
                 .setSmallIcon(R.drawable.ic_banderin)
-                .setColor(VERDE)
+                .setColor(BERMELLON)
                 .setContentTitle("Prueba: así se verán los avisos de tus equipos")
                 .setContentText("Goles, penaltis, rojas, inicio y final, y el pronóstico del día.")
                 .setStyle(NotificationCompat.BigTextStyle().bigText("Así se verán los avisos de tus equipos: goles, penaltis, tarjetas rojas, inicio y final, y el pronóstico del día."))

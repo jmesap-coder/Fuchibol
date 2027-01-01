@@ -271,9 +271,8 @@ class QaUi2Test {
         m.elegirDia(d1)
         montar(m)
 
-        // La etiqueta "d MMM" de cada día de la tira es única y el día siguiente está a la vista.
-        val etiqueta = d2.format(DateTimeFormatter.ofPattern("d MMM", Locale("es", "CO"))).replace(".", "")
-        regla.onNodeWithText(etiqueta).performClick(); asentar()
+        // Cada día de la tira se anuncia con su fecha completa y el día siguiente está a la vista.
+        regla.onNodeWithContentDescription(fechaCabecera(hoy, d2)).performClick(); asentar()
         assertEquals("Tocar un día de la tira cambia la fecha", d2, m.dia)
         assertEquals("El día tocado en la tira se persiste", d2, app.repo.gustos.diaGuardado())
         assertTrue(existeDesc("Fecha seleccionada: ${fechaCabecera(hoy, d2)}. Abrir calendario"))
