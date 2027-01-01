@@ -4,17 +4,22 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.random.Random
 
 /** Descarga las fuentes públicas directamente desde el teléfono. No hay servidor propio ni claves. */
-class Fuentes(private val carpeta: File) {
-    class Fuente(val archivo: String, val url: String, val div: String? = null)
-    /** [caidas]: sitios de los que no llegó ni un archivo, por su nombre corto. */
-    class Resumen(val cambios: Int, val bien: Int, val total: Int, val caidas: Set<String>)
+class Fuentes(private val carpeta: File, private val esperar: suspend (Long) -> Unit = { delay(it) }) {
+    class Fuente(val archivo: String, val url: String, val div: String? = null) { val sitio = Sitio.de(url) }
+    class Resumen(val pasos: Map<Fuente, Paso>) {
+        val cambios = pasos.values.count { it == Paso.NUEVO }; val bien = pasos.values.count { it.llego }; val total = pasos.size
+    }
 
     fun lista(hoy: LocalDate): List<Fuente> {
         val a = if (hoy.monthValue >= 7) hoy.year else hoy.year - 1
@@ -66,17 +71,58 @@ class Fuentes(private val carpeta: File) {
         return out
     }
 
-    /** Pide solo lo que cambió desde la última vez. Si una fuente falla, se conserva lo que ya había. */
-    suspend fun bajar(hoy: LocalDate): Resumen = coroutineScope {
-        carpeta.mkdirs(); carpeta.listFiles().orEmpty().filter { it.name.startsWith("hora_") || it.name.startsWith("liga_") }.forEach { it.delete() }; val cupo = Semaphore(5); val l = lista(hoy)
-        val r = l.map { f -> async(Dispatchers.IO) { cupo.withPermit { runCatching { pedir(f) }.getOrDefault(-1).let { r -> if (r != 200 && r != 304 && "//football-data" in f.url) runCatching { pedir(Fuente(f.archivo, f.url.replace("//football-data", "//www.football-data"), f.div)) }.getOrDefault(-1) else r } } } }.awaitAll()
-        Resumen(r.count { it == 200 }, r.count { it == 200 || it == 304 }, l.size,
-            l.indices.groupBy { SITIOS[URL(l[it].url).host] }.filter { (k, v) -> k != null && v.none { r[it] == 200 || r[it] == 304 } }.keys.filterNotNull().toSet())
+    /** Cómo quedó cada fuente la última vez. */
+    fun salud(): Map<Sitio, Salud> = Salud.leer(carpeta)
+
+    /** Pide solo lo que cambió desde la última vez. Si una fuente falla, se conserva lo que ya había. Con [soloFallidos], nada más lo que no llegó. */
+    suspend fun bajar(hoy: LocalDate, soloFallidos: Boolean = false): Resumen {
+        carpeta.mkdirs(); carpeta.listFiles().orEmpty().filter { it.name.startsWith("hora_") || it.name.startsWith("liga_") }.forEach { it.delete() }
+        val antes = salud(); val faltan = antes.values.flatMap { s -> s.fallas.filter { it.value.pasajero }.keys }.toSet()
+        return bajar(lista(hoy).filter { !soloFallidos || it.archivo in faltan }, !soloFallidos)
     }
 
-    private fun pedir(f: Fuente): Int {
-        val destino = File(carpeta, f.archivo); val marca = File(carpeta, f.archivo + ".marca")
-        val c = URL(f.url).openConnection() as HttpURLConnection
+    suspend fun bajar(l: List<Fuente>, completo: Boolean = true): Resumen = coroutineScope {
+        carpeta.mkdirs(); val cupo = Semaphore(5); val cortes = ConcurrentHashMap<String, Corte>()
+        val r = Resumen(l.map { f -> async(Dispatchers.IO) { f to cupo.withPermit { insistir(f, cortes) } } }.awaitAll().toMap())
+        // sin nada de internet no se sabe cómo están las fuentes: queda lo último que se supo
+        if (r.bien > 0) {
+            val ahora = System.currentTimeMillis(); val s = salud().toMutableMap()
+            for ((o, x) in r.pasos.entries.groupBy { it.key.sitio }) s[o] = (s[o] ?: Salud.NUEVA).con(x.associate { it.key.archivo to it.value }, ahora, completo)
+            Salud.guardar(carpeta, s)
+        }
+        r
+    }
+
+    /** Un sitio que falla varias veces seguidas sin haber respondido nunca se deja de consultar por esta vez, en lugar de esperar archivo por archivo. */
+    private class Corte { private val seguidas = AtomicInteger(); val abierto get() = seguidas.get() >= 4; fun anotar(respondio: Boolean) { if (respondio) seguidas.set(-1000) else seguidas.incrementAndGet() } }
+
+    private suspend fun insistir(f: Fuente, cortes: ConcurrentHashMap<String, Corte>): Paso {
+        val p = insistir(f, f.url, cortes)
+        // el mismo sitio contesta a veces con www y a veces sin él
+        return if (p.llego || p == Paso.CAMBIO || p == Paso.RECORTADO || "//football-data" !in f.url) p else insistir(f, f.url.replace("//football-data", "//www.football-data"), cortes).let { q -> if (q == Paso.OMITIDO) p else q }
+    }
+
+    /** Hasta tres intentos, cada vez más espaciados, y solo cuando el problema puede ser pasajero. */
+    private suspend fun insistir(f: Fuente, url: String, cortes: ConcurrentHashMap<String, Corte>): Paso {
+        val corte = cortes.getOrPut(URL(url).authority) { Corte() }
+        for (vez in 0..2) {
+            if (corte.abierto) return if (vez == 0) Paso.OMITIDO else Paso.SIN_RESPUESTA
+            val r = try { pedir(f, url) } catch (e: IOException) { Respuesta(Paso.SIN_RESPUESTA, reintentar = true) } catch (e: RuntimeException) { Respuesta(Paso.CAMBIO) }
+            corte.anotar(r.paso != Paso.SIN_RESPUESTA)
+            if (!r.reintentar || vez == 2) return r.paso
+            val pausa = r.pausa ?: ((if (vez == 0) 1_000L else 4_000L) + Random.nextLong(500))
+            if (pausa > 20_000) return r.paso
+            esperar(pausa)
+        }
+        return Paso.SIN_RESPUESTA
+    }
+
+    /** [pausa]: lo que pidió esperar el propio sitio, en milisegundos. */
+    private class Respuesta(val paso: Paso, val reintentar: Boolean = false, val pausa: Long? = null)
+
+    private fun pedir(f: Fuente, url: String): Respuesta {
+        val destino = File(carpeta, f.archivo); val marca = File(carpeta, f.archivo + ".marca"); val tmp = File(carpeta, f.archivo + ".tmp")
+        val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.setRequestProperty("User-Agent", AGENTE); c.connectTimeout = 12000; c.readTimeout = 30000
             if (destino.exists() && marca.exists()) marca.readLines().let { m ->
@@ -84,22 +130,24 @@ class Fuentes(private val carpeta: File) {
                 m.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let { c.setRequestProperty("If-Modified-Since", it) }
             }
             val codigo = c.responseCode
-            if (codigo == 200) {
-                val tmp = File(carpeta, f.archivo + ".tmp")
-                c.inputStream.use { i -> tmp.outputStream().use { i.copyTo(it) } }
-                val inicio = tmp.inputStream().use { i -> ByteArray(200).let { b -> String(b, 0, maxOf(0, i.read(b)), Charsets.ISO_8859_1) } }
-                // un portal cautivo o una página de error no debe reemplazar datos buenos
-                if ("<html" in inicio.lowercase() || "<!doctype" in inicio.lowercase()) { tmp.delete(); return -1 }
-                if (f.archivo.startsWith("copa_")) tmp.writeText(Lector.resumirCopa(tmp.readText()))
-                if (f.archivo.startsWith("ligas_")) tmp.writeText(Lector.resumirLiga(tmp.readText()))
-                // hay fuentes que no avisan si algo cambió: si llegó lo mismo, no hay nada que rehacer
-                if (destino.exists() && destino.length() == tmp.length() && destino.readBytes().contentEquals(tmp.readBytes())) { tmp.delete(); destino.setLastModified(System.currentTimeMillis()); return 304 }
-                if (!tmp.renameTo(destino)) return -1
-                marca.writeText("${c.getHeaderField("ETag").orEmpty()}\n${c.getHeaderField("Last-Modified").orEmpty()}")
-            }
-            if (codigo == 304) destino.setLastModified(System.currentTimeMillis())
-            return codigo
-        } finally { c.disconnect() }
+            if (codigo == 304) { destino.setLastModified(System.currentTimeMillis()); return Respuesta(Paso.IGUAL) }
+            if (codigo == 404 || codigo == 410) return Respuesta(Paso.NO_HAY)
+            if (codigo != 200) return Respuesta(Paso.SIN_RESPUESTA, codigo == 408 || codigo == 429 || codigo >= 500, c.getHeaderField("Retry-After")?.trim()?.toLongOrNull()?.let { it * 1000 })
+            c.inputStream.use { i -> tmp.outputStream().use { i.copyTo(it) } }
+            val inicio = tmp.inputStream().use { i -> ByteArray(200).let { b -> String(b, 0, maxOf(0, i.read(b)), Charsets.ISO_8859_1) } }.lowercase()
+            // un portal cautivo o una página de error no debe reemplazar datos buenos
+            if ("<html" in inicio || "<!doctype" in inicio) return Respuesta(Paso.SIN_RESPUESTA)
+            val texto = tmp.readText()
+            if (!Control.legible(f.archivo, texto)) return Respuesta(Paso.CAMBIO)
+            if (f.archivo.startsWith("copa_")) tmp.writeText(Lector.resumirCopa(texto))
+            if (f.archivo.startsWith("ligas_")) tmp.writeText(Lector.resumirLiga(texto))
+            // hay fuentes que no avisan si algo cambió: si llegó lo mismo, no hay nada que rehacer
+            if (destino.exists() && destino.length() == tmp.length() && destino.readBytes().contentEquals(tmp.readBytes())) { destino.setLastModified(System.currentTimeMillis()); return Respuesta(Paso.IGUAL) }
+            if (destino.exists() && Control.recortado(Control.resultados(f.archivo, destino.readText()), Control.resultados(f.archivo, tmp.readText()), System.currentTimeMillis() - destino.lastModified())) return Respuesta(Paso.RECORTADO)
+            if (!tmp.renameTo(destino)) return Respuesta(Paso.SIN_RESPUESTA)
+            marca.writeText("${c.getHeaderField("ETag").orEmpty()}\n${c.getHeaderField("Last-Modified").orEmpty()}")
+            return Respuesta(Paso.NUEVO)
+        } finally { tmp.delete(); c.disconnect() }
     }
 
     fun leer(): Bajados {
@@ -133,7 +181,6 @@ class Fuentes(private val carpeta: File) {
             "fra.1" to "F1", "fra.2" to "F2", "ned.1" to "N1", "bel.1" to "B1", "por.1" to "P1", "tur.1" to "T1", "gre.1" to "G1", "arg.1" to "ARG", "aut.1" to "AUT", "bra.1" to "BRA", "chn.1" to "CHN", "den.1" to "DEN", "jpn.1" to "JAP", "mex.1" to "MEX",
             "nor.1" to "NOR", "rus.1" to "RUS", "swe.1" to "SWE", "usa.1" to "USA")
         const val SELECCIONES = "selecciones.csv"
-        private val SITIOS = mapOf("football-data.co.uk" to "football-data.co.uk", "site.api.espn.com" to "ESPN", "raw.githubusercontent.com" to "GitHub")
         val EUROPA = mapOf("en.1" to "E0", "en.2" to "E1", "es.1" to "SP1", "it.1" to "I1", "de.1" to "D1", "fr.1" to "F1", "nl.1" to "N1", "pt.1" to "P1")
         /** Copia diaria de football-data.co.uk para las cinco ligas grandes (dominio público). */
         val DATAHUB = mapOf("premier-league" to "E0", "la-liga" to "SP1", "serie-a" to "I1", "bundesliga" to "D1", "ligue-1" to "F1")

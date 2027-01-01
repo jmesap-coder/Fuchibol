@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.fuchibol.app.*
 import com.fuchibol.app.R
+import com.fuchibol.app.datos.Control
 import com.fuchibol.app.datos.Estado
 import com.fuchibol.app.datos.Fuentes
 import com.fuchibol.app.datos.Partido
@@ -64,10 +65,10 @@ object Vivos {
 
     /** Lo último de cada partido del día, por "local>visita" con las claves de la app. */
     val ahora = MutableStateFlow<Map<String, EnVivo>>(emptyMap())
-    @Volatile private var eq: Equivalencias? = null
-    fun equivalencias(c: Context) = eq ?: run {
-        fun leer(n: String) = c.assets.open("datos/$n").use { it.reader().readText() }
-        Equivalencias(leer("espn.json"), Estado.equivalencias(::leer), (Fuentes.COPAS + Fuentes.NACIONALES + Fuentes.SUPERCOPAS).map { it.second }.toSet()).also { eq = it }
+    @Volatile private var eq: Pair<Int, Equivalencias>? = null
+    fun equivalencias(c: Context): Equivalencias {
+        val p = (c.applicationContext as App).repo.paquete.value; eq?.let { if (it.first == p.version) return it.second }
+        return Equivalencias(p.leer("espn.json"), Estado.equivalencias(p::leer), (Fuentes.COPAS + Fuentes.NACIONALES + Fuentes.SUPERCOPAS).map { it.second }.toSet()).also { eq = p.version to it }
     }
     fun memoria(c: Context): SharedPreferences = c.getSharedPreferences("vivo", Context.MODE_PRIVATE)
     fun plan(c: Context) = Seguido.deTexto(memoria(c).getString("plan", null))
@@ -79,7 +80,12 @@ object Vivos {
     }
 
     /** La fuente ordena los días con la hora de Nueva York. */
-    fun dia(d: LocalDate): List<EnVivo> = LectorVivo.lista(pedir("scoreboard?dates=${d.format(DateTimeFormatter.BASIC_ISO_DATE)}&limit=500"))
+    fun dia(d: LocalDate): List<EnVivo> {
+        val o = Json.parseToJsonElement(pedir("scoreboard?dates=${d.format(DateTimeFormatter.BASIC_ISO_DATE)}&limit=500")).jsonObject
+        // si la fuente cambia de formato, es un fallo y no un día sin partidos: así no se borra lo que ya estaba por seguir
+        check(Control.marcadores(o)) { "marcadores ilegibles" }
+        return LectorVivo.lista(o)
+    }
     fun hoy(): LocalDate = LocalDate.now(NUEVA_YORK)
 
     fun anotar(c: Context, l: List<EnVivo>) {

@@ -1,6 +1,9 @@
 package com.fuchibol.app.juego
 
 import com.fuchibol.app.datos.Estado
+import com.fuchibol.app.datos.Sitio
+import com.fuchibol.app.datos.Salud
+import com.fuchibol.app.datos.ZONA
 import com.fuchibol.app.datos.Partido
 import com.fuchibol.app.motor.Prediccion
 import com.fuchibol.app.motor.Torneo
@@ -104,17 +107,51 @@ fun aviso(e: Estado, c: Cruce, r: Prediccion, hoy: LocalDate = LocalDate.now()):
     return null
 }
 
+/** Hasta qué día conoce resultados el pronóstico. En copas entre ligas distintas no hay una sola fecha. */
+fun alcance(e: Estado, c: Cruce): String? = (if (c.deCopa(e)) null else if (c.div != null) e.ligas.getValue(c.div).ultima else e.selecciones.ultima)?.let { "Calculado con resultados hasta el ${fechaLarga(it)}." }
+
 private val ES = java.util.Locale("es", "CO")
 private val LARGA = java.time.format.DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", ES)
 private val CORTA = java.time.format.DateTimeFormatter.ofPattern("d MMM yy", ES)
 fun fechaLarga(dia: Int): String = LocalDate.ofEpochDay(dia.toLong()).format(LARGA)
 fun fechaCorta(dia: Int): String = LocalDate.ofEpochDay(dia.toLong()).format(CORTA).replace(".", "")
 
-/** Qué se pierde cuando un sitio no responde, para Ajustes. */
-fun noResponden(sitios: Set<String>): String = sitios.sorted().joinToString("\n") {
-    when (it) {
-        "football-data.co.uk" -> "football-data.co.uk no respondió. Casi todas las ligas siguen al día con ESPN; pueden atrasarse Polonia, Rumania, Suiza, Finlandia, Irlanda y la tercera y cuarta de Escocia."
-        "ESPN" -> "ESPN no respondió. Pueden faltar los partidos en vivo, las copas, las horas y la Liga BetPlay."
-        else -> "$it no respondió. Pueden faltar los partidos de selecciones y algunos calendarios."
+private val HORA = java.time.format.DateTimeFormatter.ofPattern("HH:mm", ES)
+/** "hoy, 14:05", "ayer, 09:30" o "el 28 de diciembre". */
+fun cuando(t: Long, ahora: Long = System.currentTimeMillis(), zona: java.time.ZoneId = ZONA): String {
+    val f = java.time.Instant.ofEpochMilli(t).atZone(zona); val dias = java.time.temporal.ChronoUnit.DAYS.between(f.toLocalDate(), java.time.Instant.ofEpochMilli(ahora).atZone(zona).toLocalDate())
+    return when { dias <= 0L -> "hoy, ${f.format(HORA)}"; dias == 1L -> "ayer, ${f.format(HORA)}"; else -> "el " + fechaLarga(f.toLocalDate().toEpochDay().toInt()).substringBeforeLast(" de ") }
+}
+
+/** Cómo está una fuente, para Ajustes. [bien] es falso cuando hay algo que la persona debería saber. */
+class Parte(val bien: Boolean, val texto: String)
+fun parte(o: Sitio, s: Salud?, ahora: Long = System.currentTimeMillis()): Parte {
+    if (s == null || s.intento == 0L) return Parte(true, "Todavía no se ha consultado.")
+    val ultimo = if (s.visto == 0L) "Se usan los datos que trae la app." else "Lo último llegó ${cuando(s.visto, ahora)}."
+    return when {
+        s.cambio -> Parte(false, "Cambió la forma de sus datos y la app no los puede leer. Se siguen usando los anteriores.")
+        s.caida -> Parte(false, "No respondió. $ultimo ${falta(o)}")
+        s.recorte -> Parte(false, "Mandó menos resultados que antes. Se conservan los que ya estaban.")
+        s.fallas.isNotEmpty() -> Parte(true, "Casi todo llegó ${cuando(s.visto, ahora)}. Lo que falta se vuelve a pedir solo.")
+        else -> Parte(true, "Al día. Respondió ${cuando(s.visto, ahora)}.")
+    }
+}
+
+private fun falta(o: Sitio) = when (o) {
+    Sitio.FOOTBALL_DATA -> "Casi todas las ligas siguen al día con ESPN; pueden atrasarse Polonia, Rumania, Suiza, Finlandia, Irlanda y la tercera y cuarta de Escocia."
+    Sitio.ESPN -> "Pueden faltar los partidos en vivo, las copas, las horas y la Liga BetPlay."
+    Sitio.OPENFOOTBALL -> "Pueden faltar algunos partidos del calendario."
+    Sitio.DATAHUB -> "Las ligas grandes siguen al día con las otras fuentes."
+    Sitio.SELECCIONES -> "Los partidos de selecciones pueden estar atrasados."
+}
+
+/** Una línea para Partidos cuando los datos están viejos o ESPN, la fuente de las horas y los marcadores, no responde. Nula si todo va bien. */
+fun frescura(revisado: Long, salud: Map<Sitio, Salud>, ahora: Long = System.currentTimeMillis()): String? {
+    val espn = salud[Sitio.ESPN]
+    return when {
+        revisado > 0 && ahora - revisado > 24 * 3600_000L -> "La última actualización fue ${cuando(revisado, ahora)}. Desliza hacia abajo para traer lo nuevo."
+        espn != null && espn.cambio -> "La app no puede leer los datos nuevos de ESPN. Pueden faltar horas y marcadores."
+        espn != null && espn.caida -> "ESPN no responde. Pueden faltar horas y marcadores en vivo."
+        else -> null
     }
 }

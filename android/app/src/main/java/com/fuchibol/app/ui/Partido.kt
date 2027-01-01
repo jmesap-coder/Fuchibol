@@ -88,7 +88,7 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
                     if (jugado) Text(if (registro!!.exacto) "El modelo acertó el marcador exacto." else if (registro.acierto) "El modelo acertó el resultado. Decía ${registro.marcador.local}-${registro.marcador.visita}." else "El modelo falló. Decía ${registro.marcador.local}-${registro.marcador.visita}.", style = T.fuerte)
                     if (!jugado) {
                         Text(titular(e, r), style = T.fuerte)
-                        aviso(e, c, r)?.let { Spacer(Modifier.height(8.dp)); Row { Icono(R.drawable.ic_aviso, null, color = C.amarilla, tam = 18.dp); Spacer(Modifier.width(8.dp)); Text(it, style = T.nota, color = C.suave) } }
+                        aviso(e, c, r)?.let { Spacer(Modifier.height(8.dp)); Row { Icono(R.drawable.ic_aviso, null, color = C.amarilla, tam = 18.dp); Spacer(Modifier.width(8.dp)); Text(it, style = T.nota, color = C.suave) } } ?: alcance(e, c)?.let { Spacer(Modifier.height(4.dp)); Text(it, style = T.nota, color = C.suave) }
                         Spacer(Modifier.height(14.dp))
                         BotonLinea("Simular partido", Modifier.fillMaxWidth(), R.drawable.ic_simular) { vm.ir(Ruta.Jugar(c)) }
                     }

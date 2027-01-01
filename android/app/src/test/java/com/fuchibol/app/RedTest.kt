@@ -16,7 +16,7 @@ class RedTest {
         val hoy = LocalDate.now(); val dir = File(System.getProperty("java.io.tmpdir"), "fuchibol-red").apply { deleteRecursively() }
         val f = Fuentes(dir); val r = runBlocking { f.bajar(hoy) }
         val faltan = f.lista(hoy).filter { !File(dir, it.archivo).exists() }.map { it.url }
-        println("RED bien=${r.bien}/${r.total} faltan=$faltan MB=${dir.walk().sumOf { it.length() } / 1e6}")
+        println("RED salud=" + f.salud().map { (o, s) -> "$o ${s.total} ${s.fallas}" }); println("RED bien=${r.bien}/${r.total} faltan=$faltan MB=${dir.walk().sumOf { it.length() } / 1e6}")
         val r2 = runBlocking { f.bajar(hoy) }; println("RED segunda vez: cambios=${r2.cambios} bien=${r2.bien}/${r2.total}")
         val a = Estado.construir(::leerDato, Bajados()); val t = System.nanoTime(); val e = Estado.construir(::leerDato, f.leer())
         println("RED construir ${(System.nanoTime() - t) / 1000000} ms")

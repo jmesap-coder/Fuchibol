@@ -43,8 +43,8 @@ class App : Application() {
         }
         val red = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         runCatching {
-            WorkManager.getInstance(this).enqueueUniquePeriodicWork("actualizar", ExistingPeriodicWorkPolicy.KEEP,
-                PeriodicWorkRequestBuilder<Actualizador>(8, TimeUnit.HOURS).setConstraints(red).setInitialDelay(4, TimeUnit.HOURS).build())
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("actualizar", ExistingPeriodicWorkPolicy.UPDATE,
+                PeriodicWorkRequestBuilder<Actualizador>(8, TimeUnit.HOURS).setConstraints(red).setInitialDelay(4, TimeUnit.HOURS).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES).build())
         }
     }
 
@@ -65,8 +65,10 @@ class Gustos(c: Context) {
     var revisado: Long get() = p.getLong("revisado", 0); set(v) = p.edit { putLong("revisado", v) }
     /** Versión de la app con la que se bajaron los datos: una nueva puede necesitar fuentes que la anterior no pedía. */
     var version: Int get() = p.getInt("version", 0); set(v) = p.edit { putInt("version", v) }
-    /** Sitios que no respondieron la última vez. */
-    var caidas: Set<String> get() = p.getStringSet("caidas", emptySet())!!; set(v) = p.edit { putStringSet("caidas", v) }
+    /** Última vez que se insistió con lo que no había llegado. */
+    var reintento: Long get() = p.getLong("reintento", 0); set(v) = p.edit { putLong("reintento", v) }
+    /** Última vez que se preguntó si hay un modelo más nuevo. */
+    var modeloVisto: Long get() = p.getLong("modelo", 0); set(v) = p.edit { putLong("modelo", v) }
     var avisados: Set<String> get() = p.getStringSet("avisados", emptySet())!!; set(v) = p.edit { putStringSet("avisados", v) }
 
     fun alternar(clave: String) { favoritos.value = favoritos.value.let { if (clave in it) it - clave else it + clave }; p.edit { putStringSet("favoritos", favoritos.value) } }
@@ -91,7 +93,12 @@ class Repositorio(private val app: Context) {
     val gustos = Gustos(app)
     val estado = MutableStateFlow<Estado?>(null)
     val sincro = MutableStateFlow(Sincro.QUIETO)
+    private val paquetes = Paquetes(File(app.filesDir, "modelo")) { n -> app.assets.open("datos/$n").use { it.reader().readText() } }
+    /** El modelo que se está usando: el de la app o uno más nuevo que se descargó. */
+    val paquete = MutableStateFlow(paquetes.vigente())
     private val fuentes = Fuentes(File(app.filesDir, "fuentes"))
+    /** Cómo está cada fuente: cuándo respondió y qué le falta. */
+    val salud = MutableStateFlow(fuentes.salud())
     private val turno = Mutex()
     private val finales = Finales(File(File(app.filesDir, "fuentes"), Finales.ARCHIVO))
     /** Sube cada vez que se conoce un final que el estado todavía no tiene. La pantalla lo rehace cuando está a la vista. */
@@ -120,23 +127,44 @@ class Repositorio(private val app: Context) {
         turno.withLock { val n = porIncorporar.value; if (n != incorporados) { estado.value = withContext(Dispatchers.Default) { construir() }; incorporados = n } }
     }
 
-    private fun construir() = Estado.construir({ n -> app.assets.open("datos/$n").use { it.reader().readText() } }, fuentes.leer())
+    private fun construir() = paquetes.usar { p -> Estado.construir(p::leer, fuentes.leer()).also { paquete.value = p } }
+
+    /** Busca un modelo más nuevo, como mucho una vez al día. Si llega uno bueno, rehace el estado con él. */
+    private suspend fun buscarModelo(forzar: Boolean) {
+        val ahora = System.currentTimeMillis()
+        if (!forzar && ahora - gustos.modeloVisto in 0 until 20 * 3600_000L) return
+        val hay = withContext(Dispatchers.IO) { runCatching { paquetes.buscar() }.onSuccess { gustos.modeloVisto = ahora }.getOrDefault(false) }
+        if (hay) turno.withLock { val n = porIncorporar.value; estado.value = withContext(Dispatchers.Default) { construir() }; incorporados = n }
+    }
 
     suspend fun cargar() = turno.withLock { if (estado.value == null) { val n = porIncorporar.value; estado.value = withContext(Dispatchers.Default) { construir() }; incorporados = n } }
 
-    /** Baja lo nuevo y rehace el estado. Sin [forzar], no molesta a las fuentes más de una vez cada tres horas. */
+    /** Hay archivos que no llegaron por un problema que puede ser pasajero. */
+    val faltaAlgo get() = salud.value.values.any { s -> s.fallas.values.any { it.pasajero } }
+
+    /**
+     * Baja lo nuevo y rehace el estado. Sin [forzar], no molesta a las fuentes más de una vez cada tres horas; si algo no llegó, lo pide
+     * de nuevo a los diez minutos, solo eso.
+     */
     suspend fun actualizar(forzar: Boolean = false) {
         cargar(); buscarFinales()
-        if (!forzar && gustos.version == VERSION && System.currentTimeMillis() - gustos.revisado < 3 * 3600_000L) return
+        val ahora = System.currentTimeMillis(); val reciente = !forzar && gustos.version == VERSION && ahora - gustos.revisado in 0 until 3 * 3600_000L
+        if (reciente && (!faltaAlgo || ahora - maxOf(gustos.reintento, gustos.revisado) < REINTENTO)) return
         turno.withLock {
-            sincro.value = Sincro.BAJANDO
-            val r = withContext(Dispatchers.IO) { runCatching { fuentes.bajar(LocalDate.now()) }.getOrNull() }
-            if (r == null || r.bien == 0) { sincro.value = Sincro.SIN_RED; return }
+            sincro.value = Sincro.BAJANDO; gustos.reintento = ahora
+            val r = withContext(Dispatchers.IO) { runCatching { fuentes.bajar(LocalDate.now(), soloFallidos = reciente) }.getOrNull() }
+            salud.value = fuentes.salud()
+            // si solo se insistía con una fuente caída y sigue sin responder, no es que falte internet
+            if (r == null || r.bien == 0) { sincro.value = if (reciente) Sincro.LISTO else Sincro.SIN_RED; return }
             val n = porIncorporar.value
             if (r.cambios > 0 || n != incorporados) { estado.value = withContext(Dispatchers.Default) { construir() }; incorporados = n }
-            gustos.revisado = System.currentTimeMillis(); gustos.version = VERSION; gustos.caidas = r.caidas; sincro.value = Sincro.LISTO
+            if (!reciente) gustos.revisado = System.currentTimeMillis()
+            gustos.version = VERSION; sincro.value = Sincro.LISTO
         }
+        buscarModelo(forzar)
     }
+
+    private companion object { const val REINTENTO = 10 * 60_000L }
 }
 
 /** Corre solo, unas tres veces al día y con internet: actualiza y avisa si juega un equipo favorito. */
@@ -144,7 +172,7 @@ class Actualizador(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     override suspend fun doWork(): Result {
         val repo = (applicationContext as App).repo
         repo.actualizar(); avisar(repo); runCatching { Vivos.planear(applicationContext as App) }
-        return if (repo.sincro.value == Sincro.SIN_RED && runAttemptCount < 2) Result.retry() else Result.success()
+        return if ((repo.sincro.value == Sincro.SIN_RED || repo.faltaAlgo) && runAttemptCount < 3) Result.retry() else Result.success()
     }
 
     private fun avisar(repo: Repositorio) {

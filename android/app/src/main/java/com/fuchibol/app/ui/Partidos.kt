@@ -44,7 +44,7 @@ fun renglones(e: Estado, ps: List<Partido>): List<Renglon> {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Partidos(vm: Modelo) {
-    val e = LocalEstado.current; val hoy = LocalDate.now(); val sincro by vm.repo.sincro.collectAsStateWithLifecycle(); val fav by vm.repo.gustos.favoritos.collectAsStateWithLifecycle()
+    val e = LocalEstado.current; val hoy = LocalDate.now(); val sincro by vm.repo.sincro.collectAsStateWithLifecycle(); val salud by vm.repo.salud.collectAsStateWithLifecycle(); val fav by vm.repo.gustos.favoritos.collectAsStateWithLifecycle()
     val porDia = remember(e, hoy) { e.partidos.groupBy { it.fechaLocal(ZONA) }.filterKeys { ChronoUnit.DAYS.between(it, hoy) in -150..120 }.toSortedMap() }
     val dias = remember(porDia) { porDia.keys.toList() }
     val elegido = vm.dia?.takeIf { it in porDia } ?: dias.firstOrNull { it >= hoy } ?: dias.lastOrNull()
@@ -59,6 +59,9 @@ fun Partidos(vm: Modelo) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 if (sincro == Sincro.BAJANDO && !vm.pedido) item { Text("Buscando resultados nuevos…", style = T.chico, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp)) }
                 if (sincro == Sincro.SIN_RED) item { Text("Sin conexión. Estás viendo lo último que se guardó.", style = T.chico, color = C.suave, modifier = Modifier.padding(16.dp, 10.dp)) }
+                if (sincro != Sincro.SIN_RED && sincro != Sincro.BAJANDO) frescura(vm.repo.gustos.revisado, salud)?.let { t ->
+                    item(key = "frescura") { Row(Modifier.fillMaxWidth().tocar { vm.ir(Ruta.Ajustes) }.padding(16.dp, 10.dp)) { Icono(R.drawable.ic_aviso, null, color = C.amarilla, tam = 18.dp); Spacer(Modifier.width(8.dp)); Text(t, style = T.nota, color = C.suave) } }
+                }
                 if (l == null) return@LazyColumn
                 if (l.isEmpty()) item { Vacio("No hay partidos en el calendario", "Puedes predecir cualquier partido en Pronósticos.") }
                 val mios = l.filter { it.p.local in fav || it.p.visita in fav }

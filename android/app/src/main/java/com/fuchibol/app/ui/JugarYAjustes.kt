@@ -25,8 +25,6 @@ import com.fuchibol.app.motor.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.format.DateTimeFormatter
 import kotlin.random.Random
 
 private class Gol(val minuto: Int, val local: Boolean)
@@ -93,13 +91,24 @@ fun Ajustes(vm: Modelo) {
             SeccionAvisos(vm)
             Seccion("Apariencia") { Segmentos(listOf("Automática", "Claro", "Oscuro"), tema) { gu.ponerTema(it) } }
             Seccion("Resultados") {
-                val u = gu.revisado
+                val u = gu.revisado; val salud by vm.repo.salud.collectAsStateWithLifecycle()
                 Text(when (s) { Sincro.BAJANDO -> "Buscando resultados nuevos…"; Sincro.SIN_RED -> "No hubo conexión. Se intentará de nuevo más tarde."
-                    else -> if (u == 0L) "Todavía no se ha actualizado." else "Última revisión: " + Instant.ofEpochMilli(u).atZone(ZONA).format(DateTimeFormatter.ofPattern("d/MM, HH:mm")) + "." }, style = T.medio)
-                val caidas = gu.caidas
-                if (s != Sincro.BAJANDO && s != Sincro.SIN_RED && caidas.isNotEmpty()) Text(noResponden(caidas), style = T.nota)
+                    else -> if (u == 0L) "Todavía no se ha actualizado." else "Última revisión: ${cuando(u)}." }, style = T.medio)
                 Text("Se actualiza solo varias veces al día cuando hay internet. Los pronósticos se calculan en tu teléfono, también sin conexión.", style = T.nota, color = C.suave)
-                Spacer(Modifier.height(10.dp)); BotonLinea("Actualizar ahora", Modifier.fillMaxWidth(), R.drawable.ic_refrescar) { if (s != Sincro.BAJANDO) vm.actualizar() }
+                if (salud.isNotEmpty()) for (o in Sitio.entries) {
+                    val q = parte(o, salud[o])
+                    Row(Modifier.fillMaxWidth().padding(top = 12.dp).semantics(mergeDescendants = true) {}) {
+                        Box(Modifier.padding(top = 6.dp).size(8.dp).background(if (q.bien) C.bien else C.amarilla, androidx.compose.foundation.shape.CircleShape)); Spacer(Modifier.width(10.dp))
+                        Column { Text(o.nombre, style = T.medio); Text(o.aporta, style = T.nota, color = C.suave); Text(q.texto, style = T.nota, color = if (q.bien) C.suave else C.tinta) }
+                    }
+                }
+                Spacer(Modifier.height(14.dp)); BotonLinea("Actualizar ahora", Modifier.fillMaxWidth(), R.drawable.ic_refrescar) { if (s != Sincro.BAJANDO) vm.actualizar() }
+            }
+            val paquete by vm.repo.paquete.collectAsStateWithLifecycle()
+            Seccion("Modelo") {
+                Text("Versión del ${fechaLarga(paquete.fecha)}.", style = T.medio)
+                Text(if (paquete.bajado) "La app la descargó sola y comprobó que fuera auténtica." else "Es la que trae la app.", style = T.nota, color = C.suave)
+                Text("Cuando sale un modelo mejor, se descarga sin instalar la app otra vez. Tus equipos y pronósticos no cambian.", style = T.nota, color = C.suave)
             }
             Seccion("Cómo funciona") {
                 Text("Cada equipo tiene un nivel de fuerza, ataque y defensa que cambia después de cada partido. Con eso, su forma reciente y la localía, el modelo calcula la probabilidad de cada resultado y de cada marcador.")
