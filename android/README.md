@@ -1,6 +1,6 @@
 # Fuchibol para Android
 
-App nativa (Kotlin y Jetpack Compose) que predice partidos **dentro del teléfono**. No usa servidor ni claves:
+App nativa (Kotlin y Jetpack Compose) que predice partidos **dentro del teléfono**, sin servidor propio:
 trae los dos modelos del repositorio y descarga los resultados nuevos por su cuenta.
 
 ## Cómo funciona
@@ -121,6 +121,26 @@ En partidos de liga se busca primero el id en la lista del día. Las ligas menor
 
 `ui/Tema.kt` define los colores (superficies neutras y el verde como único acento), la letra y los tamaños; `ui/Piezas.kt`, la cancha, las
 camisetas y los controles. El amarillo se reserva para tarjetas y advertencias.
+
+## La polla con amigos
+
+Tú > Amigos: cada quien entra con Google, crea un grupo o entra con un código, y sus marcadores valen para todos los grupos que siguen esa competición.
+Solo aparece si está `app/src/main/assets/google-services.json`, el archivo que entrega Firebase para el paquete `com.fuchibol.app.nuevo`. No se sube al repositorio.
+
+- `polla/Nube.kt` habla con las cuentas y Firestore por su interfaz web. `polla/Amigos.kt` guarda lo último en el teléfono, sube lo pendiente y baja lo nuevo.
+  `polla/Polla.kt` arma la tabla: cada teléfono la calcula con los resultados que ya tiene, así que no hay puntos que alterar en la nube.
+- `firebase/firestore.rules` son las reglas que hay que publicar en Firestore. Nadie ve un marcador ajeno ni cambia el suyo desde la hora de inicio guardada. Esa
+  hora la ponen los miembros, así que un miembro con la app modificada podría correrla antes del partido. Por eso el servidor anota cuándo llegó cada marcador y la tabla
+  no cuenta los que llegaron después de la hora real.
+- El pronóstico del modelo es el que tenía el teléfono de la primera persona que puso marcador en ese partido.
+- Al salir de un grupo o borrar la cuenta se borran los marcadores de esa persona.
+
+`PollaReglasTest` juega una polla entera con tres teléfonos contra los emuladores de Firebase y prueba las trampas:
+
+```
+cd firebase && firebase emulators:start --only auth,firestore --project demo-fuchibol
+FUCHIBOL_FIREBASE=1 gradle :app:testDebugUnitTest --tests '*Polla*'
+```
 
 ## Recuento de aciertos
 

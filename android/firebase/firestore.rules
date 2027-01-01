@@ -1,0 +1,93 @@
+rules_version = '2';
+// Reglas de la polla de Fuchibol. Se pegan en Firebase > Firestore > Reglas.
+// Lo que aseguran, aunque alguien use una app modificada:
+//  - nadie ve el marcador de otro antes de la hora de inicio guardada, ni pone o cambia el suyo después;
+//  - la hora en que se puso cada marcador la escribe el servidor: la app la compara con la hora real del partido al contar puntos;
+//  - solo los miembros ven un grupo por dentro, y los grupos no se pueden listar: se entra con el código.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function yo() { return request.auth.uid; }
+    function con() { return request.auth != null; }
+    function texto(t, largo) { return t is string && t.size() > 0 && t.size() <= largo; }
+    function gol(n) { return n is int && n >= 0 && n <= 20; }
+
+    // Lo privado de cada quien: su apodo y en qué grupos está.
+    match /usuarios/{uid} {
+      allow get, delete: if con() && yo() == uid;
+      allow create, update: if con() && yo() == uid
+        && request.resource.data.keys().hasOnly(['apodo', 'grupos'])
+        && texto(request.resource.data.apodo, 20)
+        && request.resource.data.grupos is list && request.resource.data.grupos.size() <= 20;
+    }
+
+    // El id del grupo es el código para entrar.
+    match /grupos/{g} {
+      function ruta() { return /databases/$(db)/documents/grupos/$(g); }
+      function miembro() { return con() && exists(/databases/$(db)/documents/grupos/$(g)/miembros/$(yo())); }
+      function dueno() { return con() && get(ruta()).data.dueno == yo(); }
+      function bien(d) {
+        return d.keys().hasOnly(['nombre', 'dueno', 'torneos', 'creado', 'bloqueados'])
+          && texto(d.nombre, 30)
+          && d.torneos is list && d.torneos.size() > 0 && d.torneos.size() <= 30
+          && d.bloqueados is list && d.bloqueados.size() <= 200;
+      }
+
+      allow get: if con();
+      allow create: if con() && g.matches('^[A-HJ-NP-Z2-9]{8}$') && bien(request.resource.data)
+        && request.resource.data.dueno == yo() && request.resource.data.creado == request.time
+        && request.resource.data.bloqueados.size() == 0
+        && existsAfter(/databases/$(db)/documents/grupos/$(g)/miembros/$(yo()));
+      allow update: if con() && resource.data.dueno == yo() && bien(request.resource.data)
+        && request.resource.data.creado == resource.data.creado
+        && existsAfter(/databases/$(db)/documents/grupos/$(g)/miembros/$(request.resource.data.dueno));
+      allow delete: if con() && resource.data.dueno == yo();
+
+      match /miembros/{uid} {
+        allow get, list: if miembro();
+        allow create: if con() && yo() == uid
+          && request.resource.data.keys().hasOnly(['apodo', 'desde'])
+          && texto(request.resource.data.apodo, 20) && request.resource.data.desde == request.time
+          && !(uid in getAfter(ruta()).data.bloqueados);
+        allow update: if con() && yo() == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['apodo'])
+          && texto(request.resource.data.apodo, 20);
+        // quien manda no se puede ir sin dejar a otro a cargo, salvo que borre el grupo
+        allow delete: if con() && (yo() == uid || dueno())
+          && (!existsAfter(ruta()) || getAfter(ruta()).data.dueno != uid);
+      }
+
+      match /partidos/{p} {
+        allow get, list: if miembro();
+        allow create: if miembro()
+          && request.resource.data.keys().hasOnly(['clave', 'div', 'local', 'visita', 'dia', 'inicio', 'ml', 'mv', 'por', 'creado', 'tocado'])
+          && texto(request.resource.data.clave, 200) && texto(request.resource.data.local, 100) && texto(request.resource.data.visita, 100)
+          && request.resource.data.div in get(ruta()).data.torneos
+          && request.resource.data.dia is int && gol(request.resource.data.ml) && gol(request.resource.data.mv)
+          && request.resource.data.inicio is timestamp && request.resource.data.inicio > request.time
+          && request.resource.data.por == yo()
+          && request.resource.data.creado == request.time && request.resource.data.tocado == request.time;
+        // solo se corrige la hora, y solo mientras no haya empezado: una vez destapados los marcadores, nadie los vuelve a tapar
+        allow update: if miembro()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inicio', 'por', 'tocado'])
+          && resource.data.inicio > request.time
+          && request.resource.data.inicio is timestamp && request.resource.data.inicio > request.time
+          && request.resource.data.por == yo() && request.resource.data.tocado == request.time;
+        allow delete: if dueno();
+
+        match /marcadores/{uid} {
+          function partido() { return /databases/$(db)/documents/grupos/$(g)/partidos/$(p); }
+          allow get: if con() && (yo() == uid || (miembro() && get(partido()).data.inicio <= request.time));
+          allow list: if miembro() && get(partido()).data.inicio <= request.time;
+          allow create, update: if miembro() && yo() == uid
+            && request.resource.data.keys().hasOnly(['gl', 'gv', 'puesto'])
+            && gol(request.resource.data.gl) && gol(request.resource.data.gv)
+            && request.resource.data.puesto == request.time
+            && getAfter(partido()).data.inicio > request.time;
+          // borrar lo propio siempre se puede; quien manda solo borra lo de quien ya no está
+          allow delete: if con() && (yo() == uid
+            || (dueno() && !existsAfter(/databases/$(db)/documents/grupos/$(g)/miembros/$(uid))));
+        }
+      }
+    }
+  }
+}

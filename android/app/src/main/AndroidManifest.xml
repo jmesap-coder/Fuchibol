@@ -13,8 +13,10 @@
     <application
         android:name=".App"
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/respaldo"
+        android:fullBackupContent="@xml/respaldo_viejo"
         android:icon="@mipmap/ic_launcher"
-        android:label="Fuchibol Nuevo"
+        android:label="Fuchibol"
         android:supportsRtl="false"
         android:theme="@style/Tema.Inicio">
         <activity

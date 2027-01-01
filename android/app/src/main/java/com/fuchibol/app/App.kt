@@ -14,12 +14,14 @@ import androidx.core.content.edit
 import androidx.work.*
 import com.fuchibol.app.datos.*
 import com.fuchibol.app.juego.*
+import com.fuchibol.app.polla.*
 import kotlinx.coroutines.*
 import com.fuchibol.app.vivo.EnVivo
 import com.fuchibol.app.vivo.Vivos
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -29,6 +31,13 @@ import java.util.concurrent.TimeUnit
 
 class App : Application() {
     val repo by lazy { Repositorio(this) }
+    /** El proyecto de Firebase de la polla; nulo si la app se armó sin google-services.json. */
+    val proyecto by lazy { runCatching { assets.open("google-services.json").use { it.reader().readText() } }.getOrNull()?.let { Proyecto.leer(it, packageName, Google.cabeceras(this)) } }
+    /** Los grupos de amigos. Nulo si no hay proyecto: esa parte no se muestra. */
+    var amigos: Amigos? = null
+
+    /** Pone al día los grupos con lo que la app sabe en este momento. */
+    suspend fun sincronizarAmigos(forzar: Boolean = false) { val e = repo.estado.value ?: return; amigos?.sincronizar(e, repo.gustos.pronosticos.value.values, forzar) }
     private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
@@ -42,6 +51,9 @@ class App : Application() {
             combine(repo.gustos.favoritos, repo.gustos.campanas, repo.gustos.avisos, repo.gustos.clases) { a, b, c, d -> listOf(a, b, c, d) }
                 .collectLatest { delay(1500); runCatching { Vivos.planear(this@App) } }
         }
+        amigos = proyecto?.let { Amigos(Nube(it), File(filesDir, "polla.json"), repo.gustos::guardar) }
+        // un marcador recién puesto sube a los grupos sin esperar a que se abran
+        if (amigos != null) ambito.launch { repo.gustos.pronosticos.drop(1).collectLatest { delay(1200); sincronizarAmigos(true) } }
         val red = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         runCatching {
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("actualizar", ExistingPeriodicWorkPolicy.UPDATE,
@@ -193,7 +205,7 @@ class Repositorio(private val app: Context) {
 class Actualizador(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     override suspend fun doWork(): Result {
         val repo = (applicationContext as App).repo
-        repo.actualizar(); avisar(repo); runCatching { Vivos.planear(applicationContext as App) }
+        repo.actualizar(); avisar(repo); (applicationContext as App).sincronizarAmigos(true); runCatching { Vivos.planear(applicationContext as App) }
         return if ((repo.sincro.value == Sincro.SIN_RED || repo.faltaAlgo) && runAttemptCount < 3) Result.retry() else Result.success()
     }
 

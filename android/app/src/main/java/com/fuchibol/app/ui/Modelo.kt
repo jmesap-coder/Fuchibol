@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.fuchibol.app.App
 import com.fuchibol.app.juego.*
+import com.fuchibol.app.polla.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -21,6 +22,12 @@ sealed interface Ruta {
     data object BuscarTabla : Ruta
     data object ElegirTorneo : Ruta
     data object Ajustes : Ruta
+    /** Un grupo de amigos. */
+    data class Polla(val id: String) : Ruta
+    /** Crear un grupo, o cambiar el de [id]. */
+    data class ArmarPolla(val id: String?) : Ruta
+    data object EntrarPolla : Ruta
+    data object Cuenta : Ruta
     /** Activación inicial: elegir equipos, explicar avisos y ofrecer una notificación de prueba. */
     data object Onboarding : Ruta
 }
@@ -29,7 +36,8 @@ sealed interface Ruta {
 enum class FiltroPartidos { TODOS, VIVO, MIOS, CAMPANA }
 
 class Modelo(a: Application) : AndroidViewModel(a) {
-    val repo = (a as App).repo
+    private val app = a as App
+    val repo = app.repo
     val fallo = MutableStateFlow(false)
     /** 0 Partidos, 1 Simulador, 2 Competiciones, 3 Tú. */
     var pestana by mutableIntStateOf(0)
@@ -57,7 +65,7 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     var edicion by mutableStateOf<Pair<String, Int>?>(null)
     /** Simulador: 0 partido, 1 torneo. */
     var vistaPron by mutableIntStateOf(0)
-    /** Tú: 0 marcadores, 1 aciertos, 2 equipos. */
+    /** Tú: 0 marcadores, 1 aciertos, 2 equipos, 3 amigos. */
     var vistaTu by mutableIntStateOf(0)
     var mios by mutableStateOf(false)
     var mes by mutableStateOf<java.time.YearMonth?>(null)
@@ -82,7 +90,7 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     /** Abre por un aviso: no debe taparse con la activación inicial. */
     private var abrioAviso = false
     fun alAbrir() {
-        viewModelScope.launch { runCatching { repo.actualizar() } }
+        viewModelScope.launch { runCatching { repo.actualizar() }; app.sincronizarAmigos() }
         abrirSiCorresponde()
     }
     /**
@@ -128,6 +136,20 @@ class Modelo(a: Application) : AndroidViewModel(a) {
             rutas.clear(); rutas += Ruta.Partido(p.cruce(e))
         }
     }
+    // Amigos
+    val amigos get() = app.amigos
+    val circulo: MutableStateFlow<Circulo> by lazy { amigos?.circulo ?: MutableStateFlow(Circulo()) }
+    var fallaPolla by mutableStateOf<String?>(null)
+    /** El nombre de pila de la cuenta de Google, solo para proponer un apodo. */
+    var nombreGoogle = ""
+    fun <X> conAmigos(alListo: (X) -> Unit = {}, f: suspend (Amigos) -> X) {
+        val a = amigos ?: return; fallaPolla = null
+        viewModelScope.launch { try { alListo(f(a)) } catch (e: Aviso) { fallaPolla = e.message } }
+    }
+    fun entrarConGoogle(actividad: android.content.Context) = conAmigos<Unit> { a -> Google.elegir(actividad, app.proyecto!!.clienteWeb)?.let { nombreGoogle = it.nombre; a.entrar(it.credencial) } }
+    fun cerrarSesion(c: android.content.Context) = conAmigos({ volver() }) { it.cerrar(); Google.olvidar(c) }
+    fun borrarCuenta(actividad: android.content.Context) = conAmigos({ si: Boolean -> if (si) volver() }) { a -> Google.elegir(actividad, app.proyecto!!.clienteWeb)?.let { a.borrarTodo(it.credencial); Google.olvidar(actividad); true } ?: false }
+
     fun ir(r: Ruta) { rutas += r }
     fun volver() { rutas.removeLastOrNull() }
     private fun <T> MutableList<T>.removeLastOrNull(): T? = if (isEmpty()) null else removeAt(size - 1)

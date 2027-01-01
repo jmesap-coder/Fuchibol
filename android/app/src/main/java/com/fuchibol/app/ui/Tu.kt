@@ -34,8 +34,9 @@ fun Simulador(vm: Modelo) {
 fun Tu(vm: Modelo) {
     Column(Modifier.fillMaxSize()) {
         Cabecera("Tú", { BotonIcono(R.drawable.ic_ajustes, "Ajustes") { vm.ir(Ruta.Ajustes) } })
-        Pestanas(listOf("Marcadores", "Aciertos", "Equipos"), vm.vistaTu) { vm.vistaTu = it }
-        if (vm.vistaTu == 2) Equipos(vm) else Juego(vm)
+        val orden = if (vm.amigos != null) listOf(0, 3, 1, 2) else listOf(0, 1, 2)
+        Pestanas(orden.map { listOf("Marcadores", "Aciertos", "Equipos", "Amigos")[it] }, orden.indexOf(vm.vistaTu)) { vm.vistaTu = orden[it] }
+        when (vm.vistaTu) { 2 -> Equipos(vm); 3 -> PestanaAmigos(vm); else -> Juego(vm) }
     }
 }
 

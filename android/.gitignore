@@ -5,3 +5,5 @@ local.properties
 *.jks
 firma.properties
 .kotlin/
+google-services.json
+*-debug.log

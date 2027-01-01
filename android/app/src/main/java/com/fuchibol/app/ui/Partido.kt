@@ -109,6 +109,7 @@ private fun Pronosticado(vm: Modelo, e: Estado, c: Cruce, p: Partido?, r: Predic
         }
     } else if (jugado) Hoja { Text("El modelo no tenía pronóstico para este partido: se jugó antes de su entrenamiento.", color = C.suave) }
     if (ficha?.hayOnces == true) Hoja { BotonLinea("Ver quién falta en cada once", Modifier.fillMaxWidth()) { ver("Alineaciones") } }
+    if (p != null) EnTusGrupos(vm, e, p)
     if (jugado) return
     Seccion("Marcador pronosticado") { Marcadores(e, r) }
     if (p != null) TuMarcador(vm, e, p, r)
@@ -265,6 +266,7 @@ private fun TuMarcador(vm: Modelo, e: Estado, p: Partido, r: Prediccion) {
             vm.repo.gustos.guardar(Pronostico(k, p.div, p.local, p.visita, p.dia, a, b, r.marcador.local, r.marcador.visita))
         }
         Spacer(Modifier.height(8.dp)); Text("3 puntos por el marcador exacto y 1 por acertar el resultado. El modelo pronostica ${r.marcador.local}-${r.marcador.visita}.", style = T.nota, color = C.suave)
+        CuentaEn(vm, e, p, g)
     }
 }
 

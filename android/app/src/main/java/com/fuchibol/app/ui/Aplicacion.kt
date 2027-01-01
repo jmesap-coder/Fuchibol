@@ -70,6 +70,10 @@ fun Aplicacion(vm: Modelo) {
                     Ruta.ElegirTorneo -> ElegirTorneo(vm)
                     Ruta.BuscarTabla -> BuscarTabla(vm)
                     Ruta.Ajustes -> Ajustes(vm)
+                    is Ruta.Polla -> PantallaPolla(vm, r.id)
+                    is Ruta.ArmarPolla -> ArmarPolla(vm, r.id)
+                    Ruta.EntrarPolla -> EntrarPolla(vm)
+                    Ruta.Cuenta -> PantallaCuenta(vm)
                     Ruta.Onboarding -> PantallaOnboarding(vm)
                 }
             }
