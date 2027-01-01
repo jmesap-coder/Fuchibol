@@ -58,6 +58,29 @@ app puede fijar cualquier marcador de la fecha que sigue. Las probabilidades de 
 `herramientas/semilla_resultados.py` guarda en `semilla/resultados.csv` los resultados posteriores al modelo con sus tiros al arco, sin cuotas. Conviene correrlo
 antes de cada versión. Si a una liga le faltan resultados de partidos que ya debieron jugarse, el pronóstico lo avisa.
 
+## Cuando una fuente falla
+
+`datos/Fuentes.kt` reintenta hasta tres veces lo que puede ser pasajero (sin conexión, 429, 5xx) y respeta la espera que pida el sitio. Si un sitio no
+contesta nada, deja de insistir por esa vez. Lo que no llegó se pide solo, sin lo demás, a los diez minutos si se abre la app o a los 15, 30 y 60 en segundo plano.
+`Control` (en `datos/Salud.kt`) revisa cada archivo antes de reemplazar el anterior: si cambió de formato, o trae menos del 70% de los resultados
+que ya había, se conserva el viejo (lo segundo se acepta si dura una semana). `Salud` guarda cuándo respondió cada fuente; se ve en Ajustes y, si
+falla ESPN o pasó un día sin actualizar, también en Partidos. `DescargaTest` lo prueba con un servidor de mentira.
+
+## Actualizar el modelo sin otro APK
+
+La app pregunta una vez al día si en `modelo_app/` de la rama main hay un modelo más nuevo. Solo lo acepta si trae la firma correcta, es del mismo
+esquema y, ya en el teléfono, da los mismos pronósticos que Python en casos de ejemplo. Si después falla al cargarlo, vuelve al que trae la app.
+Se publican juntos los modelos, el estado de los equipos, el historial y los resultados recientes.
+
+```
+python3 -I herramientas/publicar_modelo.py --clave <modelo_privada.pem>   # después de exportar.py y los demás
+gradle :app:testDebugUnitTest --tests '*PaquetesTest*' --tests '*ParidadTest*'
+```
+
+Sirve para reentrenar el mismo modelo. Si usa un dato nuevo o cambia el código de `motor/`, hay que subir `ESQUEMA` y sacar otro APK. La clave privada no se
+sube al repositorio; sin ella no se pueden publicar modelos para las apps ya instaladas. El recuento de aciertos del modelo empieza de nuevo
+en la fecha de cierre del nuevo entrenamiento.
+
 ## Alineaciones y cuotas
 
 `vivo/Onces.kt` lee el once confirmado de ESPN y lo compara con los últimos 8 partidos de liga del equipo: es habitual quien arrancó en al menos el 60%.
@@ -74,7 +97,8 @@ la hay, se muestra una raya. También entran así los partidos que faltaban en l
 `vivo/Seguidor.kt` busca los partidos de hoy y mañana de los equipos favoritos o marcados con la campana, y pone una alarma exacta un minuto
 antes del primero. La alarma inicia un servicio en primer plano que se apaga al terminar. Cada 5 segundos
 (8 con datos móviles) pide una versión liviana del partido, de 2 KB, y cada 20 o 40 el detalle completo, que trae los penaltis; `fundir` junta las dos.
-`vivo/Vivo.kt` compara cada lectura con lo ya contado y decide los avisos; `VivoTest` lo prueba con partidos reales.
+Cada partido tiene su propio `vivo/Vigia.kt`: si la fuente se demora con uno, los avisos de los demás no esperan, y el detalle de un partido tampoco frena
+su marcador. `VigiaTest` lo prueba con un reloj simulado. `vivo/Vivo.kt` compara cada lectura con lo ya contado y decide los avisos; `VivoTest` lo prueba con partidos reales.
 `herramientas/espn.py` relaciona los equipos de ESPN con los de la app. Hay que correrlo después de `exportar.py`.
 
 Cada partido tiene su propio grupo de notificaciones (`partido-<id>`): el marcador, que se actualiza en silencio, y sus avisos. El marcador del primer

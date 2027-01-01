@@ -32,6 +32,8 @@ class RedTest {
         println("RED duplicados=${dup.size} registros=${e.registros.size} acierto=${e.registros.count { it.acierto } * 100.0 / e.registros.size}")
         for (d in Fuentes.EUROPA.values) tabla(e, d).let { println("RED tabla $d ${it.filas.size} faltan=${it.pendientes.size} completa=${it.completa}") }
         assertTrue(dup.isEmpty()); assertTrue(r.bien > r.total * 0.8)
-        for (d in listOf("E1", "P1", "ARG", "BRA", "MEX")) assertTrue(d, e.ligas.getValue(d).ultima!! > a.ligas.getValue(d).ultima!!)
+        // se compara con el modelo solo: los resultados que trae la app pueden ser de hoy mismo
+        val solo = Estado.construir(::sinRecientes, Bajados()); for (d in listOf("E1", "P1", "ARG", "BRA", "MEX")) assertTrue(d, e.ligas.getValue(d).ultima!! > solo.ligas.getValue(d).ultima!!)
+        assertTrue("${f.salud().mapValues { it.value.fallas }}", f.salud().size == Sitio.entries.size && f.salud().values.none { it.cambio || it.recorte })
     }
 }

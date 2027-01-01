@@ -6,6 +6,7 @@ import kotlinx.coroutines.sync.withPermit
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
 import java.time.LocalDate
 import java.time.YearMonth
@@ -93,8 +94,8 @@ class Fuentes(private val carpeta: File, private val esperar: suspend (Long) -> 
         r
     }
 
-    /** Un sitio que falla varias veces seguidas sin haber respondido nunca se deja de consultar por esta vez, en lugar de esperar archivo por archivo. */
-    private class Corte { private val seguidas = AtomicInteger(); val abierto get() = seguidas.get() >= 4; fun anotar(respondio: Boolean) { if (respondio) seguidas.set(-1000) else seguidas.incrementAndGet() } }
+    /** Un sitio con varios archivos perdidos, ya con sus reintentos, y que no ha respondido ninguno se deja de consultar por esta vez, en lugar de esperar archivo por archivo. */
+    private class Corte { private val perdidos = AtomicInteger(); val abierto get() = perdidos.get() >= 4; fun respondio() = perdidos.set(-1000); fun perdido() { perdidos.incrementAndGet() } }
 
     private suspend fun insistir(f: Fuente, cortes: ConcurrentHashMap<String, Corte>): Paso {
         val p = insistir(f, f.url, cortes)
@@ -107,11 +108,10 @@ class Fuentes(private val carpeta: File, private val esperar: suspend (Long) -> 
         val corte = cortes.getOrPut(URL(url).authority) { Corte() }
         for (vez in 0..2) {
             if (corte.abierto) return if (vez == 0) Paso.OMITIDO else Paso.SIN_RESPUESTA
-            val r = try { pedir(f, url) } catch (e: IOException) { Respuesta(Paso.SIN_RESPUESTA, reintentar = true) } catch (e: RuntimeException) { Respuesta(Paso.CAMBIO) }
-            corte.anotar(r.paso != Paso.SIN_RESPUESTA)
-            if (!r.reintentar || vez == 2) return r.paso
+            val r = try { pedir(f, url) } catch (e: SocketTimeoutException) { Respuesta(Paso.SIN_RESPUESTA, reintentar = vez == 0) } catch (e: IOException) { Respuesta(Paso.SIN_RESPUESTA, reintentar = true) } catch (e: RuntimeException) { Respuesta(Paso.CAMBIO) }
+            if (r.paso != Paso.SIN_RESPUESTA) { corte.respondio(); return r.paso }
             val pausa = r.pausa ?: ((if (vez == 0) 1_000L else 4_000L) + Random.nextLong(500))
-            if (pausa > 20_000) return r.paso
+            if (!r.reintentar || vez == 2 || pausa > 20_000) { corte.perdido(); return r.paso }
             esperar(pausa)
         }
         return Paso.SIN_RESPUESTA
@@ -168,7 +168,7 @@ class Fuentes(private val carpeta: File, private val esperar: suspend (Long) -> 
     }
 
     companion object {
-        const val AGENTE = "Fuchibol/2.4"
+        const val AGENTE = "Fuchibol/2.6"
         val COPAS = listOf("uefa.champions" to "UCL", "uefa.champions_qual" to "UCL", "uefa.europa" to "UEL", "uefa.europa_qual" to "UEL", "uefa.europa.conf" to "UECL",
             "uefa.europa.conf_qual" to "UECL", "uefa.super_cup" to "USC", "conmebol.libertadores" to "LIB", "conmebol.sudamericana" to "SUD", "conmebol.recopa" to "REC",
             "concacaf.champions" to "CCC", "concacaf.leagues.cup" to "LGC", "afc.champions" to "ACL", "afc.cup" to "AC2", "caf.champions" to "CAF", "fifa.cwc" to "CWC", "fifa.intercontinental_cup" to "INT")

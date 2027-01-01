@@ -152,6 +152,14 @@ class PantallasTest {
         m.pestana = 1; m.vistaPron = 3; m.mios = true; m.todosLosMeses = true; ver("g2_aciertos_tuyos", m)
     }
     @Test fun jugar() { val m = modelo(); m.ir(Ruta.Jugar(Cruce("Colombia", "Brazil", sede = 1))); ver("9_jugar", m) }
+    /** Una fuente caída, otra que cambió de formato y una a medias: se ve en Ajustes, y en Partidos si es ESPN. */
+    private fun conFallas(m: Modelo) {
+        val t = System.currentTimeMillis(); val h = 3600_000L; m.repo.gustos.revisado = t - h; m.repo.gustos.version = VERSION
+        m.repo.salud.value = mapOf(Sitio.FOOTBALL_DATA to Salud(t - 30 * h, t - h, 2, mapOf("a" to Paso.SIN_RESPUESTA, "b" to Paso.OMITIDO)), Sitio.ESPN to Salud(t - 5 * h, t - h, 1, mapOf("c" to Paso.SIN_RESPUESTA)),
+            Sitio.OPENFOOTBALL to Salud(t - h, t - h, 9, emptyMap()), Sitio.DATAHUB to Salud(t - h, t - h, 5, mapOf("d" to Paso.SIN_RESPUESTA)), Sitio.SELECCIONES to Salud(t - 90 * h, t - h, 1, mapOf("e" to Paso.CAMBIO)))
+    }
+    @Test fun fuentesCaidasEnPartidos() { val m = modelo(); m.repo.gustos.alternar("COL|Millonarios"); conFallas(m); ver("1e_fuentes", m) { regla.onNodeWithText("ESPN no responde", substring = true).assertExists() } }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h2300dp-xhdpi") fun fuentesCaidasEnAjustes() { val m = modelo(); conFallas(m); m.ir(Ruta.Ajustes); ver("99b_fuentes", m) { regla.onNodeWithText("Cambió la forma de sus datos", substring = true).assertExists(); regla.onNodeWithText("Versión del 31 de diciembre de 2026.").assertExists() } }
     @Test @Config(sdk = [35], qualifiers = "w400dp-h1900dp-xhdpi") fun ajustes() { val m = modelo(); m.repo.gustos.alternar("COL|Millonarios"); m.repo.gustos.ponerAvisos(true); org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<App>()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS); m.ir(Ruta.Ajustes); ver("99_ajustes", m) }
     @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.4f) fun pantallaChicaLetraGrande() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(proximo(e).cruce(e))); ver("a_chica", m) }
     @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f) fun listaChica() { ver("a_chica_lista", modelo()) }

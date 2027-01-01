@@ -35,9 +35,15 @@ class DescargaTest {
         val s = f.salud().getValue(Sitio.DATAHUB); assertEquals(setOf("fd_4.csv", "fd_5.csv"), s.fallas.keys); assertFalse(s.caida)
     }
 
+    /** Todos los primeros intentos fallan a la vez: un tropiezo del sitio no lo da por muerto. */
+    @Test fun unTropiezoNoCortaElSitio() {
+        val l = (1..20).map { "fd_$it.csv" }; for (a in l) rutas["/$a"] = { if (it == 1) Triple(503, "", emptyMap()) else Triple(200, csv(20), emptyMap()) }
+        assertTrue(bajar(*l.toTypedArray()).values.all { it == Paso.NUEVO })
+    }
+
     @Test fun unSitioMuertoNoSeInsisteArchivoPorArchivo() {
         val l = (1..40).map { "fd_$it.csv" }; for (a in l) rutas["/$a"] = { Triple(500, "", emptyMap()) }
-        val r = bajar(*l.toTypedArray()); assertTrue(r.values.none { it.llego }); assertTrue("${pedidos.values.sumOf { it.get() }}", pedidos.values.sumOf { it.get() } <= 10)
+        val r = bajar(*l.toTypedArray()); assertTrue(r.values.none { it.llego }); assertTrue("${pedidos.values.sumOf { it.get() }}", pedidos.values.sumOf { it.get() } <= 24)
         assertTrue("sin internet no se culpa a las fuentes", f.salud().isEmpty())
     }
 

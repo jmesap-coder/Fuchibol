@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -70,6 +71,27 @@ class Gustos(c: Context) {
     /** Última vez que se preguntó si hay un modelo más nuevo. */
     var modeloVisto: Long get() = p.getLong("modelo", 0); set(v) = p.edit { putLong("modelo", v) }
     var avisados: Set<String> get() = p.getStringSet("avisados", emptySet())!!; set(v) = p.edit { putStringSet("avisados", v) }
+    /** La activación inicial ya se mostró (aunque se saltara): no se vuelve a abrir sola. */
+    val onboardingVisto = MutableStateFlow(p.getBoolean("onboardingVisto", false))
+    /**
+     * Ya se pidió el permiso de notificaciones alguna vez: distingue "sin pedir" de "denegado para siempre".
+     * Observable: la pantalla de activación y Ajustes la leen para reaccionar a una denegación.
+     */
+    private val permisoPedidoEstado = mutableStateOf(p.getBoolean("permisoPedido", false))
+    var permisoPedido: Boolean
+        get() = permisoPedidoEstado.value
+        set(v) { permisoPedidoEstado.value = v; p.edit { putBoolean("permisoPedido", v) } }
+    fun marcarOnboardingVisto() { onboardingVisto.value = true; p.edit { putBoolean("onboardingVisto", true) } }
+    /** Último día del calendario elegido a mano en Partidos (epochDay); null si nunca se eligió. */
+    private var ultimoDia: Long get() = p.getLong("ultimoDia", Long.MIN_VALUE); set(v) = p.edit { putLong("ultimoDia", v) }
+    fun diaGuardado(): LocalDate? = ultimoDia.takeIf { it != Long.MIN_VALUE }?.let { LocalDate.ofEpochDay(it) }
+    fun guardarDia(d: LocalDate) { ultimoDia = d.toEpochDay() }
+    /** Últimos equipos elegidos en el selector, del más reciente al más antiguo. Clave propia, tope 10. */
+    val recientes = MutableStateFlow(p.getString("recientes", "").orEmpty().split('\n').filter { it.isNotBlank() })
+    fun registrarReciente(clave: String) {
+        recientes.value = (listOf(clave) + recientes.value.filter { it != clave }).take(10)
+        p.edit { putString("recientes", recientes.value.joinToString("\n")) }
+    }
 
     fun alternar(clave: String) { favoritos.value = favoritos.value.let { if (clave in it) it - clave else it + clave }; p.edit { putStringSet("favoritos", favoritos.value) } }
     /** Ligas y copas que la persona quiere tener a la mano en Tablas. */
@@ -85,7 +107,7 @@ class Gustos(c: Context) {
     fun ponerAvisos(v: Boolean) { avisos.value = v; p.edit { putBoolean("avisos", v) } }
 }
 
-const val VERSION = 13
+const val VERSION = 15
 
 enum class Sincro { QUIETO, BAJANDO, LISTO, SIN_RED }
 

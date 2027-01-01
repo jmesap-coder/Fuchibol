@@ -26,11 +26,14 @@ import com.fuchibol.app.datos.*
 import com.fuchibol.app.juego.*
 import com.fuchibol.app.motor.*
 import com.fuchibol.app.vivo.Vivos
+import java.time.LocalDate
 
 @Composable
 fun PantallaPartido(vm: Modelo, c: Cruce) {
     val e = LocalEstado.current; val ctx = LocalContext.current
     val p = c.partido?.let { e.buscar(it) }; val jugado = p?.jugado == true
+    // Saltar a la lista de partidos de la fecha del detalle: solo si esa fecha existe en el calendario de Inicio.
+    val fechaPartido = p?.fechaLocal(ZONA)?.takeIf { enRangoCalendario(it, LocalDate.now()) }
     val registro = remember(e, c) { p?.let { x -> e.registros.firstOrNull { it.partido == x } } }
     val r = remember(e, c) { predecir(e, c) }
     // relato y estadísticas, de partidos que ya empezaron; alineaciones y cuotas, desde una semana antes. Solo en ligas que la fuente cubre
@@ -45,6 +48,7 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().cancha(true).statusBarsPadding()) {
             BarraArriba(titulo, vm::volver) {
+                if (fechaPartido != null) BotonIcono(R.drawable.ic_partidos, "Ver los partidos de esa fecha", C.cal) { vm.abrirDia(fechaPartido) }
                 if (p != null && !jugado) Campana(vm, p)
                 if (!jugado) BotonIcono(R.drawable.ic_compartir, "Compartir", C.cal) {
                     val q = pct3(r.p); val m = r.marcador
