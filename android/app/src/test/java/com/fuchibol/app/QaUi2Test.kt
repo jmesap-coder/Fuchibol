@@ -319,8 +319,8 @@ class QaUi2Test {
         // "Todos" recupera la lista completa del día.
         tocarTexto("Todos")
         assertEquals(FiltroPartidos.TODOS, m.filtro)
-        assertTrue(existeTexto(e.nombre(a.local)))
-        assertTrue(existeTexto(e.nombre(b.local)))
+        assertTrue(regla.estaEnLaLista(e.nombre(a.local)))
+        assertTrue(regla.estaEnLaLista(e.nombre(b.local)))
     }
 
     // ---------- UI1-15..18 + UI-2: tarjeta y atajo reaccionan al favorito sin recargar ----------
@@ -373,6 +373,6 @@ class QaUi2Test {
         assertEquals("El salto vuelve a Inicio", 0, m.pestana)
         assertTrue("El salto no deja el detalle en la pila", m.rutas.isEmpty())
         assertTrue(existeDesc("Fecha seleccionada: ${fechaCabecera(hoy, p!!.fechaLocal(ZONA))}. Abrir calendario"))
-        assertTrue("El partido debe verse en la lista de su fecha", existeTexto(e.nombre(p!!.local)))
+        assertTrue("El partido debe verse en la lista de su fecha", regla.estaEnLaLista(e.nombre(p!!.local)))
     }
 }

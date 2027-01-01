@@ -221,7 +221,7 @@ class Ui2Test {
         regla.onNodeWithText("No hay partidos de tus equipos este día").assertExists()
         regla.onNodeWithText("Ver todos").performClick(); regla.waitForIdle()
         assertEquals(FiltroPartidos.TODOS, m.filtro)
-        regla.onNodeWithText(e.nombre(a.local)).assertExists()
+        assertTrue(regla.estaEnLaLista(e.nombre(a.local)))
         // Sin campanas: Con campana queda vacío y lo dice.
         regla.onNodeWithText("Con campana").performScrollTo().performClick(); regla.waitForIdle()
         regla.onNodeWithText("No hay partidos con campana este día").assertExists()
