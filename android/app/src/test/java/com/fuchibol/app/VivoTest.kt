@@ -104,6 +104,12 @@ class VivoTest {
         val col = e.partidos.filter { it.div == "COL" }; val f = col.last { it.jugado }
         assertEquals(listOf("COL|Bucaramanga", "COL|Santa Fe", 1, 3), listOf(f.local, f.visita, f.gl, f.gv)); assertEquals(1, col.count { it.dia == f.dia && it.local == f.local })
         assertEquals(20, e.plantel("COL").size)
+        // los tiros y córners llegan al modelo, venga el resultado de la app o de la fuente; en Argentina no se usan
+        assertTrue(col.count { it.jugado && it.dia > 20088 && it.tirosL != null && it.remates != null && it.corners != null } > 850)
+        assertTrue(e.partidos.filter { it.div == "BRA" && it.jugado && it.dia > 20064 }.count { it.remates != null } > 700); assertTrue(e.partidos.none { it.div == "ARG" && it.remates != null })
+        val bajado = Lector({ "COL" }, { emptyList() }, emptyMap()).espn(javaClass.getResource("/vivo/col_202612.json")!!.readText(), "COL", Estado.equivalencias(::leerDato)).filter { it.jugado }
+        println("VIVO COL bajados=${bajado.size} con tiros=${bajado.count { it.remates != null }}")
+        val sinTiros = bajado.map { it.copy(tirosL = null, tirosV = null, remates = null, corners = null) }; assertEquals(bajado.map { it.remates }, unir(listOf(sinTiros, bajado)) { -1 }.map { it.remates })
         // con solo la primera fecha del año siguiente publicada, siguen estando todos
         val fecha = """{"events":[""" + e.plantel("COL").let { val ids = kotlinx.serialization.json.Json.parseToJsonElement(leerDato("espn.json")).let { j -> (j as kotlinx.serialization.json.JsonObject).getValue("equipos") as kotlinx.serialization.json.JsonObject }.entries.associate { (k, v) -> (v as kotlinx.serialization.json.JsonPrimitive).content to k }
             it.take(16).chunked(2).mapIndexed { i, (a, b) -> """{"id":"$i","uid":"l:650","status":{"type":{"state":"pre","name":"STATUS_SCHEDULED"}},"competitions":[{"date":"2027-01-20T01:00Z","competitors":[{"homeAway":"home","team":{"id":"${ids[a]}"}},{"homeAway":"away","team":{"id":"${ids[b]}"}}]}]}""" }.joinToString(",") } + "]}"

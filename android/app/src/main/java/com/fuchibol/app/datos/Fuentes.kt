@@ -168,7 +168,7 @@ class Fuentes(private val carpeta: File, private val esperar: suspend (Long) -> 
     }
 
     companion object {
-        const val AGENTE = "Fuchibol/2.6"
+        const val AGENTE = "Fuchibol/3.2"
         val COPAS = listOf("uefa.champions" to "UCL", "uefa.champions_qual" to "UCL", "uefa.europa" to "UEL", "uefa.europa_qual" to "UEL", "uefa.europa.conf" to "UECL",
             "uefa.europa.conf_qual" to "UECL", "uefa.super_cup" to "USC", "conmebol.libertadores" to "LIB", "conmebol.sudamericana" to "SUD", "conmebol.recopa" to "REC",
             "concacaf.champions" to "CCC", "concacaf.leagues.cup" to "LGC", "afc.champions" to "ACL", "afc.cup" to "AC2", "caf.champions" to "CAF", "fifa.cwc" to "CWC", "fifa.intercontinental_cup" to "INT")
@@ -186,6 +186,8 @@ class Fuentes(private val carpeta: File, private val esperar: suspend (Long) -> 
         val DATAHUB = mapOf("premier-league" to "E0", "la-liga" to "SP1", "serie-a" to "I1", "bundesliga" to "D1", "ligue-1" to "F1")
         val ANUALES = mapOf("br.1" to "BRA", "co.1" to "COL", "ar.1" to "ARG")
         val PRINCIPALES = listOf("E0", "E1", "E2", "E3", "EC", "SC0", "SC1", "SC2", "SC3", "D1", "D2", "I1", "I2", "SP1", "SP2", "F1", "F2", "N1", "B1", "P1", "T1", "G1")
+        /** Ligas en las que el modelo usa los tiros y córners de ESPN. Argentina no: se probó y en 2023-2026 no mejoró. */
+        val TIROS_DE_ESPN = setOf("BRA", "COL")
         val EXTRAS = listOf("ARG", "AUT", "BRA", "CHN", "DNK", "FIN", "IRL", "JPN", "MEX", "NOR", "POL", "ROU", "RUS", "SWE", "SWZ", "USA")
         val SEMILLAS = EUROPA.map { (f, d) -> "2026-27_$f.json" to d } + ("2026_br.1.json" to "BRA")
     }

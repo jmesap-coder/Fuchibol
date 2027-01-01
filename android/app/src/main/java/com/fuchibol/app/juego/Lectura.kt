@@ -39,6 +39,8 @@ fun pct3(p: DoubleArray): List<Int> {
 fun dec(x: Double, n: Int = 1) = "%.${n}f".format(java.util.Locale.ROOT, x).replace('.', ',')
 private fun signo(x: Double) = (if (abs(x) < .05) "" else if (x > 0) "+" else "−") + dec(abs(x))
 
+private fun miles(x: Int) = ((x + 5) / 10 * 10).toString().let { if (it.length > 3) it.dropLast(3) + "." + it.takeLast(3) else it }
+
 fun titular(e: Estado, r: Prediccion): String {
     val k = r.signo; val q = "${pct3(r.p)[k]}%"
     if (k == 1) return "El empate es el resultado más probable, con $q."
@@ -65,6 +67,8 @@ fun factores(e: Estado, c: Cruce, r: Prediccion): List<Factor> {
         val nacional = (e.torneos[c.div]?.conf ?: e.copas.conf(c.local, c.visita)) in e.copas.nacional
         out += Factor(if (nacional) "Nivel" else "Nivel internacional", if (abs(d) < 15) "Llegan casi iguales, contando su liga y sus copas." else "$mejor está ${abs(d).roundToInt()} puntos por encima de $peor, contando su liga y sus copas.", lado(d, 500.0))
         out += Factor("Sede", if (c.sede == 0) "Cancha neutral: nadie juega en casa." else "$l juega en casa.", c.sede * 0.35)
+        val conf = e.torneos[c.div]?.conf ?: e.copas.conf(c.local, c.visita); val sube = e.copas.sube(conf, c.local, c.visita, c.sede == 0)
+        if (sube >= 0.3) out += Factor("Altura", "$l juega a ${miles(e.copas.metros(c.local))} metros. $v no acostumbra jugar tan alto.", lado(sube, 3.0))
         fun ult(t: String) = e.jugados(t).sortedBy { it.dia }.takeLast(5).map { val g = it.gl - it.gv; if (it.local == t) g else -g }
         val a = ult(r.local); val b = ult(r.visita)
         // un club chico contra uno grande: vale la pena decir de dónde sale su nivel

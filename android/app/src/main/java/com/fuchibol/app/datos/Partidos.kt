@@ -93,7 +93,10 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
 
     fun semilla(texto: String): List<Partido> = texto.lineSequence().filter { it.isNotBlank() }.map { l ->
         val c = l.split('\t'); val f = LocalDate.parse(c[1]); val p = pais(c[0])
-        Partido(c[0], f.toEpochDay().toInt(), instante(f, c[2], zonas[p]?.let(ZoneId::of)), "$p|${c[3]}", "$p|${c[4]}", c[5].toInt(), c[6].toInt())
+        // las de Colombia traen además tiros al arco, tiros totales y córners
+        fun par(i: Int) = c.getOrNull(i)?.toIntOrNull()?.let { a -> c.getOrNull(i + 1)?.toIntOrNull()?.let { a to it } }
+        val tiros = par(7)
+        Partido(c[0], f.toEpochDay().toInt(), instante(f, c[2], zonas[p]?.let(ZoneId::of)), "$p|${c[3]}", "$p|${c[4]}", c[5].toInt(), c[6].toInt(), tiros?.first, tiros?.second, par(9), par(11))
     }.toList()
 
     /**
@@ -125,20 +128,25 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
     }
 
     /** Un mes de una liga en los marcadores de ESPN: resultados y también los partidos por jugar. */
-    fun espn(texto: String, div: String, ids: Map<String, String>): List<Partido> = LectorVivo.lista(texto).mapNotNull { x ->
+    fun espn(texto: String, div: String, ids: Map<String, String>): List<Partido> {
+        val raiz = Json.parseToJsonElement(texto).jsonObject; val cuentas = cuentas(raiz)
+        return LectorVivo.lista(raiz).mapNotNull { x -> espn(x, div, ids, if (x.terminado) CUENTAS.map { par(cuentas[x.id], it) } else listOf(null, null, null)) }
+    }
+
+    private fun espn(x: EnVivo, div: String, ids: Map<String, String>, n: List<Pair<Int, Int>?>): Partido? {
         // un recién ascendido que la app no conoce entra con el nombre de la fuente
         val a = ids[x.local.id] ?: "${pais(div)}|${x.local.nombre}"; val b = ids[x.visita.id] ?: "${pais(div)}|${x.visita.nombre}"
-        if (x.estado == "post" && !x.terminado) return@mapNotNull null
+        if (x.estado == "post" && !x.terminado) return null
         val dia = Instant.ofEpochSecond(x.inicio).atZone(ZoneId.of(zonas.getValue(pais(div)))).toLocalDate().toEpochDay().toInt()
-        Partido(div, dia, x.inicio, a, b, x.local.goles.takeIf { x.terminado }, x.visita.goles.takeIf { x.terminado })
+        return Partido(div, dia, x.inicio, a, b, x.local.goles.takeIf { x.terminado }, x.visita.goles.takeIf { x.terminado }, n[0]?.first, n[0]?.second, n[1], n[2])
     }
 
     /** Un mes de una liga resumido por [resumirLiga]: los terminados, con goles, tiros al arco, tiros totales y córners, y los que ya tienen hora confirmada. */
     fun liga(resumen: String, div: String, ids: Map<String, String>): List<Partido> = resumen.lineSequence().filter { it.isNotEmpty() }.mapNotNull { l ->
         runCatching {
             val c = l.split('\t'); val s = c[0].toLong(); fun n(i: Int) = c.getOrNull(i)?.toIntOrNull()
-            // el modelo solo aprendió con tiros en las ligas donde football-data.co.uk los publica
-            fun par(i: Int) = if (div in Fuentes.PRINCIPALES) n(i)?.let { a -> n(i + 1)?.let { a to it } } else null
+            // solo en las ligas donde se probó que mejoran el pronóstico: las que publica football-data.co.uk y las de [Fuentes.TIROS_DE_ESPN]
+            fun par(i: Int) = if (div in Fuentes.PRINCIPALES || div in Fuentes.TIROS_DE_ESPN) n(i)?.let { a -> n(i + 1)?.let { a to it } } else null
             val tiros = par(5)
             Partido(div, Instant.ofEpochSecond(s).atZone(zonas[pais(div)]?.let(ZoneId::of) ?: londres).toLocalDate().toEpochDay().toInt(), s, ids.getValue(c[1]), ids.getValue(c[2]),
                 n(3), n(4), tiros?.first, tiros?.second, par(7), par(9))
@@ -222,20 +230,21 @@ class Lector(private val pais: (String) -> String, private val conocidos: (Strin
             val raiz = Json.parseToJsonElement(texto).jsonObject
             val datos = raiz.getValue("events").jsonArray.map { it.jsonObject }
             val firmes = datos.filter { o -> (o["competitions"].lista().firstOrNull().obj()?.get("timeValid") as? JsonPrimitive)?.booleanOrNull == true }.mapNotNull { it.s("id") }.toSet()
-            val cuentas = datos.associate { o ->
-                o.s("id") to o["competitions"].lista().firstOrNull().obj()?.get("competitors").lista().mapNotNull { it.obj() }.associate { b ->
-                    b.s("homeAway") to b["statistics"].lista().mapNotNull { it.obj() }.associate { it.s("name") to it.s("displayValue")?.toIntOrNull() } }
-            }
+            val cuentas = cuentas(raiz)
             return LectorVivo.lista(raiz).mapNotNull { x ->
                 if (x.detalle == "STATUS_FULL_TIME") {
-                    // donde no los cuentan, vienen los dos en cero
-                    listOf(x.inicio, x.local.id, x.visita.id, x.local.goles, x.visita.goles) + listOf("shotsOnTarget", "totalShots", "wonCorners").flatMap { k ->
-                        val a = cuentas[x.id]?.get("home")?.get(k); val b = cuentas[x.id]?.get("away")?.get(k)
-                        if (a != null && b != null && a + b > 0) listOf(a, b) else listOf("", "")
-                    }
+                    listOf(x.inicio, x.local.id, x.visita.id, x.local.goles, x.visita.goles) + CUENTAS.flatMap { k -> par(cuentas[x.id], k)?.toList() ?: listOf("", "") }
                 } else if (x.id in firmes && x.estado == "pre" && x.detalle == "STATUS_SCHEDULED") listOf(x.inicio, x.local.id, x.visita.id) else null
             }.joinToString("\n") { it.joinToString("\t") }
         }
+        private val CUENTAS = listOf("shotsOnTarget", "totalShots", "wonCorners")
+        /** Estadísticas de cada partido de una lista de la fuente: id, lado, nombre. */
+        private fun cuentas(raiz: JsonObject): Map<String?, Map<String?, Map<String?, Int?>>> = raiz["events"].lista().mapNotNull { it.obj() }.associate { o ->
+            o.s("id") to o["competitions"].lista().firstOrNull().obj()?.get("competitors").lista().mapNotNull { it.obj() }.associate { b ->
+                b.s("homeAway") to b["statistics"].lista().mapNotNull { it.obj() }.associate { it.s("name") to it.s("displayValue")?.toIntOrNull() } }
+        }
+        /** Donde no los cuentan, vienen los dos en cero. */
+        private fun par(c: Map<String?, Map<String?, Int?>>?, k: String): Pair<Int, Int>? { val a = c?.get("home")?.get(k); val b = c?.get("away")?.get(k); return if (a != null && b != null && a + b > 0) a to b else null }
         private val NACIONALES = Fuentes.NACIONALES.map { it.second }.toSet() + Fuentes.SUPERCOPAS.map { it.second }
         private val GRUPO = Regex("Group [A-L]$")
         private val GOLES = setOf(Tipo.GOL, Tipo.GOL_PENAL, Tipo.AUTOGOL)
@@ -281,6 +290,9 @@ fun unir(fuentes: List<List<Partido>>, temporada: (Partido) -> Int): List<Partid
         val q = mapa[k]
         mapa[k] = when {
             q == null -> p
+            // el marcador llegó primero de una fuente sin tiros, y otra los tiene
+            p.div in Fuentes.TIROS_DE_ESPN && q.jugado && q.tirosL == null && q.remates == null && q.corners == null && p.gl == q.gl && p.gv == q.gv ->
+                q.copy(inicio = q.inicio ?: p.inicio.takeIf { p.dia == q.dia }, tirosL = p.tirosL, tirosV = p.tirosV, remates = p.remates, corners = p.corners)
             !q.jugado && p.jugado -> p.copy(inicio = p.inicio ?: q.inicio.takeIf { q.dia == p.dia })
             q.inicio == null && p.dia == q.dia -> q.copy(inicio = p.inicio)
             else -> q

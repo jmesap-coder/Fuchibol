@@ -122,6 +122,7 @@ class PantallasTest {
     @Test fun mls() = copa("c9_mls", "USA", 0)
     @Test fun diaDeCopa() { val m = modelo(); m.dia = LocalDate.of(2027, 1, 20); ver("d1_dia_ucl", m) }
     @Test @Config(sdk = [35], qualifiers = "w400dp-h1900dp-xhdpi") fun partidoDeCopa() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(e.partidos.first { it.div == "UCL" && !it.jugado }.cruce(e))); ver("d2_partido_ucl", m) }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h1900dp-xhdpi") fun copaConAltura() { val m = modelo(); val e = m.repo.estado.value!!; val alto = e.soloCopas.first { "Bolívar" in it || "Bolivar" in it }; m.ir(Ruta.Partido(Cruce(alto, "BRA|Flamengo RJ", "LIB", sede = 1))); ver("d8_altura", m) { regla.onAllNodesWithText("Altura", substring = true).onFirst().assertExists() } }
     @Test fun finalConPenales() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(e.partidos.last { it.div == "UCL" && it.copa!!.penales != null }.cruce(e))); ver("d3_penales", m) }
     @Test fun misMarcadoresVacio() { val m = modelo(); m.pestana = 3; m.vistaTu = 0; ver("8b_vacio", m, 2) }
     @Test fun predecirMixto() { val m = modelo(); m.pestana = 1; m.local = "BRA|Flamengo RJ"; m.visita = "ENG|Arsenal"; ver("d4_mixto", m) }
@@ -209,7 +210,7 @@ class PantallasTest {
             Sitio.OPENFOOTBALL to Salud(t - h, t - h, 9, emptyMap()), Sitio.DATAHUB to Salud(t - h, t - h, 5, mapOf("d" to Paso.SIN_RESPUESTA)), Sitio.SELECCIONES to Salud(t - 90 * h, t - h, 1, mapOf("e" to Paso.CAMBIO)))
     }
     @Test fun fuentesCaidasEnPartidos() { val m = modelo(); m.repo.gustos.alternar("COL|Millonarios"); conFallas(m); ver("1e_fuentes", m) { regla.onNodeWithText("ESPN no responde", substring = true).assertExists() } }
-    @Test @Config(sdk = [35], qualifiers = "w400dp-h2300dp-xhdpi") fun fuentesCaidasEnAjustes() { val m = modelo(); conFallas(m); m.ir(Ruta.Ajustes); ver("99b_fuentes", m) { regla.onNodeWithText("Cambió la forma de sus datos", substring = true).assertExists(); regla.onNodeWithText("Versión del 31 de diciembre de 2026.").assertExists() } }
+    @Test @Config(sdk = [35], qualifiers = "w400dp-h2300dp-xhdpi") fun fuentesCaidasEnAjustes() { val m = modelo(); conFallas(m); m.ir(Ruta.Ajustes); ver("99b_fuentes", m) { regla.onNodeWithText("Cambió la forma de sus datos", substring = true).assertExists(); regla.onNodeWithText("Versión del 1 de enero de 2027.").assertExists() } }
     @Test @Config(sdk = [35], qualifiers = "w400dp-h1900dp-xhdpi") fun ajustes() { val m = modelo(); m.repo.gustos.alternar("COL|Millonarios"); m.repo.gustos.ponerAvisos(true); org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<App>()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS); m.ir(Ruta.Ajustes); ver("99_ajustes", m) }
     @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.4f) fun pantallaChicaLetraGrande() { val m = modelo(); val e = m.repo.estado.value!!; m.ir(Ruta.Partido(proximo(e).cruce(e))); ver("a_chica", m) }
     @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f) fun listaChica() { ver("a_chica_lista", modelo()) }

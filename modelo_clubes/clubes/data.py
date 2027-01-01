@@ -28,6 +28,7 @@ LIGAS = {
     'ROM': ('ROU', 1, 'Liga I', 'EUR'), 'RUS': ('RUS', 1, 'Premier League', 'EUR'),
     'SUI': ('SUI', 1, 'Super League', 'EUR'), 'SWE': ('SWE', 1, 'Allsvenskan', 'EUR'),
     'ARG': ('ARG', 1, 'Liga Profesional', 'SAM'), 'BRA': ('BRA', 1, 'Brasileirão', 'SAM'),
+    'COL': ('COL', 1, 'Liga BetPlay', 'SAM'),   # v4: resultados, tiros y córners de ESPN (data/suramerica.csv)
     'MEX': ('MEX', 1, 'Liga MX', 'NAM'), 'USA': ('USA', 1, 'MLS', 'NAM'),
     'CHN': ('CHN', 1, 'Super League', 'ASI'), 'JAP': ('JPN', 1, 'J1 League', 'ASI'),
 }
