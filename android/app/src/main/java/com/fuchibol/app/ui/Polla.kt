@@ -92,7 +92,7 @@ private fun Entrada(vm: Modelo, ocupado: Boolean) {
                 Row(Modifier.padding(vertical = 14.dp).semantics(true) { }) { Text("$n", style = T.cifra(34), modifier = Modifier.width(34.dp)); Column { Text(t.first, style = T.seccion); Text(t.second, style = T.nota, color = C.suave) } }; Linea()
             }
             Spacer(Modifier.height(20.dp)); Boton(if (ocupado) "Entrando…" else "Entrar con Google", Modifier.fillMaxWidth(), !ocupado) { vm.entrarConGoogle(ctx) }; Falla(vm)
-            Spacer(Modifier.height(10.dp)); Text("Tus amigos solo ven el apodo que elijas. Tu correo queda guardado en la cuenta, pero no se le muestra a nadie. Puedes borrar todo cuando quieras.", style = T.nota, color = C.suave)
+            Spacer(Modifier.height(10.dp)); Text("La cuenta es opcional y solo sirve para jugar con amigos. Todo lo demás funciona igual sin entrar.", style = T.fuerte); Spacer(Modifier.height(8.dp)); Text("Tus amigos solo ven el apodo que elijas. Tu correo queda guardado en la cuenta, pero no se le muestra a nadie. Puedes borrar todo cuando quieras.", style = T.nota, color = C.suave)
         }
     }
 }

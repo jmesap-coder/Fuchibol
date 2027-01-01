@@ -27,7 +27,8 @@ import java.time.Instant
 class PollaPantallasTest {
     @get:Rule val regla = createAndroidComposeRule<ComponentActivity>()
     private val app: App get() = ApplicationProvider.getApplicationContext()
-    private val nube = ServidorFalso { r -> when {
+    private val pedidos = java.util.concurrent.atomic.AtomicInteger()
+    private val nube = ServidorFalso { r -> pedidos.incrementAndGet(); when {
         "/token" in r -> ServidorFalso.Respuesta(200, """{"refresh_token":"r","id_token":"i","expires_in":"3600"}""".toByteArray())
         r.contains("/marcadores?") -> ServidorFalso.Respuesta(200, "{}".toByteArray())
         "runQuery" in r -> ServidorFalso.Respuesta(200, "[]".toByteArray())
@@ -62,6 +63,13 @@ class PollaPantallasTest {
     private fun asentar() { regla.waitForIdle(); Thread.sleep(500); regla.waitForIdle() }
 
     @Test fun sinEntrar() = ver("p1_entrada", modelo(uid = null))
+    /** La cuenta es opcional: se pone un marcador, se guarda y no sale ni una petición a la nube. */
+    @Test fun sinCuentaTodoSigue() {
+        val m = modelo(uid = null); val e = m.repo.estado.value!!; val x = e.partidos.first { !it.jugado && it.div == "E0" && cierre(it) > Instant.now() }; m.ir(Ruta.Partido(x.cruce(e)))
+        regla.setContent { Tema(1) { Aplicacion(m) } }; asentar(); regla.onNode(hasText("Guardar ", substring = true)).performScrollTo().performClick(); asentar()
+        assertNotNull(m.repo.gustos.pronosticos.value[e.clave(x)]); regla.onAllNodesWithText("tus grupos", substring = true).assertCountEquals(0); regla.onAllNodesWithText("Google", substring = true).assertCountEquals(0)
+        kotlinx.coroutines.runBlocking { app.sincronizarAmigos(true) }; assertEquals(0, pedidos.get())
+    }
     @Test fun sinEntrarNoche() = ver("p1b_entrada", modelo(uid = null), 2)
     @Test fun apodo() = ver("p2_apodo", modelo(apodo = "") { emptyList() })
     @Test fun sinGrupos() = ver("p3_sin_grupos", modelo { emptyList() })

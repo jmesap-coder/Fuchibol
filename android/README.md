@@ -126,6 +126,7 @@ camisetas y los controles. El amarillo se reserva para tarjetas y advertencias.
 
 Tú > Amigos: cada quien entra con Google, crea un grupo o entra con un código, y sus marcadores valen para todos los grupos que siguen esa competición.
 Solo aparece si está `app/src/main/assets/google-services.json`, el archivo que entrega Firebase para el paquete `com.fuchibol.app.nuevo`. No se sube al repositorio.
+La cuenta es opcional: sin entrar, la app funciona completa y no habla con Firebase.
 
 - `polla/Nube.kt` habla con las cuentas y Firestore por su interfaz web. `polla/Amigos.kt` guarda lo último en el teléfono, sube lo pendiente y baja lo nuevo.
   `polla/Polla.kt` arma la tabla: cada teléfono la calcula con los resultados que ya tiene, así que no hay puntos que alterar en la nube.
