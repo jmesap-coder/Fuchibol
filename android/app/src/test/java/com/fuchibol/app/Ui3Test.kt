@@ -199,6 +199,15 @@ class Ui3Test {
         assertEquals("ENG|Arsenal", m.repo.gustos.recientes.value.first())
     }
 
+    @Test fun enTusEquiposTambienHaySelecciones() {
+        val m = modelo(); m.ir(Ruta.Elegir(2)); montar(m)
+        buscar("Colombia")
+        regla.onNodeWithContentDescription("Agregar a favoritos Colombia").performClick(); asentar()
+        assertTrue("Colombia" in m.repo.gustos.favoritos.value)
+        regla.onNodeWithContentDescription("Quitar de favoritos Colombia").performClick(); asentar()
+        assertFalse("Colombia" in m.repo.gustos.favoritos.value)
+    }
+
     // ---------- sugerencia de la liga del rival ----------
 
     @Test fun sugerenciaDeLigaDelRivalParaVisitanteYParaLocal() {

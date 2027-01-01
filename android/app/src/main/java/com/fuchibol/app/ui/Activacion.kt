@@ -55,7 +55,7 @@ fun TarjetaActivacion(vm: Modelo) {
 }
 
 /**
- * Activación inicial en tres pasos: elegir 1-3 equipos, explicar los avisos y pedir el permiso
+ * Activación inicial en tres pasos: elegir uno o más equipos, explicar los avisos y pedir el permiso
  * con contexto, y ofrecer una notificación de prueba. Se puede saltar en cualquier momento.
  */
 @Composable
@@ -63,13 +63,10 @@ fun PantallaOnboarding(vm: Modelo) {
     val e = LocalEstado.current
     val ctx = LocalContext.current
     val g = vm.repo.gustos
-    val fav by g.favoritos.collectAsStateWithLifecycle()
-    // Los favoritos que ya había al entrar no se tocan; los que se elijan aquí sí se pueden quitar.
-    val base by rememberSaveable(stateSaver = ListaSaver) { mutableStateOf(fav.toList()) }
     var paso by rememberSaveable { mutableIntStateOf(0) }
-    var elegidos by rememberSaveable(stateSaver = ListaSaver) { mutableStateOf(base.take(3)) }
+    // Empieza con los favoritos que ya había. No hay tope de equipos.
+    var elegidos by rememberSaveable(stateSaver = ListaSaver) { mutableStateOf(g.favoritos.value.toList()) }
     var q by rememberSaveable { mutableStateOf("") }
-    var avisoLimite by rememberSaveable { mutableStateOf(false) }
     var intento by rememberSaveable { mutableIntStateOf(0) }
 
     var permitido by remember { mutableStateOf(AvisoPermiso.concedido(ctx)) }
@@ -99,13 +96,9 @@ fun PantallaOnboarding(vm: Modelo) {
     val sugiClubes = remember(indice) { SUGERENCIAS_CLUBES.filter { it in porClave } }
     val sugiSelecciones = remember(indice) { SUGERENCIAS_SELECCIONES.filter { it in porClave } }
 
-    fun alternarEquipo(k: String) {
-        if (k in elegidos) { elegidos = elegidos - k; avisoLimite = false }
-        else if (elegidos.size >= 3) avisoLimite = true
-        else { elegidos = elegidos + k; avisoLimite = false }
-    }
+    fun alternarEquipo(k: String) { elegidos = if (k in elegidos) elegidos - k else elegidos + k }
     fun continuarPaso1() {
-        val destino = (base + elegidos).toSet()
+        val destino = elegidos.toSet()
         for (k in g.favoritos.value - destino) g.alternar(k)
         for (k in destino - g.favoritos.value) g.alternar(k)
         paso = 1
@@ -127,19 +120,16 @@ fun PantallaOnboarding(vm: Modelo) {
                 0 -> {
                     Text("Elige tus equipos", style = T.cifra(40), modifier = Modifier.semantics { heading() })
                     Spacer(Modifier.height(6.dp))
-                    Text("Te avisaremos cuando jueguen y verás sus partidos primero. Puedes elegir entre 1 y 3 equipos o selecciones.", style = T.nota, color = C.suave)
+                    Text("Te avisaremos cuando jueguen y verás sus partidos primero. Elige todos los equipos y selecciones que quieras.", style = T.nota, color = C.suave)
                     Spacer(Modifier.height(14.dp))
                     if (elegidos.isNotEmpty()) {
-                        Text("Elegidos (${elegidos.size} de 3)", style = T.chico, color = C.suave)
+                        Text("Elegidos (${elegidos.size})", style = T.chico, color = C.suave)
                         Spacer(Modifier.height(6.dp))
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for (k in elegidos) ChipElegido(k, duplicados) { alternarEquipo(k) }
+                            // el último elegido va primero, para que se vea sin deslizar
+                            for (k in elegidos.asReversed()) ChipElegido(k, duplicados) { alternarEquipo(k) }
                         }
                         Spacer(Modifier.height(12.dp))
-                    }
-                    if (avisoLimite) {
-                        Text("Puedes elegir hasta 3 equipos. Quita uno para agregar otro.", style = T.nota, color = C.mal)
-                        Spacer(Modifier.height(8.dp))
                     }
                     CampoBuscar(q, "Buscar equipo o selección", 0.dp) { q = it }
                     if (q.isNotBlank()) {

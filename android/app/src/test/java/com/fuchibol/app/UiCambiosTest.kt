@@ -199,27 +199,45 @@ class UiCambiosTest {
         regla.onNodeWithText("Elige tus equipos").assertExists()
     }
 
-    @Test fun elegirHastaTresYContinuarAplicaFavoritos() {
+    @Test fun elegirMasDeTresYContinuarAplicaFavoritos() {
         val m = modelo(); m.abrirOnboarding(); montar(m)
         regla.onNodeWithText("Elige tus equipos").assertExists()
         buscarY("Real Madrid"); regla.onNodeWithContentDescription("Elegir Real Madrid").performClick(); regla.waitForIdle()
         buscarY("Barcelona"); regla.onNodeWithContentDescription("Elegir Barcelona").performClick(); regla.waitForIdle()
         buscarY("Arsenal"); regla.onNodeWithContentDescription("Elegir Arsenal").performClick(); regla.waitForIdle()
-        regla.onNodeWithText("Elegidos (3 de 3)").assertExists()
-        // El cuarto no entra y se avisa sin perder la selección. "Chelsea" tiene un único nodo con ese nombre.
+        regla.onNodeWithText("Elegidos (3)").assertExists()
+        // El cuarto también entra: no hay tope. "Chelsea" tiene un único nodo con ese nombre.
         buscarY("Chelsea"); regla.onNodeWithContentDescription("Elegir Chelsea").performClick(); regla.waitForIdle()
-        regla.onNodeWithText("Puedes elegir hasta 3 equipos. Quita uno para agregar otro.").assertExists()
-        regla.onNodeWithText("Elegidos (3 de 3)").assertExists()
+        regla.onNodeWithText("Elegidos (4)").assertExists()
         regla.onNodeWithText("Continuar").performClick(); regla.waitForIdle()
-        assertEquals(setOf("ESP|Real Madrid", "ESP|Barcelona", "ENG|Arsenal"), m.repo.gustos.favoritos.value)
+        assertEquals(setOf("ESP|Real Madrid", "ESP|Barcelona", "ENG|Arsenal", "ENG|Chelsea"), m.repo.gustos.favoritos.value)
         regla.onNodeWithText("Avisos de tus equipos").assertExists()
+    }
+
+    @Test fun clubesSePuedenMarcarDespuesDeVariasSelecciones() {
+        val m = modelo(); m.abrirOnboarding(); montar(m)
+        for (n in listOf("Colombia", "Argentina", "Brasil", "Francia", "Millonarios", "Real Madrid")) {
+            regla.onNodeWithContentDescription("Elegir $n").performScrollTo().performClick(); regla.waitForIdle()
+        }
+        regla.onNodeWithText("Elegidos (6)").assertExists()
+        regla.onNodeWithText("Continuar").performClick(); regla.waitForIdle()
+        assertEquals(setOf("Colombia", "Argentina", "Brazil", "France", "COL|Millonarios", "ESP|Real Madrid"), m.repo.gustos.favoritos.value)
+    }
+
+    @Test fun conFavoritosPreviosSeVenTodosYSePuedenQuitar() {
+        val previos = listOf("ENG|Arsenal", "ESP|Real Madrid", "ESP|Barcelona", "ENG|Chelsea", "Colombia")
+        val m = modelo(); previos.forEach { m.repo.gustos.alternar(it) }; m.abrirOnboarding(); montar(m)
+        regla.onNodeWithText("Elegidos (5)").assertExists()
+        regla.onNodeWithContentDescription("Quitar Chelsea de tus equipos").performScrollTo().performClick(); regla.waitForIdle()
+        regla.onNodeWithText("Continuar").performClick(); regla.waitForIdle()
+        assertEquals(previos.toSet() - "ENG|Chelsea", m.repo.gustos.favoritos.value)
     }
 
     @Test fun quitarUnElegidoAntesDeContinuar() {
         val m = modelo(); m.abrirOnboarding(); montar(m)
         buscarY("Real Madrid"); regla.onNodeWithContentDescription("Elegir Real Madrid").performClick(); regla.waitForIdle()
         regla.onNodeWithContentDescription("Quitar Real Madrid de tus equipos").performClick(); regla.waitForIdle()
-        regla.onNodeWithText("Elegidos (1 de 3)").assertDoesNotExist()
+        regla.onNodeWithText("Elegidos (1)").assertDoesNotExist()
         regla.onNodeWithText("Continuar").assertIsNotEnabled()
         assertTrue(m.repo.gustos.favoritos.value.isEmpty())
     }

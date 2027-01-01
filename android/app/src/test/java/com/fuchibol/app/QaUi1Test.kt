@@ -174,22 +174,19 @@ class QaUi1Test {
         assertFalse(vm.repo.gustos.avisos.value)
         regla.onNodeWithText("Continuar").assertExists().assertIsNotEnabled()
 
-        // 2) Elegir 1-3 equipos o selecciones; el cuarto no entra.
+        // 2) Elegir equipos o selecciones, sin tope.
         elegirEquipo("Colombia")
-        regla.onNodeWithText("Elegidos (1 de 3)").assertExists()
+        regla.onNodeWithText("Elegidos (1)").assertExists()
         elegirEquipo("Real Madrid")
         elegirEquipo("Chelsea")
-        regla.onNodeWithText("Elegidos (3 de 3)").assertExists()
-        // Cuarto equipo con nombre único (Tottenham): no entra y se explica el límite.
+        regla.onNodeWithText("Elegidos (3)").assertExists()
         elegirEquipo("Tottenham")
-        regla.onNodeWithText("Puedes elegir hasta 3 equipos. Quita uno para agregar otro.").assertExists()
-        regla.onNodeWithText("Elegidos (3 de 3)").assertExists()
-        regla.onNodeWithContentDescription("Elegir Tottenham", substring = true).assertExists()
+        regla.onNodeWithText("Elegidos (4)").assertExists()
         assertTrue("Nada se guarda hasta Continuar", vm.repo.gustos.favoritos.value.isEmpty())
 
         tocarTexto("Continuar")
         regla.onNodeWithText("Paso 2 de 3").assertExists()
-        assertEquals(setOf("Colombia", "ESP|Real Madrid", "ENG|Chelsea"), vm.repo.gustos.favoritos.value)
+        assertEquals(setOf("Colombia", "ESP|Real Madrid", "ENG|Chelsea", "ENG|Tottenham"), vm.repo.gustos.favoritos.value)
 
         // 3) El paso 2 explica qué se avisa y pide permiso con contexto, no solo.
         regla.onNodeWithText("Avisos de tus equipos").assertExists()
@@ -227,7 +224,7 @@ class QaUi1Test {
         tocarTexto("Listo")
         regla.onNodeWithText("Paso 3 de 3").assertDoesNotExist()
         assertTrue(vm.repo.gustos.onboardingVisto.value)
-        assertEquals(setOf("Colombia", "ESP|Real Madrid", "ENG|Chelsea"), vm.repo.gustos.favoritos.value)
+        assertEquals(setOf("Colombia", "ESP|Real Madrid", "ENG|Chelsea", "ENG|Tottenham"), vm.repo.gustos.favoritos.value)
         assertTrue(vm.repo.gustos.avisos.value)
         assertTrue(vm.rutas.none { it == Ruta.Onboarding })
         regla.onNodeWithText("Elige tus equipos y activa avisos").assertDoesNotExist()
@@ -235,7 +232,7 @@ class QaUi1Test {
         // 7) Un relanzamiento (lectura nueva de preferencias) no vuelve a abrir la activación.
         val g2 = Gustos(app)
         assertTrue("Onboarding visto debe persistir", g2.onboardingVisto.value)
-        assertEquals("Los favoritos deben persistir", setOf("Colombia", "ESP|Real Madrid", "ENG|Chelsea"), g2.favoritos.value)
+        assertEquals("Los favoritos deben persistir", setOf("Colombia", "ESP|Real Madrid", "ENG|Chelsea", "ENG|Tottenham"), g2.favoritos.value)
         assertTrue("Los avisos deben persistir", g2.avisos.value)
         abrirApp(vm)
         regla.onNodeWithText("Paso 1 de 3").assertDoesNotExist()

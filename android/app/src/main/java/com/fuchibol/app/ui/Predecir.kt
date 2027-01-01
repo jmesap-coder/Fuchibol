@@ -131,8 +131,8 @@ fun Elegir(vm: Modelo, lado: Int) {
     var ligaFiltro by remember { mutableStateOf("") }
     val ligas = remember(e) { e.ligas.values.filter { it.ultima != null }.sortedWith(compareBy({ Estado.orden(it.codigo) }, { it.pais }, { it.nivel })) }
     val selecciones = remember(e) { e.selecciones.equipos.values.filter { e.selecciones.ultima - it.ultimo < 900 }.sortedBy { normal(it.nombre) }.map { it.clave } }
-    val catalogo = remember(e, sel) {
-        (if (sel) selecciones else (if (lado == 3) selecciones else emptyList()) + ligas.flatMap { l -> e.plantel(l.codigo) } + e.soloCopas)
+    val catalogo = remember(e, sel, lado) {
+        (if (sel) selecciones else (if (lado == 2 || lado == 3) selecciones else emptyList()) + ligas.flatMap { l -> e.plantel(l.codigo) } + e.soloCopas)
             .distinct().sortedWith(compareBy({ normal(e.nombre(it)) }, { it }))
     }
     val enCatalogo = remember(catalogo) { catalogo.toSet() }
@@ -161,7 +161,7 @@ fun Elegir(vm: Modelo, lado: Int) {
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
             BarraArriba(when { lado == 0 -> "Equipo local"; lado == 1 -> "Equipo visitante"; lado == 2 -> "Tus equipos"; lado == 3 -> "Buscar equipo"; else -> "Cambiar equipo" }, vm::volver) { if (lado == 2) TextButton(vm::volver) { Text("Listo", style = T.cifra(15)) } }
-            CampoBuscar(q, if (lado == 3) "Club o selección" else if (sel) "Buscar selección" else "Buscar en todas las ligas") { q = it }
+            CampoBuscar(q, if (lado == 2 || lado == 3) "Club o selección" else if (sel) "Buscar selección" else "Buscar en todas las ligas") { q = it }
         }
         if (!sel && q.isBlank()) Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = MARGEN).padding(vertical = 2.dp),
