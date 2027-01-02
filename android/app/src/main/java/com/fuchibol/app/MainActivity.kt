@@ -36,9 +36,16 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); abrirPartido(intent) }
-    private fun abrirPartido(i: Intent?) { i?.getStringExtra(PARTIDO)?.let(vm::abrirPartido) }
+    private fun abrirPartido(i: Intent?) {
+        i?.getStringExtra(PARTIDO)?.let(vm::abrirPartido)
+        i?.getStringExtra(GRUPO)?.let(vm::abrirGrupo)
+        if (i?.getBooleanExtra(EQUIPOS, false) == true) vm.abrirEquipos()
+    }
 
-    companion object { /** "local>visita>día" del partido que se abre al tocar un aviso. */ const val PARTIDO = "partido" }
+    companion object { /** "local>visita>día" del partido que se abre al tocar un aviso. */ const val PARTIDO = "partido"
+        /** Desde un widget: el grupo de la polla que se abre, o vacío para ir a Amigos. */ const val GRUPO = "grupo"
+        /** Desde un widget: abre el selector de equipos. */ const val EQUIPOS = "equipos"
+    }
 
     override fun onStart() { super.onStart(); vm.alAbrir() }
 }

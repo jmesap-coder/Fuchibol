@@ -161,6 +161,19 @@ cd firebase && firebase emulators:start --only auth,firestore --project demo-fuc
 FUCHIBOL_FIREBASE=1 gradle :app:testDebugUnitTest --tests '*Polla*'
 ```
 
+## Widgets
+
+Hay dos para la pantalla de inicio: `WidgetPartidos` (el partido que importa de tus equipos, y los que siguen si hay espacio) y `WidgetPolla` (la tabla de un grupo; la flecha pasa al siguiente).
+Se ponen desde Ajustes o desde el selector del teléfono. Sus nombres de clase no pueden cambiar: Android borraría los que la gente ya puso.
+
+- `widget/Resumen.kt` decide qué se muestra y lo guarda en `widgets.json`, para poder dibujar sin abrir los modelos, que tarda segundos.
+- `widget/Dibujo.kt` elige la forma según el tamaño. Android no deja usar ahí la letra de la app: se usa la angosta del teléfono.
+- `widget/Widgets.kt` los mantiene al día. Con la app o el seguimiento en vivo despiertos, cada cambio se dibuja enseguida. Si no, una alarma suena en el próximo cambio y cada dos
+  minutos durante un partido; no despierta el teléfono, así que con la pantalla apagada no consulta nada. Dos horas después de un partido del grupo se vuelve a mirar la tabla.
+
+`WidgetsTest` los infla como lo hace la pantalla de inicio, en varios tamaños, y revisa que ningún texto se corte. Con `FUCHIBOL_RED=1` usa escudos reales. Las imágenes del selector
+(`w_vista_*.webp`) salen de su prueba `vistas`.
+
 ## Recuento de aciertos
 
 `juego/Aciertos.kt` cuenta los aciertos del modelo y los de la persona por mes, en total y por liga o torneo; `ui/Aciertos.kt` los muestra en Tu juego.

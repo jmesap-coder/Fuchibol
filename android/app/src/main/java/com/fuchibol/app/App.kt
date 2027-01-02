@@ -19,6 +19,7 @@ import com.fuchibol.app.polla.*
 import kotlinx.coroutines.*
 import com.fuchibol.app.vivo.EnVivo
 import com.fuchibol.app.vivo.Vivos
+import com.fuchibol.app.widget.Widgets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -60,6 +61,7 @@ class App : Application() {
         amigos = proyecto?.let { Amigos(Nube(it), File(filesDir, "polla.json"), repo.gustos::guardar) }
         // un marcador recién puesto sube a los grupos sin esperar a que se abran
         if (amigos != null) ambito.launch { repo.gustos.pronosticos.drop(1).collectLatest { delay(1200); sincronizarAmigos(true) } }
+        ambito.launch { runCatching { Widgets.vigilar(this@App) } }
         val red = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         runCatching {
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("actualizar", ExistingPeriodicWorkPolicy.UPDATE,

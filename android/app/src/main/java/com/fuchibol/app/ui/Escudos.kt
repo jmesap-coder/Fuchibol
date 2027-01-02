@@ -74,6 +74,9 @@ object Escudos {
         }.await()
     }
 
+    /** El que ya está en el teléfono, sin salir a buscarlo. Para dibujar fuera de la app. */
+    fun guardado(c: Context, id: String, noche: Boolean): ImageBitmap? = listo(id, noche) ?: leer(File(File(c.applicationContext.filesDir, "escudos"), "${nombre(id, noche)}.webp"))?.also { memoria.put(nombre(id, noche), it) }
+
     private fun leer(f: File): ImageBitmap? = if (f.exists()) BitmapFactory.decodeFile(f.path)?.asImageBitmap() else null
 
     private fun bajar(carpeta: File, n: String, id: String, noche: Boolean): ImageBitmap? {
@@ -102,9 +105,9 @@ private val TELAS = mapOf(
     "ro" to 0xFFC8202F, "bl" to 0xFFF2F3F2, "az" to 0xFF1F4FA8, "am" to 0xFF16264F, "ce" to 0xFF6FA9D8, "ne" to 0xFF1B1C1F, "ve" to 0xFF13774A,
     "ye" to 0xFFEDBE2B, "na" to 0xFFE0731F, "gr" to 0xFF7C1838, "mo" to 0xFF573485, "rs" to 0xFFE3A0B6, "gi" to 0xFF9AA0A4, "mr" to 0xFF6B3F24, "ma" to 0xFF5A3522,
 )
-private fun tela(k: String): Color? = if (k.startsWith('#')) k.drop(1).toLongOrNull(16)?.let { Color(0xFF000000 or it) } else TELAS[k]?.let { Color(it) }
+internal fun tela(k: String): Color? = if (k.startsWith('#')) k.drop(1).toLongOrNull(16)?.let { Color(0xFF000000 or it) } else TELAS[k]?.let { Color(it) }
 
-private fun contraste(a: Color, b: Color): Float { val x = a.luminance(); val y = b.luminance(); return (maxOf(x, y) + .05f) / (minOf(x, y) + .05f) }
+internal fun contraste(a: Color, b: Color): Float { val x = a.luminance(); val y = b.luminance(); return (maxOf(x, y) + .05f) / (minOf(x, y) + .05f) }
 private fun lejos(a: Color, b: Color): Float { val r = a.red - b.red; val g = a.green - b.green; val z = a.blue - b.blue; return sqrt(r * r * .9f + g * g * 1.3f + z * z * .8f) }
 /** Texto que se lee encima de un color cualquiera. */
 fun sobre(c: Color): Color = if (contraste(c, Color.White) >= 3.2f) Color.White else Color(0xFF0E1013)
