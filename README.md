@@ -19,6 +19,8 @@ Con Docker: `docker compose up --build` → <http://localhost:8080>.
 
 La carpeta [`android/`](android) tiene la app para teléfono. Predice sin servidor y se actualiza sola. Detalles en [`android/README.md`](android/README.md).
 
+La carpeta [`web/`](web) tiene la versión para iPhone: una página que se agrega a la pantalla de inicio. Detalles en [`web/README.md`](web/README.md).
+
 ## Modelos
 
 | Carpeta | Qué es | Paquete | Datos | Reporte |

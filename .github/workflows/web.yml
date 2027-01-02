@@ -1,0 +1,85 @@
+name: Web
+# Calcula los pronósticos con el código de la app de Android y publica la web en GitHub Pages.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths: ['web/**', 'android/app/src/main/**', '.github/workflows/web.yml']
+  pull_request:
+    paths: ['web/**', '.github/workflows/web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publicar: ${{ steps.pages.outputs.publicar }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ver si Pages está activado
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ] && gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>/dev/null; then
+            echo publicar=si >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No se publica: no es main, o falta activar Pages en Settings > Pages > Source: GitHub Actions."
+          fi
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.14.3'
+      # si una fuente falla, sirve lo que se bajó la vez anterior
+      - uses: actions/cache@v6
+        with:
+          path: fuentes
+          key: fuentes-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: fuentes-
+      - name: Calcular los pronósticos
+        working-directory: web/datos
+        run: |
+          gradle --console=plain installDist
+          build/install/datos/bin/datos "$GITHUB_WORKSPACE/fuentes" "$RUNNER_TEMP/datos"
+      # los datos de Firebase salen de la app publicada, donde ya son públicos; no se guardan en el repositorio
+      - name: Sacar los datos de Firebase de la app publicada
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern Fuchibol.apk --dir "$RUNNER_TEMP"
+          unzip -p "$RUNNER_TEMP/Fuchibol.apk" assets/google-services.json > "$RUNNER_TEMP/google-services.json"
+      - name: Armar la web
+        run: sh web/armar.sh "$RUNNER_TEMP/datos" "$RUNNER_TEMP/sitio" "$RUNNER_TEMP/google-services.json"
+      - if: steps.pages.outputs.publicar == 'si'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/sitio
+
+  publicar:
+    needs: armar
+    if: needs.armar.outputs.publicar == 'si'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@v5
