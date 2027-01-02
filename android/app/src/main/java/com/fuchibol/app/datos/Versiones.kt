@@ -41,7 +41,7 @@ enum class Consulta { NADA, BUSCANDO, AL_DIA, SIN_RESPUESTA }
  *
  * [instalada] es el versionCode de esta app y [sdk] la versión de Android del teléfono.
  */
-class Versiones(private val carpeta: File, private val instalada: Int, private val sdk: Int, private val base: String = BASE) {
+class Versiones(private val carpeta: File, private val instalada: Int, private val sdk: Int, private val base: String = BASE, private val api: String = API) {
     private val guardada = File(carpeta, "version.json")
     private val turno = Mutex()
     /** La versión que se puede instalar, o nulo si esta es la última. */
@@ -70,14 +70,26 @@ class Versiones(private val carpeta: File, private val instalada: Int, private v
         if (!turno.tryLock()) return@withContext false
         try {
             consulta.value = Consulta.BUSCANDO
-            val t = pedir("$base/latest/download/version.json") { c -> if (c.responseCode == 404) null else { exigir(c); c.inputStream.use { it.reader().readText() } } }
-            val v = t?.let(Version::leer)?.takeIf(::sirve)
+            val t = texto("$base/latest/download/version.json") ?: buscarPorLista()
+            val v = Version.leer(t).takeIf(::sirve)
             if (v != null) { carpeta.mkdirs(); guardada.writeText(t); mostrar(v); consulta.value = Consulta.NADA }
             else { nueva.value = null; descarga.value = Descarga.Nada; carpeta.deleteRecursively(); consulta.value = Consulta.AL_DIA }
             true
         } catch (e: CancellationException) { consulta.value = Consulta.NADA; throw e
         } catch (_: Exception) { consulta.value = Consulta.SIN_RESPUESTA; false
         } finally { turno.unlock() }
+    }
+
+    /**
+     * Los archivos se suben a mano y el computador puede renombrarlos ("version.1.json"). Si el de siempre no está, se busca en la lista de la publicación.
+     * No se empieza por ahí porque GitHub limita esas consultas por conexión, y muchos teléfonos comparten la misma.
+     */
+    private fun buscarPorLista(): String {
+        val r = Json.parseToJsonElement(texto(api) ?: throw IOException("sin publicaciones")).jsonObject; val tag = r.getValue("tag_name").jsonPrimitive.content
+        val nombres = r.getValue("assets").jsonArray.map { it.jsonObject.getValue("name").jsonPrimitive.content }
+        val datos = nombres.first { it.startsWith("version") && it.endsWith(".json") }; val apk = nombres.first { it.endsWith(".apk") }
+        val o = Json.parseToJsonElement(texto("$base/download/$tag/$datos") ?: throw IOException("404")).jsonObject
+        return JsonObject(o + ("archivo" to JsonPrimitive("$tag/$apk"))).toString()
     }
 
     /** Baja el APK de la versión nueva. Devuelve el archivo si quedó listo para instalar. */
@@ -111,6 +123,8 @@ class Versiones(private val carpeta: File, private val instalada: Int, private v
         d.digest().joinToString("") { "%02x".format(it) } == v.sha256
     }.getOrDefault(false)
 
+    /** Lo que responde una dirección, o nulo si no existe. */
+    private fun texto(url: String): String? = pedir(url) { c -> if (c.responseCode == 404) null else { exigir(c); c.inputStream.use { it.reader().readText() } } }
     private fun exigir(c: HttpURLConnection) { if (c.responseCode != 200) throw IOException("${c.responseCode}") }
     private fun <X> pedir(url: String, f: (HttpURLConnection) -> X): X {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -119,5 +133,6 @@ class Versiones(private val carpeta: File, private val instalada: Int, private v
 
     companion object {
         const val BASE = "https://github.com/jmesap-coder/fuchibol/releases"
+        const val API = "https://api.github.com/repos/jmesap-coder/fuchibol/releases/latest"
     }
 }

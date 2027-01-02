@@ -31,9 +31,14 @@ class VersionesTest {
     private val apk = ByteArray(300_000) { (it * 7).toByte() }
     private var version: String? = null
     private var cuerpo = apk
+    /** Los nombres con que quedaron los archivos, si la publicación existe. */
+    private var lista: List<String>? = null
     private val rutas = java.util.Collections.synchronizedList(ArrayList<String>())
     private val github: ServidorFalso = ServidorFalso { r -> rutas += r; when (r) {
         "/latest/download/version.json" -> version?.let { ServidorFalso.Respuesta(200, it.toByteArray()) } ?: ServidorFalso.Respuesta(404)
+        "/api" -> lista?.let { l -> ServidorFalso.Respuesta(200, """{"tag_name":"v9.9","assets":[${l.joinToString { "{\"name\":\"$it\"}" }}]}""".toByteArray()) } ?: ServidorFalso.Respuesta(404)
+        "/download/v9.9/version.1.json" -> ServidorFalso.Respuesta(200, json().toByteArray())
+        "/download/v9.9/Fuchibol.1.apk" -> ServidorFalso.Respuesta(200, cuerpo)
         // GitHub manda a otra dirección para entregar el archivo
         "/download/v9.9/Fuchibol.apk" -> ServidorFalso.Respuesta(302, cabeceras = mapOf("Location" to "/cdn/x"))
         "/cdn/x" -> ServidorFalso.Respuesta(200, cuerpo)
@@ -43,11 +48,18 @@ class VersionesTest {
     @After fun cerrar() { github.cerrar(); dir.deleteRecursively() }
 
     private fun json(codigo: Int = 99, minSdk: Int = 26, archivo: String = "v9.9/Fuchibol.apk") = """{"codigo":$codigo,"nombre":"9.9","minSdk":$minSdk,"archivo":"$archivo","sha256":"${MessageDigest.getInstance("SHA-256").digest(apk).joinToString("") { "%02x".format(it) }}","tamano":${apk.size},"novedades":["Alineaciones más rápidas.","Arreglos en la polla."]}"""
-    private fun v(instalada: Int = 7, sdk: Int = 35, base: String = github.base) = Versiones(dir, instalada, sdk, base)
+    private fun v(instalada: Int = 7, sdk: Int = 35, base: String = github.base) = Versiones(dir, instalada, sdk, base, "$base/api")
+
+    /** Lo que pasó con la 3.7: el computador renombró los archivos al bajarlos y así se subieron. */
+    @Test fun encuentraLosArchivosRenombrados() = runBlocking {
+        val x = v(); lista = listOf("Fuchibol.1.apk", "version.1.json"); assertTrue(x.buscar()); assertEquals("v9.9/Fuchibol.1.apk", x.nueva.value!!.archivo); assertArrayEquals(apk, x.bajar()!!.readBytes())
+        // si después falta el archivo, no dice que es la última ni pierde lo descargado
+        lista = listOf("Fuchibol.apk"); assertFalse(x.buscar()); assertEquals(Consulta.SIN_RESPUESTA, x.consulta.value); assertTrue(x.descarga.value is Descarga.Lista)
+    }
 
     @Test fun sinPublicacionesOConLaMismaNoAvisa() = runBlocking {
-        val x = v(); assertTrue(x.buscar()); assertNull(x.nueva.value); assertEquals(Consulta.AL_DIA, x.consulta.value)
-        version = json(codigo = 7); assertTrue(x.buscar()); assertNull(x.nueva.value)
+        val x = v(); assertFalse(x.buscar()); assertNull(x.nueva.value); assertEquals("sin respuesta no se dice que es la última", Consulta.SIN_RESPUESTA, x.consulta.value)
+        version = json(codigo = 7); assertTrue(x.buscar()); assertNull(x.nueva.value); assertEquals(Consulta.AL_DIA, x.consulta.value)
         version = json(minSdk = 36); assertTrue(x.buscar()); assertNull("no se ofrece algo que el teléfono no puede instalar", x.nueva.value)
         version = json(archivo = "../../otro/x.apk"); assertFalse(x.buscar()); assertNull(x.nueva.value)
         version = "<html>"; assertFalse(x.buscar()); assertEquals(Consulta.SIN_RESPUESTA, x.consulta.value)
@@ -65,7 +77,7 @@ class VersionesTest {
     }
 
     private fun modelo(): Modelo {
-        app.baseVersiones = github.base
+        app.baseVersiones = github.base; app.apiVersiones = github.base + "/api"
         val m = Modelo(app); val fin = System.currentTimeMillis() + 20000
         while (m.repo.estado.value == null && System.currentTimeMillis() < fin) { ShadowLooper.idleMainLooper(); Thread.sleep(20) }
         m.repo.gustos.alternar("COL|Millonarios"); runBlocking { app.versiones.buscar() }; return m
@@ -90,7 +102,7 @@ class VersionesTest {
     }
 
     @Test fun enAjustesDiceSiEstaAlDia() {
-        val m = modelo(); m.ir(Ruta.Ajustes); regla.setContent { Tema(1) { Aplicacion(m) } }; asentar()
+        version = json(codigo = 1); val m = modelo(); m.ir(Ruta.Ajustes); regla.setContent { Tema(1) { Aplicacion(m) } }; asentar()
         regla.onNodeWithText("Buscar versión nueva").performScrollTo().performClick(); asentar(); regla.onNodeWithText("Es la última que hay.").assertExists()
     }
 }

@@ -33,9 +33,10 @@ import java.util.concurrent.TimeUnit
 class App : Application() {
     val repo by lazy { Repositorio(this) }
     /** Avisa de versiones nuevas de la app y las descarga. */
-    val versiones by lazy { Versiones(File(cacheDir, "version"), PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0)).toInt(), Build.VERSION.SDK_INT, baseVersiones) }
+    val versiones by lazy { Versiones(File(cacheDir, "version"), PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0)).toInt(), Build.VERSION.SDK_INT, baseVersiones, apiVersiones) }
     /** De dónde salen las versiones nuevas. Las pruebas ponen su propio servidor. */
     var baseVersiones = Versiones.BASE
+    var apiVersiones = Versiones.API
     /** El proyecto de Firebase de la polla; nulo si la app se armó sin google-services.json. */
     val proyecto by lazy { runCatching { assets.open("google-services.json").use { it.reader().readText() } }.getOrNull()?.let { Proyecto.leer(it, packageName, Google.cabeceras(this)) } }
     /** Los grupos de amigos. Nulo si no hay proyecto: esa parte no se muestra. */
