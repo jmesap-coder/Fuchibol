@@ -31,6 +31,8 @@ def convertir_football_data(ruta: str) -> pd.DataFrame:
         out = pd.DataFrame({'Division': r.Div, 'HomeTeam': r.HomeTeam, 'AwayTeam': r.AwayTeam,
                             'FTHome': r.FTHG, 'FTAway': r.FTAG,
                             'HomeTarget': _primera(r, ['HST']), 'AwayTarget': _primera(r, ['AST']),
+                            'HomeShots': _primera(r, ['HS']), 'AwayShots': _primera(r, ['AS']),
+                            'HomeCorners': _primera(r, ['HC']), 'AwayCorners': _primera(r, ['AC']),
                             'OddHome': _primera(r, ['B365H', 'AvgH', 'PSH']),
                             'OddDraw': _primera(r, ['B365D', 'AvgD', 'PSD']),
                             'OddAway': _primera(r, ['B365A', 'AvgA', 'PSA'])})

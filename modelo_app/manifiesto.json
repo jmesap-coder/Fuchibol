@@ -1,0 +1,4 @@
+{
+ "contenido": "{\"paquetes\": [{\"esquema\": 1, \"version\": 2026123101, \"archivo\": \"datos-1.zip\", \"bytes\": 1848462, \"sha256\": \"f17075904ea61f54201f5b107c6e382b115e08ceef94bce03e8aef0a481af882\"}, {\"esquema\": 2, \"version\": 2027010102, \"archivo\": \"datos-2.zip\", \"bytes\": 1891086, \"sha256\": \"71ab381479b3b577a8f35ec31d66fa9e88b09aaf4c2e8d1986ff24b0a5eee2d4\"}]}",
+ "firma": "MEUCIQCcqS2PqSqV0x/I8boW29rVAkUAY90WvN+F31PAcg3B9QIgPjg3i+YpzCYBCARZzqvZn9MUT1amNT7rCWkT0O9Kvfo="
+}

@@ -15,6 +15,10 @@ Con Docker: `docker compose up --build` → <http://localhost:8080>.
 
 > Probabilidades estimadas por modelos estadísticos. **No es un consejo de apuestas.**
 
+## App Android
+
+La carpeta [`android/`](android) tiene la app para teléfono. Predice sin servidor y se actualiza sola. Detalles en [`android/README.md`](android/README.md).
+
 ## Modelos
 
 | Carpeta | Qué es | Paquete | Datos | Reporte |

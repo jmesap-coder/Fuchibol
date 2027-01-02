@@ -24,3 +24,6 @@ node_modules/
 dist/
 .env
 .env.local
+
+# el modelo que bajan los teléfonos
+!/modelo_app/*.zip

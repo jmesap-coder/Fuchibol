@@ -83,6 +83,39 @@ class RatingMercado:
         self.H[d] += self.KH * (e_mk - e)
 
 
+class RatingConteo:
+    """v3: rating Poisson online de un conteo del partido (tiros totales o córners). Para cada partido se lee
+    lambda_local = exp(mu_liga + ha_liga + att_local - def_visitante) y lambda_visitante = exp(mu_liga + att_visitante - def_local)
+    (solo si ambos equipos llevan >= 8 partidos con el dato) y DESPUÉS se actualiza con el conteo observado:
+        e = (obs - lambda) / max(lambda, 1);  att += eta*e (atacante), def -= eta*e (defensor)
+        mu += eta_l*(e_loc + e_vis)/2;  ha += eta_l*(e_loc - e_vis)/2
+    Al cambiar de temporada (temp_motor) att y def se multiplican por (1 - reg). mu de la liga arranca en
+    log(max(media del primer partido, 1)); ha arranca en 0.1. Validado en ext/exp11 (selección 2010-2022)."""
+    def __init__(self, eta=0.06, eta_l=0.004, reg=0.25, nmin=8):
+        self.eta, self.eta_l, self.reg, self.nmin = eta, eta_l, reg, nmin
+        self.att = defaultdict(float); self.dfn = defaultdict(float); self.mu = {}
+        self.ha = defaultdict(_Const(0.1)); self.n = defaultdict(int); self.tp = {}
+
+    def leer(self, d, h, a, t):
+        for x in (h, a):
+            if self.tp.get(x) is not None and self.tp[x] != t:
+                self.att[x] *= (1 - self.reg); self.dfn[x] *= (1 - self.reg)
+            self.tp[x] = t
+        if d in self.mu and self.n[h] >= self.nmin and self.n[a] >= self.nmin:
+            return (math.exp(self.mu[d] + self.ha[d] + self.att[h] - self.dfn[a]), math.exp(self.mu[d] + self.att[a] - self.dfn[h]))
+        return (np.nan, np.nan)
+
+    def actualizar(self, d, h, a, vh, va):
+        if vh is None or va is None or np.isnan(vh) or np.isnan(va):
+            return
+        if d not in self.mu: self.mu[d] = math.log(max((vh + va) / 2, 1))
+        lh = math.exp(self.mu[d] + self.ha[d] + self.att[h] - self.dfn[a]); la = math.exp(self.mu[d] + self.att[a] - self.dfn[h])
+        eh = (vh - lh) / max(lh, 1); ea = (va - la) / max(la, 1)
+        self.att[h] += self.eta * eh; self.dfn[a] -= self.eta * eh; self.att[a] += self.eta * ea; self.dfn[h] -= self.eta * ea
+        self.mu[d] += self.eta_l * (eh + ea) / 2; self.ha[d] += self.eta_l * (eh - ea) / 2
+        self.n[h] += 1; self.n[a] += 1
+
+
 class Motor:
     """Estado de todos los ratings. Se puede guardar y seguir actualizando con partidos nuevos."""
 
@@ -96,6 +129,7 @@ class Motor:
         self.shadv = defaultdict(_Const(0.2)); self.sn = defaultdict(int)
         self.piH = defaultdict(float); self.piA = defaultdict(float)
         self.mrk = RatingMercado()
+        self.tiros = RatingConteo(); self.corners = RatingConteo()
         self.forma = defaultdict(float); self.drawr = defaultdict(_Const(0.26))
         self.lg_draw = defaultdict(_Const(0.26)); self.lg_home = defaultdict(_Const(0.45))
         self.last = {}; self.recent = defaultdict(deque); self.temp = {}; self.div = {}
@@ -151,6 +185,8 @@ class Motor:
         """Variables PREVIAS al partido. Modifica el estado solo para altas/cambios de temporada."""
         h = self.hp
         mkr_d = self.mrk.leer(d, home, away, temp, date)
+        sh_h, sh_a = self.tiros.leer(d, home, away, temp)
+        co_h, co_a = self.corners.leer(d, home, away, temp)
         st_h = self._llega(home, d, nivel, temp, date)
         st_a = self._llega(away, d, nivel, temp, date)
         eh, ea, ha = self.elo[home], self.elo[away], self.ha[d]
@@ -186,7 +222,7 @@ class Motor:
             lg_draw=self.lg_draw[d], lg_home=self.lg_home[d], lg_goles=2 * math.exp(mu),
             h2h_gd=h2h_gd, h2h_n=len(hq),
             nprev_h=self.nprev[home], nprev_a=self.nprev[away],
-            mkr_d=mkr_d,
+            mkr_d=mkr_d, sh_h=sh_h, sh_a=sh_a, co_h=co_h, co_a=co_a,
             asc_h=int(st_h == 2), asc_a=int(st_a == 2), desc_h=int(st_h == 3), desc_a=int(st_a == 3),
         )
 
@@ -262,10 +298,14 @@ def construir(df: pd.DataFrame, motor: Motor = None, **hp):
     continúa desde su estado (actualización incremental con partidos nuevos)."""
     m = motor or Motor(**hp)
     filas = []
-    cols = ['date', 'div', 'nivel', 'home', 'away', 'temp_motor', 'hg', 'ag', 'hst', 'ast', 'mk_loc', 'mk_emp', 'mk_vis']
-    for date, d, niv, ho, aw, tp, hg, ag, hst, ast, pl, pe, pv in df[cols].itertuples(index=False):
+    for c in ('hsh', 'ash', 'hco', 'aco'):
+        if c not in df: df = df.assign(**{c: np.nan})
+    cols = ['date', 'div', 'nivel', 'home', 'away', 'temp_motor', 'hg', 'ag', 'hst', 'ast', 'mk_loc', 'mk_emp', 'mk_vis',
+            'hsh', 'ash', 'hco', 'aco']
+    for date, d, niv, ho, aw, tp, hg, ag, hst, ast, pl, pe, pv, hsh, ash, hco, aco in df[cols].itertuples(index=False):
         filas.append(m.features(date, d, niv, ho, aw, tp))
         m.actualizar(date, d, ho, aw, hg, ag, hst, ast)
+        m.tiros.actualizar(d, ho, aw, hsh, ash); m.corners.actualizar(d, ho, aw, hco, aco)
         m.mrk.actualizar(d, ho, aw, pl, pe, pv)   # cuotas del partido: solo después de leer sus variables
     F = pd.DataFrame(filas, index=df.index)
     return pd.concat([df, F], axis=1), m

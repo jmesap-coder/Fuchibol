@@ -107,7 +107,7 @@ class Sistema:
         else: temp = fecha.year - 1
         from .data import CALENDARIO
         if liga in CALENDARIO: temp = fecha.year
-        if liga in ('ARG', 'MEX'): temp = -1
+        if liga in ('ARG', 'MEX', 'COL'): temp = -1
         m = copy.deepcopy(self.motor)               # no se altera el estado real
         f = m.features(fecha, liga, nivel, h, a, temp)
         row = pd.DataFrame([{**f, 'div': liga, 'nivel': nivel, 'region': region, 'home': h, 'away': a,

@@ -42,6 +42,9 @@ def derivadas(F: pd.DataFrame) -> pd.DataFrame:
     X['nivel'] = F.nivel.astype(float)
     X['sam'] = (F.region == 'SAM').astype(float)
     if 'mkr_d' in F: X['mkr_d'] = F.mkr_d.fillna(0.0)
+    if 'sh_h' in F:   # v3: tiros totales y córners (faltante -> 0 + indicador)
+        ok = F[['sh_h', 'sh_a']].notna().all(1); X['sh_ok'] = ok.astype(float); X['log_sh'] = np.log(F.sh_h / F.sh_a).where(ok, 0.0)
+        ok = F[['co_h', 'co_a']].notna().all(1); X['co_ok'] = ok.astype(float); X['log_co'] = np.log(F.co_h / F.co_a).where(ok, 0.0)
     return X
 
 
@@ -51,6 +54,8 @@ TODAS = NUCLEO + ['sot_ok', 'log_sot', 'forma_d', 'gd5_d', 'ppg_d', 'drawr', 're
                   'lg_goles', 'h2h_gd', 'inicio_temp', 'asc_d', 'nivel', 'sam']
 # v2: + rating de mercado de partidos anteriores (prueba final: -0,0085 de log-loss frente a TODAS)
 TODAS_MK = TODAS + ['mkr_d']
+# v3 (SIN cuotas): v1 + ratings de tiros totales y córners. Selección 2010-2022: -0,0011 de log-loss frente a v1
+TODAS_V3 = TODAS + ['sh_ok', 'log_sh', 'co_ok', 'log_co']
 
 
 # ---------------------------------------------------------------- baselines
