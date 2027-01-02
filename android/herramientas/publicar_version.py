@@ -2,9 +2,10 @@
 
 python3 -I herramientas/publicar_version.py --apk <Fuchibol.apk> --rama <rama ya subida> --carpeta <destino> --novedad "..." [--novedad "..."]
 
-Revisa el APK, deja los dos archivos en la carpeta y da el enlace para publicarlos a mano. Necesita apksigner y aapt2 del SDK de Android (en el PATH).
+Revisa el APK, deja en la carpeta un zip con los dos archivos y da el enlace para publicarlos a mano.
+Van en un zip porque, sueltos, el computador los renombra si ya había bajado otros iguales, y las apps hasta la 3.7 solo entienden el nombre exacto. Necesita apksigner y aapt2 del SDK de Android (en el PATH).
 """
-import argparse, hashlib, json, pathlib, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import argparse, hashlib, json, pathlib, re, subprocess, sys, urllib.error, urllib.parse, urllib.request, zipfile
 
 REPO = "jmesap-coder/fuchibol"
 PAQUETE = "com.fuchibol.app.nuevo"
@@ -46,7 +47,8 @@ version = {"codigo": int(codigo), "nombre": nombre, "minSdk": int(minimo), "arch
            "sha256": hashlib.sha256(datos).hexdigest(), "tamano": len(datos), "novedades": a.novedad}
 print(json.dumps(version, ensure_ascii=False, indent=2))
 a.carpeta.mkdir(parents=True, exist_ok=True)
-shutil.copyfile(a.apk, a.carpeta / "Fuchibol.apk")
-(a.carpeta / "version.json").write_text(json.dumps(version, ensure_ascii=False), "utf-8")
+paquete_zip = a.carpeta / f"Fuchibol-{nombre}.zip"
+with zipfile.ZipFile(paquete_zip, "w") as z:
+    z.writestr("Fuchibol.apk", datos); z.writestr("version.json", json.dumps(version, ensure_ascii=False))
 cuerpo = "\n".join(f"- {n}" for n in a.novedad) + "\n\nPara instalarla, descarga Fuchibol.apk en un teléfono con Android 8 o más nuevo."
-print(f"\nSube los dos archivos de {a.carpeta} en:\nhttps://github.com/{REPO}/releases/new?" + urllib.parse.urlencode({"tag": etiqueta, "target": a.rama, "title": f"Fuchibol {nombre}", "body": cuerpo}, quote_via=urllib.parse.quote))
+print(f"\nDescomprime {paquete_zip} y sube los dos archivos que trae en:\nhttps://github.com/{REPO}/releases/new?" + urllib.parse.urlencode({"tag": etiqueta, "target": a.rama, "title": f"Fuchibol {nombre}", "body": cuerpo}, quote_via=urllib.parse.quote))

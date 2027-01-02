@@ -93,7 +93,8 @@ Para publicar: sube `versionCode` y `versionName`, pasa todas las pruebas, arma 
 python3 -I herramientas/publicar_version.py --apk app/build/outputs/apk/release/app-release.apk --rama <rama> --carpeta <destino> --novedad "Qué cambió"
 ```
 
-Deja `Fuchibol.apk` y `version.json` en la carpeta y da un enlace ya lleno: ahí se arrastran los dos archivos, sin cambiarles el nombre, y se publica.
+Deja un zip con `Fuchibol.apk` y `version.json` en la carpeta y da un enlace ya lleno: se descomprime, se arrastran ahí los dos archivos y se publica.
+Van en zip para que el computador no los renombre. Desde la 3.8, la app los encuentra aunque cambien de nombre.
 Desde ese momento les llega a todos los que tengan la app. La app mira la publicación marcada como "latest": si algún día se publica otra cosa en Releases, no debe quedar con esa marca.
 `VersionesTest` lo prueba con un GitHub de mentira.
 
