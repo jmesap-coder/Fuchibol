@@ -33,19 +33,19 @@ data class Paleta(
     val vivo: Color, val bien: Color, val mal: Color, val amarilla: Color, val noche: Boolean,
 )
 
-private val Dia = Paleta(
+internal val Dia = Paleta(
     fondo = Color(0xFFFFFFFF), hoja = Color(0xFFFFFFFF), hueco = Color(0xFFF1F2F3), tinta = Color(0xFF111315), suave = Color(0xFF5E646D), linea = Color(0xFFE0E2E5),
     acento = Color(0xFF111315), sobreAcento = Color(0xFFFFFFFF), local = Color(0xFF23272E), empate = Color(0xFFA6ACB5), visita = Color(0xFF7D8694),
     vivo = Color(0xFFD5320F), bien = Color(0xFF137A4F), mal = Color(0xFFC0323C), amarilla = Color(0xFFE0A800), noche = false,
 )
-private val Noche = Paleta(
+internal val Noche = Paleta(
     fondo = Color(0xFF0B0C0E), hoja = Color(0xFF0B0C0E), hueco = Color(0xFF1E2125), tinta = Color(0xFFF1F2F4), suave = Color(0xFF9BA1AB), linea = Color(0xFF2A2D33),
     acento = Color(0xFFF1F2F4), sobreAcento = Color(0xFF111315), local = Color(0xFFE4E6EA), empate = Color(0xFF6C737E), visita = Color(0xFF8B94A3),
     vivo = Color(0xFFFF6B4A), bien = Color(0xFF45BF87), mal = Color(0xFFEE6E76), amarilla = Color(0xFFF0BE2E), noche = true,
 )
 /** El tablero del estadio: oscuro en los dos modos. De noche es un escalón más claro que el fondo, para que se siga distinguiendo. */
-private val Tablero = Noche.copy(fondo = Color(0xFF111315), hoja = Color(0xFF111315), hueco = Color(0xFF26292E), linea = Color(0xFF33373D))
-private val TableroNoche = Noche.copy(fondo = Color(0xFF17191D), hoja = Color(0xFF17191D), hueco = Color(0xFF282C31), linea = Color(0xFF34383F))
+internal val Tablero = Noche.copy(fondo = Color(0xFF111315), hoja = Color(0xFF111315), hueco = Color(0xFF26292E), linea = Color(0xFF33373D))
+internal val TableroNoche = Noche.copy(fondo = Color(0xFF17191D), hoja = Color(0xFF17191D), hueco = Color(0xFF282C31), linea = Color(0xFF34383F))
 
 val LocalPaleta = staticCompositionLocalOf { Dia }
 val C: Paleta @Composable @ReadOnlyComposable get() = LocalPaleta.current

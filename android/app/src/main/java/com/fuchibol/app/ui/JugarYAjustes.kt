@@ -119,6 +119,7 @@ fun Ajustes(vm: Modelo) {
                 Spacer(Modifier.height(10.dp)); BotonLinea(if (fav.isEmpty()) "Elegir equipos" else "Agregar o quitar", Modifier.fillMaxWidth(), R.drawable.ic_estrella) { vm.ir(Ruta.Elegir(2)) }
             }
             SeccionAvisos(vm)
+            SeccionWidgets(vm)
             Seccion("Apariencia") { Segmentos(listOf("Automática", "Claro", "Oscuro"), tema) { gu.ponerTema(it) } }
             Seccion("Resultados") {
                 val u = gu.revisado; val salud by vm.repo.salud.collectAsStateWithLifecycle()

@@ -161,6 +161,30 @@ cd firebase && firebase emulators:start --only auth,firestore --project demo-fuc
 FUCHIBOL_FIREBASE=1 gradle :app:testDebugUnitTest --tests '*Polla*'
 ```
 
+## Widgets
+
+Hay dos para la pantalla de inicio: `WidgetPartidos` (el partido que importa de tus equipos, y los que siguen si hay espacio) y `WidgetPolla` (la tabla de un grupo; la flecha pasa al siguiente).
+Se ponen desde Ajustes o desde el selector del teléfono. Sus nombres de clase no pueden cambiar: Android borraría los que la gente ya puso.
+
+- `widget/Resumen.kt` decide qué se muestra y lo guarda en `widgets.json`, para poder dibujar sin abrir los modelos, que tarda segundos.
+- `widget/Dibujo.kt` elige la forma según el tamaño. Android no deja usar ahí la letra de la app: se usa la angosta del teléfono.
+- `widget/Widgets.kt` los mantiene al día. Con la app o el seguimiento en vivo despiertos, cada cambio se dibuja enseguida. Si no, una alarma suena en el próximo cambio y cada dos
+  minutos durante un partido; no despierta el teléfono, así que con la pantalla apagada no consulta nada. Dos horas después de un partido del grupo se vuelve a mirar la tabla.
+
+`WidgetsTest` los infla como lo hace la pantalla de inicio, en varios tamaños, y revisa que ningún texto se corte. Con `FUCHIBOL_RED=1` usa escudos reales. Las imágenes del selector
+(`w_vista_*.webp`) salen de su prueba `vistas`.
+
+## Partidos pasados
+
+Tocar un resultado en la ficha de un equipo, en Equipos o en "Entre ellos" abre ese partido. `Estado.partidoDe` lo encuentra o, si es anterior a lo que la app sigue, lo arma.
+Arriba va lo que decía el modelo antes de jugarse (`Estado.registroDe`) y debajo, el relato de la fuente. Hay dos clases de pronóstico:
+
+- Lo posterior al entrenamiento lo calcula el teléfono antes de incorporar cada resultado.
+- Lo anterior viene en `previos.tsv`: `herramientas/previos.py` lo reconstruye desde julio de 2024 con modelos ajustados solo con partidos previos. La app avisa que se calculó
+  después y no lo cuenta en los aciertos. En las copas nacionales empieza en julio de 2025. Hay que correrlo cada vez que se reentrene, después de los demás.
+
+Los de selecciones se buscan en ESPN por nombre y día. `PasadosTest` recorre el camino completo; con `FUCHIBOL_RED=1` usa partidos reales.
+
 ## Recuento de aciertos
 
 `juego/Aciertos.kt` cuenta los aciertos del modelo y los de la persona por mes, en total y por liga o torneo; `ui/Aciertos.kt` los muestra en Tu juego.
@@ -180,4 +204,4 @@ Sin ese archivo se firma con la clave de depuración. Para actualizar una app ya
 
 ## Créditos
 
-Letra Barlow (SIL OFL), íconos Material Symbols (Apache 2.0), banderas de flag-icons (MIT). Las probabilidades son estimaciones, no consejos de apuestas.
+Letra Archivo (SIL OFL), íconos Material Symbols (Apache 2.0), banderas de flag-icons (MIT). Las probabilidades son estimaciones, no consejos de apuestas.

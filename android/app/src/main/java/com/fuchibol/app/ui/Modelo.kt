@@ -137,6 +137,13 @@ class Modelo(a: Application) : AndroidViewModel(a) {
             rutas.clear(); rutas += Ruta.Partido(p.cruce(e))
         }
     }
+    /** Desde el widget de la polla: [id] es el grupo, o vacío para entrar a Amigos. */
+    fun abrirGrupo(id: String) {
+        abrioAviso = true; rutas.clear(); pestana = 3; vistaTu = if (amigos != null) 3 else 0
+        if (circulo.value.pollas.any { it.id == id }) rutas += Ruta.Polla(id)
+    }
+    /** Desde el widget de partidos cuando no hay equipos. */
+    fun abrirEquipos() { abrioAviso = true; rutas.clear(); pestana = 0; rutas += Ruta.Elegir(2) }
     // Versión de la app
     val versiones get() = app.versiones
     /** Pregunta por una versión nueva, como mucho cada seis horas. */

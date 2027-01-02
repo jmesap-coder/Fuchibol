@@ -255,12 +255,12 @@ fun PantallaEquipo(vm: Modelo, clave: String) {
             val u = js.takeLast(10); val gf = u.sumOf { if (it.local == clave) it.gl else it.gv }; val gc = u.sumOf { if (it.local == clave) it.gv else it.gl }
             Seccion("Últimos ${u.size}") {
                 Text("$gf ${if (gf == 1) "gol" else "goles"} a favor y $gc en contra.", style = T.cifra(22)); Spacer(Modifier.height(8.dp))
-                for (j in u.reversed()) { Linea(); ContraQuien(e, j, clave) }
+                for (j in u.reversed()) { Linea(); ContraQuien(e, j, clave) { vm.ir(Ruta.Partido(e.partidoDe(j).cruce(e))) } }
             }
         }
         if (prox.isNotEmpty()) { item { Titulo("Próximos partidos") }
             filas(prox, { "p" + e.clave(it.p) }) { _, r -> Text("${e.competencia(r.p.div)}, ${fechaLarga(r.p.dia)}", style = T.chico, color = C.suave, modifier = Modifier.padding(start = MARGEN, top = 10.dp)); FilaPartido(r) { vm.ir(Ruta.Partido(r.p.cruce(e))) } } }
-        item { if (js.size > 10) Seccion("Resultados anteriores") { js.dropLast(10).takeLast(15).reversed().forEachIndexed { i, j -> if (i > 0) Linea(); ContraQuien(e, j, clave) } } else if (js.isEmpty()) Vacio("Sin partidos registrados", "Los datos de la app no traen partidos de este equipo."); Spacer(Modifier.height(24.dp)) }
+        item { if (js.size > 10) Seccion("Resultados anteriores") { js.dropLast(10).takeLast(15).reversed().forEachIndexed { i, j -> if (i > 0) Linea(); ContraQuien(e, j, clave) { vm.ir(Ruta.Partido(e.partidoDe(j).cruce(e))) } } } else if (js.isEmpty()) Vacio("Sin partidos registrados", "Los datos de la app no traen partidos de este equipo."); Spacer(Modifier.height(24.dp)) }
     }
 }
 
