@@ -1,10 +1,10 @@
-"""Publica una versión de la app en GitHub Releases, de donde la bajan los teléfonos.
+"""Prepara una versión de la app para publicarla en GitHub Releases, de donde la bajan los teléfonos.
 
-python3 -I herramientas/publicar_version.py --apk <Fuchibol.apk> --commit <sha ya subido> --novedad "..." [--novedad "..."] [--publicar]
+python3 -I herramientas/publicar_version.py --apk <Fuchibol.apk> --rama <rama ya subida> --carpeta <destino> --novedad "..." [--novedad "..."]
 
-Sin --publicar solo revisa el APK y muestra lo que subiría. Necesita gh, y apksigner y aapt2 del SDK de Android (en el PATH).
+Revisa el APK, deja los dos archivos en la carpeta y da el enlace para publicarlos a mano. Necesita apksigner y aapt2 del SDK de Android (en el PATH).
 """
-import argparse, hashlib, json, pathlib, re, subprocess, sys, tempfile, urllib.error, urllib.request
+import argparse, hashlib, json, pathlib, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 REPO = "jmesap-coder/fuchibol"
 PAQUETE = "com.fuchibol.app.nuevo"
@@ -27,8 +27,8 @@ def publicada():
 
 
 p = argparse.ArgumentParser()
-p.add_argument("--apk", required=True, type=pathlib.Path); p.add_argument("--commit", required=True)
-p.add_argument("--novedad", action="append", required=True); p.add_argument("--publicar", action="store_true")
+p.add_argument("--apk", required=True, type=pathlib.Path); p.add_argument("--rama", required=True)
+p.add_argument("--novedad", action="append", required=True); p.add_argument("--carpeta", required=True, type=pathlib.Path)
 a = p.parse_args()
 
 info = correr("aapt2", "dump", "badging", str(a.apk))
@@ -45,13 +45,8 @@ etiqueta = f"v{nombre}"; datos = a.apk.read_bytes()
 version = {"codigo": int(codigo), "nombre": nombre, "minSdk": int(minimo), "archivo": f"{etiqueta}/Fuchibol.apk",
            "sha256": hashlib.sha256(datos).hexdigest(), "tamano": len(datos), "novedades": a.novedad}
 print(json.dumps(version, ensure_ascii=False, indent=2))
-if not a.publicar: sys.exit("Revisado. No se publicó nada: falta --publicar.")
-
-# Primero un borrador: los teléfonos no ven la versión hasta que los dos archivos están arriba.
-cuerpo = "\n".join(f"- {n}" for n in a.novedad) + "\n\nPara instalarla, descarga `Fuchibol.apk` en un teléfono con Android 8 o más nuevo."
-r = json.loads(correr("gh", "api", f"repos/{REPO}/releases", "-f", f"tag_name={etiqueta}", "-f", f"target_commitish={a.commit}", "-f", f"name=Fuchibol {nombre}", "-f", f"body={cuerpo}", "-F", "draft=true"))
-with tempfile.TemporaryDirectory() as d:
-    j = pathlib.Path(d, "version.json"); j.write_text(json.dumps(version, ensure_ascii=False), "utf-8")
-    for n, f, t in (("Fuchibol.apk", a.apk, "application/vnd.android.package-archive"), ("version.json", j, "application/json")):
-        correr("gh", "api", "-X", "POST", f"https://uploads.github.com/repos/{REPO}/releases/{r['id']}/assets?name={n}", "-H", f"Content-Type: {t}", "--input", str(f))
-print(json.loads(correr("gh", "api", "-X", "PATCH", f"repos/{REPO}/releases/{r['id']}", "-F", "draft=false", "-f", "make_latest=true"))["html_url"])
+a.carpeta.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(a.apk, a.carpeta / "Fuchibol.apk")
+(a.carpeta / "version.json").write_text(json.dumps(version, ensure_ascii=False), "utf-8")
+cuerpo = "\n".join(f"- {n}" for n in a.novedad) + "\n\nPara instalarla, descarga Fuchibol.apk en un teléfono con Android 8 o más nuevo."
+print(f"\nSube los dos archivos de {a.carpeta} en:\nhttps://github.com/{REPO}/releases/new?" + urllib.parse.urlencode({"tag": etiqueta, "target": a.rama, "title": f"Fuchibol {nombre}", "body": cuerpo}, quote_via=urllib.parse.quote))

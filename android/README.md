@@ -90,10 +90,11 @@ La última versión está siempre en https://github.com/jmesap-coder/fuchibol/re
 Para publicar: sube `versionCode` y `versionName`, pasa todas las pruebas, arma el APK firmado y con `google-services.json`, sube el commit y corre:
 
 ```
-python3 -I herramientas/publicar_version.py --apk app/build/outputs/apk/release/app-release.apk --commit <sha> --novedad "Qué cambió" --publicar
+python3 -I herramientas/publicar_version.py --apk app/build/outputs/apk/release/app-release.apk --rama <rama> --carpeta <destino> --novedad "Qué cambió"
 ```
 
-Les llega a todos los que tengan la app. Sin `--publicar` solo revisa. La app mira la publicación marcada como "latest": si algún día se publica otra cosa en Releases, no debe quedar con esa marca.
+Deja `Fuchibol.apk` y `version.json` en la carpeta y da un enlace ya lleno: ahí se arrastran los dos archivos, sin cambiarles el nombre, y se publica.
+Desde ese momento les llega a todos los que tengan la app. La app mira la publicación marcada como "latest": si algún día se publica otra cosa en Releases, no debe quedar con esa marca.
 `VersionesTest` lo prueba con un GitHub de mentira.
 
 ## Alineaciones y cuotas
