@@ -96,6 +96,8 @@ python3 -I herramientas/publicar_version.py --apk app/build/outputs/apk/release/
 Deja un zip con `Fuchibol.apk` y `version.json` en la carpeta y da un enlace ya lleno: se descomprime, se arrastran ahí los dos archivos y se publica.
 Van en zip para que el computador no los renombre. Desde la 3.8, la app los encuentra aunque cambien de nombre.
 Desde ese momento les llega a todos los que tengan la app. La app mira la publicación marcada como "latest": si algún día se publica otra cosa en Releases, no debe quedar con esa marca.
+Además, `AvisoVersion.kt` pregunta cada tres horas aunque la app esté cerrada y manda una notificación, una sola vez por versión y no si la tarjeta ya se vio. Se apaga en Ajustes.
+Existe desde la 4.0: a quien tenga una anterior le sale la tarjeta al abrir la app.
 `VersionesTest` lo prueba con un GitHub de mentira.
 
 ## Alineaciones y cuotas
@@ -133,6 +135,13 @@ siempre manda ella, y como el estado se rehace completo, nada se cuenta dos vece
 `ui/Ficha.kt` los muestra. Se piden al abrir un partido empezado, cada 15 segundos mientras se juega, y los terminados quedan guardados.
 En partidos de liga se busca primero el id en la lista del día. Las ligas menores traen menos estadísticas, o ninguna.
 `FichaRedTest` (con `FUCHIBOL_RED=1`, después de `RedTest`) comprueba partidos ya jugados de cada liga y copa.
+
+## Tabla en vivo
+
+Cada partido tiene una pestaña Tabla con las posiciones de su liga o de su grupo; en las eliminatorias de una copa es Llaves. Ahí y en Competiciones, junto a cada equipo que
+juega va su marcador parcial, con sus goles primero, y la tabla queda como si los partidos terminaran así: puntos, diferencia, orden y puestos que sube o baja.
+`juego/EnJuego.kt` saca los parciales de la última lectura de la fuente; `tabla` y `campana` los suman. La proyección y las probabilidades siguen saliendo solo de partidos terminados.
+`EnJuegoTest` comprueba que la tabla en vivo es la misma que queda al terminar.
 
 ## Aspecto
 

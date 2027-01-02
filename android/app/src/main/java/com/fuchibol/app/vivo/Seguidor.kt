@@ -60,7 +60,8 @@ class Equivalencias(json: String, val equipos: Map<String, String>, copas: Set<S
 
 /** Marcadores en vivo: qué se sigue, cuándo despertar y lo último que se supo. */
 object Vivos {
-    private const val API = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+    /** La fuente en vivo. Las pruebas ponen una que no responde, para que los partidos de verdad no se mezclen con los suyos. */
+    @Volatile internal var fuente = "https://site.api.espn.com/apis/site/v2/sports/soccer"
     private val NUEVA_YORK = ZoneId.of("America/New_York")
 
     /** Lo último de cada partido del día, por "local>visita" con las claves de la app. */
@@ -74,7 +75,7 @@ object Vivos {
     fun plan(c: Context) = Seguido.deTexto(memoria(c).getString("plan", null))
 
     fun pedir(ruta: String, liga: String = "all", conexion: Int = 10000, lectura: Int = 15000): String {
-        val con = URL("$API/$liga/$ruta").openConnection() as HttpURLConnection
+        val con = URL("$fuente/$liga/$ruta").openConnection() as HttpURLConnection
         // sin cerrar la conexión: así la siguiente consulta, unos segundos después, sale por la misma y gasta menos
         try { con.setRequestProperty("User-Agent", Fuentes.AGENTE); con.connectTimeout = conexion; con.readTimeout = lectura; check(con.responseCode == 200) { con.responseCode }; return con.inputStream.use { it.reader().readText() } } catch (e: Exception) { con.disconnect(); throw e }
     }
@@ -132,7 +133,11 @@ object Vivos {
     private fun llano(s: String) = com.fuchibol.app.datos.normal(s).replace("saint ", "st ").replace("st. ", "st ").replace(" and ", " ").filter { it.isLetter() }
     internal fun mismaSeleccion(app: String, fuente: String) = llano(app) == llano(fuente) || OTROS[app]?.let { llano(it) == llano(fuente) } == true
 
-    suspend fun refrescar(c: Context) = withContext(Dispatchers.IO) { runCatching { anotar(c, dia(hoy())) }.isSuccess }
+    suspend fun refrescar(c: Context) = withContext(Dispatchers.IO) { runCatching {
+        val l = dia(hoy()); anotar(c, l)
+        // un partido que pasa de la medianoche de la fuente queda en la lista del día anterior
+        val ids = l.map { it.id }.toSet(); if (ahora.value.values.any { it.estado == "in" && it.id !in ids }) anotar(c, dia(hoy().minusDays(1)))
+    }.isSuccess }
 
     fun puedeAvisar(c: Context) = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 

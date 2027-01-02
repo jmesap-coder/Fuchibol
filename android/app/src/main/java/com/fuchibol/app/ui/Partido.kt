@@ -46,9 +46,11 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
     // De un partido ya jugado se muestra lo que el modelo decía antes de empezar, no lo que diría hoy.
     val pred = if (jugado) registro?.p else r?.p
     val titulo = if (c.deCopa(e)) e.torneos[c.div]?.let { t -> t.nombre + (p?.copa?.let { " · " + nombreEtapa(it.etapa) } ?: "") } ?: "Partido amistoso" else if (c.div != null) e.nombreLiga(e.ligas.getValue(c.div)) else e.selecciones.torneos.firstOrNull { it.first == c.torneo }?.second ?: c.torneo
+    // la tabla del torneo en que se juega. En las eliminatorias de una copa, la ronda
+    val conTabla = remember(e, p, c) { if (p != null) c.div != null && enTabla(e, p) else c.div in e.ligas }; val llaves = conTabla && p?.copa != null && !deTabla(p); val posiciones = (if (llaves) "Llaves" else "Tabla").takeIf { conTabla }
     val conFicha = p != null && cubierto && (empezo || vivo != null)
     val hayCuotas = ficha?.cuotas != null && pred != null
-    val pestanas = if (conFicha) listOfNotNull("Resumen", "Estadísticas", "Alineaciones", "Pronóstico", "Equipos", "Cuotas".takeIf { hayCuotas }) else listOfNotNull("Pronóstico", "Equipos", "Alineaciones".takeIf { cerca && cubierto }, "Cuotas".takeIf { hayCuotas })
+    val pestanas = if (conFicha) listOfNotNull("Resumen", posiciones, "Estadísticas", "Alineaciones", "Pronóstico", "Equipos", "Cuotas".takeIf { hayCuotas }) else listOfNotNull("Pronóstico", posiciones, "Equipos", "Alineaciones".takeIf { cerca && cubierto }, "Cuotas".takeIf { hayCuotas })
     val ver = pestana.takeIf { it in pestanas } ?: pestanas.firstOrNull() ?: "Pronóstico"
     ConColores(c.local, c.visita) { Column(Modifier.fillMaxSize()) {
         Pizarra(arriba = true) { ConColores(c.local, c.visita) { Column(Modifier.statusBarsPadding()) {
@@ -81,6 +83,7 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
             when {
                 ver == "Pronóstico" -> if (jugado) ComoLeFue(vm, e, p!!, registro) { pestana = it } else Pronosticado(vm, e, c, p, r!!, ficha) { pestana = it }
                 ver == "Equipos" -> FrenteAFrente(vm, e, c, p?.takeIf { jugado }?.dia)
+                ver == posiciones -> TablaDelPartido(vm, e, c, p)
                 p == null -> {}
                 // lo primero que se ve de un partido pasado: qué decía el modelo y, debajo, qué pasó. No espera a la red
                 ver == "Resumen" && jugado -> { ComoLeFue(vm, e, p, registro); if (ficha == null) SinFicha(carga) { intento++ } else LoImportante(e, p, ficha) }

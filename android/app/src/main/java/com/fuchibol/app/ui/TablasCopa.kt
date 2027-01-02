@@ -27,9 +27,9 @@ fun Tramo.color(): Color = when (zona) {
 }.let { if (directo) it else it.copy(alpha = .45f) }
 
 /** Una tabla con sus puestos de copa, playoff y descenso marcados. */
-fun LazyListScope.posiciones(nombre: String, filas: List<Fila>, z: Puestos?, fav: Set<String>, vm: Modelo, forma: Map<String, List<Char>> = emptyMap()) {
+fun LazyListScope.posiciones(nombre: String, filas: List<Fila>, z: Puestos?, fav: Set<String>, vm: Modelo, forma: Map<String, List<Char>> = emptyMap(), viva: Movida = Movida()) {
     item(key = "t$nombre") { CabezaTabla(nombre, vm) }
-    filas(filas, { it.clave }, sangria = 46.dp) { i, f -> FilaPuesto(i + 1, f, vm.tablaCompleta, forma[f.clave].orEmpty(), f.clave in fav, z?.de(i + 1)) { vm.ir(Ruta.Equipo(f.clave)) } }
+    filas(filas, { it.clave }, sangria = 46.dp) { i, f -> FilaPuesto(i + 1, f, vm.tablaCompleta, forma[f.clave].orEmpty(), f.clave in fav, z?.de(i + 1), viva.movio[f.clave], viva.parciales[f.clave]) { vm.ir(Ruta.Equipo(f.clave)) } }
 }
 
 /** El nombre del grupo, el cambio entre la tabla resumida y la completa, y las columnas. */
@@ -62,6 +62,9 @@ fun TablasCopa(vm: Modelo, cod: String, fav: Set<String>) {
     val ed = vm.edicion?.takeIf { it.first == cod && it.second in eds }?.second ?: remember(e, cod) { edicionActual(e, cod, hoy) } ?: return
     val c by produceState<EnCurso?>(null, e, cod, ed) { value = null; value = withContext(Dispatchers.Default) { campana(e, cod, ed) } }
     val x = c ?: run { Esqueleto(10, dice = "Cargando la competición"); return }
+    val vivos = parcialesDe(e, cod); val van = remember(vivos, ed) { vivos.filter { it.partido.copa?.edicion == ed && deTabla(it.partido) } }
+    val con by produceState<Pair<EnCurso, Movida>?>(null, x, van) { value = if (van.isEmpty()) null else withContext(Dispatchers.Default) { campana(e, cod, ed, van).let { c -> c to movida(x.grupos.map { it.filas }, c.grupos.map { it.filas }, van) } } }
+    val grupos = con?.first?.grupos ?: x.grupos; val viva = con?.second ?: Movida()
     val forma = remember(x) { formas(e.partidos.filter { it.div == cod && it.copa!!.edicion == ed && it.jugado }.map { Jugado(cod, it.dia, it.local, it.visita, it.gl!!, it.gv!!, 0, 0) }) }
     val abierta = x.grupos.isNotEmpty() && x.grupos.any { it.pendientes.isNotEmpty() } && x.puestos != null
     val ch by produceState<List<Chance>?>(null, x) { value = null; if (abierta) value = withContext(Dispatchers.Default) { chances(e, x) } }
@@ -74,7 +77,7 @@ fun TablasCopa(vm: Modelo, cod: String, fav: Set<String>) {
         if (eds.size > 1) item { LazyRow(contentPadding = PaddingValues(MARGEN, 6.dp, MARGEN, 0.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(eds) { a -> Opcion(nombreEdicion(cod, a), a == ed) { vm.edicion = cod to a } } } }
         item { Pestanas(opciones, opciones.indexOf(vista), Modifier.padding(top = if (eds.size > 1) 10.dp else 0.dp)) { vm.vista = it } }
         when (vista) {
-            "Posiciones" -> { for (g in x.grupos) posiciones(g.nombre, g.filas, x.puestos, fav, vm, forma); x.puestos?.let { item { Leyenda(it) } } }
+            "Posiciones" -> { if (viva.parciales.isNotEmpty()) item(key = "vivo") { NotaViva(viva) }; for (g in grupos) posiciones(g.nombre, g.filas, x.puestos, fav, vm, forma, viva); x.puestos?.let { item { Leyenda(it) } } }
             "Probabilidades" -> {
                 val l = calculadas; val faltan = x.grupos.sumOf { it.pendientes.size }.let { if (cod == "LGC") x.grupos.flatMap { g -> g.pendientes }.distinct().size else it }
                 if (l == null) { item { Esqueleto(10, dice = "Simulando lo que falta") }; return@LazyColumn }
@@ -104,23 +107,26 @@ fun TablasCopa(vm: Modelo, cod: String, fav: Set<String>) {
 }
 
 @Composable
-private fun FilaLlave(l: Eliminatoria, fav: Set<String>, alTocar: (Partido) -> Unit) {
+internal fun FilaLlave(l: Eliminatoria, fav: Set<String>, alTocar: (Partido) -> Unit) {
     val e = LocalEstado.current; val abierto = l.partidos.firstOrNull { !it.jugado } ?: l.partidos.last(); val empezo = l.partidos.any { it.jugado }
     val tanda = l.partidos.last().copa!!.penales?.let { (x, y) -> if (l.partidos.last().local == l.a) x to y else y to x }
+    val vivo = enVivo(abierto); val suma = vivo?.let { if (abierto.local == l.a) it.local.goles to it.visita.goles else it.visita.goles to it.local.goles } ?: (0 to 0)
     val pa = (l.probA * 100).roundToInt().coerceIn(1, 99)
     Column(Modifier.fillMaxWidth().tocar { alTocar(abierto) }.padding(16.dp, 11.dp)) {
         for ((t, g, k) in listOf(Triple(l.a, l.golesA, 0), Triple(l.b, l.golesB, 1))) Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
             Escudo(t, 26.dp); Spacer(Modifier.width(10.dp))
             Text(e.nombre(t), style = if (l.pasa == t || t in fav) T.fuerte else T.normal, color = if (l.pasa != null && l.pasa != t) C.suave else C.tinta, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (l.pasa == null) Text("${if (k == 0) pa else 100 - pa}%", style = T.cifra(20, if ((k == 0) == (pa >= 50)) FontWeight.Bold else FontWeight.Medium), color = if ((k == 0) == (pa >= 50)) C.tinta else C.suave, modifier = Modifier.padding(end = 10.dp))
-            if (empezo) Text("$g" + (tanda?.let { " (${if (k == 0) it.first else it.second})" } ?: ""), style = T.cifra(21))
+            if (empezo || vivo != null) Text("${g + if (k == 0) suma.first else suma.second}" + (tanda?.let { " (${if (k == 0) it.first else it.second})" } ?: ""), style = T.cifra(21), color = if (vivo?.terminado == false) C.vivo else C.tinta)
         }
         if (l.pasa == null) ConColores(l.a, l.b) { BarraTres(doubleArrayOf(l.probA, 0.0, 1 - l.probA), 8.dp, Modifier.padding(start = 36.dp, top = 4.dp, bottom = 4.dp)) }
         val txt = when {
+            vivo != null -> (if (l.partidos.size > 1 && empezo) "Global con el partido de hoy, que va ${suma.first}-${suma.second}. " else "") + "La probabilidad de pasar es la de antes del partido."
             l.pasa != null && l.partidos.size > 1 -> l.partidos.joinToString(" y ", "Partidos: ") { p -> val (x, y) = p.copa!!.alargue ?: (p.gl!! to p.gv!!); if (p.local == l.a) "$x-$y" else "$y-$x" }
             l.pasa != null -> fechaCorta(l.partidos.last().dia)
             else -> "Probabilidad de pasar. ${if (empezo) "Vuelta" else if (l.partidos.size > 1) "Ida" else "Se juega"} el ${fechaLarga(abierto.fechaLocal(ZONA).toEpochDay().toInt())}"
         }
+        if (vivo != null) Box(Modifier.padding(start = 36.dp, top = 2.dp)) { Ahora(vivo.minuto, vivo.terminado) }
         Text(txt, style = T.chico, color = C.suave, modifier = Modifier.padding(start = 36.dp, top = 2.dp))
     }
 }

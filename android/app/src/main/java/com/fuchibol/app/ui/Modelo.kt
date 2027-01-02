@@ -50,6 +50,8 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     fun elegirDia(d: LocalDate) { dia = d; repo.gustos.guardarDia(d) }
     /** Salto desde el detalle o desde un vacío: Inicio, ese día y sin filtros que lo escondan. */
     fun abrirDia(d: LocalDate) { filtro = FiltroPartidos.TODOS; elegirDia(d); rutas.clear(); pestana = 0 }
+    /** Desde un partido: su competición entera, en la primera vista. */
+    fun abrirTabla(div: String, ed: Int?) { liga = div; vista = 0; edicion = ed?.let { div to it }; rutas.clear(); pestana = 2 }
     // Predecir
     var modoSeleccion by mutableStateOf(false)
     var local by mutableStateOf<String?>(null)
@@ -144,6 +146,10 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     }
     /** Desde el widget de partidos cuando no hay equipos. */
     fun abrirEquipos() { abrioAviso = true; rutas.clear(); pestana = 0; rutas += Ruta.Elegir(2) }
+    /** Sube cada vez que hay que llevar la vista a la tarjeta de la versión nueva. */
+    var verVersion by mutableIntStateOf(0)
+    /** Desde la notificación: la tarjeta vuelve aunque se le hubiera dicho "Ahora no". */
+    fun abrirVersion() { abrioAviso = true; rutas.clear(); pestana = 0; repo.gustos.traerVersion(); verVersion++; viewModelScope.launch { versiones.abrir(); if (versiones.nueva.value == null) buscarAhora() } }
     // Versión de la app
     val versiones get() = app.versiones
     /** Pregunta por una versión nueva, como mucho cada seis horas. */

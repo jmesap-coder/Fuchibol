@@ -109,6 +109,7 @@ fun Partidos(vm: Modelo) {
     val avisoVersion = version?.takeUnless { it.codigo == pospuesta.first && System.currentTimeMillis() - pospuesta.second in 0 until 3 * 86400_000L }
     // si llega con la lista ya a la vista, la tarjeta no puede quedar escondida encima
     LaunchedEffect(avisoVersion) { if (avisoVersion != null && desplazamiento.firstVisibleItemIndex <= 1) desplazamiento.scrollToItem(0) }
+    LaunchedEffect(avisoVersion, vm.verVersion) { if (avisoVersion != null) { vm.repo.gustos.versionAvisada = avisoVersion.codigo; if (vm.verVersion > 0) { desplazamiento.scrollToItem(0); vm.verVersion = 0 } } }
     val filtro = vm.filtro
     // La tarjeta de activación vive arriba del todo: si se queda sin equipos (o se vuelve del onboarding)
     // con la lista desplazada, hay que subir para que esté a la vista, no solo en el árbol.

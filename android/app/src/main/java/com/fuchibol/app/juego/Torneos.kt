@@ -7,7 +7,7 @@ import kotlin.random.Random
 
 private val DE_TABLA = setOf("league-phase", "group-stage", "league-stage", "group-stage1a")
 /** La Copa Colombia de 2025 rotuló sus grupos como primera ronda. */
-private fun deTabla(p: Partido) = p.copa!!.etapa in DE_TABLA || (p.div == "CCO" && p.copa.grupo.isNotEmpty())
+internal fun deTabla(p: Partido) = p.copa!!.etapa in DE_TABLA || (p.div == "CCO" && p.copa.grupo.isNotEmpty())
 private val PARTIDAS = setOf("UCL", "UEL", "UECL", "ACL", "AC2", "CAF", "FAC", "EFL", "CDR", "DFB", "CIT", "CDF", "KNV", "TDP", "SCC", "SLC")
 private val SUPER = Regex("recopa|super|shield|trofeo|campe[oó]n")
 private val NUMERADA = Regex("^(1st|3rd|4th|5th|fourth|fifth|sixth|seventh|eighth)(?=-round)")
@@ -71,9 +71,10 @@ fun edicionActual(e: Estado, cod: String, hoy: Int): Int? {
     return l.firstOrNull { x -> ps.any { it.copa!!.edicion == x && (it.jugado || it.dia - hoy < 45) } } ?: l.firstOrNull()
 }
 
-fun campana(e: Estado, cod: String, edicion: Int): EnCurso {
-    val t = e.torneos.getValue(cod); val ps = e.partidos.filter { it.div == cod && it.copa!!.edicion == edicion }
-    val (tabla, resto) = ps.partition(::deTabla)
+/** Grupos y llaves de una edición. Con [vivos], los grupos quedan como si los partidos en juego terminaran como van; las llaves no cambian. */
+fun campana(e: Estado, cod: String, edicion: Int, vivos: List<Parcial> = emptyList()): EnCurso {
+    val t = e.torneos.getValue(cod); val ps = e.partidos.filter { it.div == cod && it.copa!!.edicion == edicion }; val van = vivos.associateBy { it.partido.copa!!.id }
+    val (tabla, resto) = ps.partition(::deTabla).let { (a, b) -> a.map { p -> van[p.copa!!.id]?.let { p.copy(gl = it.gl, gv = it.gv) } ?: p } to b }
     // en la Leagues Cup se cruzan las dos ligas, pero cada una tiene su tabla
     val grupoDe = agrupar(tabla)
     val porGrupo = LinkedHashMap<String, MutableList<Partido>>()

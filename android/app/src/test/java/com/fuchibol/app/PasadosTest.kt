@@ -104,8 +104,8 @@ class PasadosTest {
         regla.onNodeWithText("Cómo le fue al pronóstico").assertExists(); regla.onNodeWithText("El modelo", substring = true).assertExists(); regla.onNodeWithText("Tú pusiste 0-2: acertaste el resultado, 1 punto.").assertExists()
         if (red) regla.waitUntil(40000) { regla.onAllNodesWithText("Lo más importante").fetchSemanticsNodes().isNotEmpty() }
         foto("pa1_hull_leeds")
-        regla.onNodeWithText("Equipos").performClick(); regla.waitForIdle(); regla.onNodeWithText("Antes de este partido").assertExists(); foto("pa2_equipos")
-        regla.onNodeWithText("Pronóstico").performClick(); regla.waitForIdle(); regla.onNodeWithText("Cómo le fue al pronóstico").assertExists(); foto("pa3_pronostico")
+        regla.onNodeWithText("Equipos").performScrollTo().performClick(); regla.waitForIdle(); regla.onNodeWithText("Antes de este partido").assertExists(); foto("pa2_equipos")
+        regla.onNodeWithText("Pronóstico").performScrollTo().performClick(); regla.waitForIdle(); regla.onNodeWithText("Cómo le fue al pronóstico").assertExists(); foto("pa3_pronostico")
         m.volver(); regla.waitForIdle(); assertTrue(m.rutas.last() is Ruta.Equipo)
     }
 

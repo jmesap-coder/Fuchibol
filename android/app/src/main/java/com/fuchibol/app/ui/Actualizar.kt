@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fuchibol.app.R
 import com.fuchibol.app.datos.*
@@ -69,5 +70,10 @@ fun SeccionVersion(vm: Modelo) {
                 else -> "Cuando salga otra, la app te avisa y la descarga desde aquí." }, style = T.nota, color = C.suave, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             Spacer(Modifier.height(14.dp)); BotonLinea("Buscar versión nueva", Modifier.fillMaxWidth(), R.drawable.ic_refrescar) { if (q != Consulta.BUSCANDO) vm.buscarVersion() }
         }
+        val g = vm.repo.gustos; val quiere by g.avisosVersion.collectAsStateWithLifecycle(); var puede by remember { mutableStateOf(AvisoPermiso.concedido(c)) }
+        LifecycleResumeEffect(Unit) { puede = AvisoPermiso.concedido(c); onPauseOrDispose { } }
+        val con = conPermiso(vm, alResultar = { puede = AvisoPermiso.concedido(c) }, encender = { g.ponerAvisosVersion(true) }); val si = quiere && puede
+        Spacer(Modifier.height(10.dp)); Linea()
+        Interruptor("Avisarme cuando salga otra", if (puede) "Llega como notificación, aunque la app esté cerrada." else "Falta permitir las notificaciones de Fuchibol.", si) { if (si) g.ponerAvisosVersion(false) else con {} }
     }
 }
