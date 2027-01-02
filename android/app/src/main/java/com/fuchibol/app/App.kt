@@ -55,13 +55,14 @@ class App : Application() {
         super.onCreate()
         getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(
             NotificationChannel(CANAL, "Partidos de tus equipos", NotificationManager.IMPORTANCE_DEFAULT),
-            NotificationChannel(CANAL_GOLES, "Goles, penaltis y rojas", NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) },
+            NotificationChannel(CANAL_GOLES, "Goles, penaltis, rojas y lesiones", NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) },
             NotificationChannel(CANAL_SEGUIMIENTO, "Marcador mientras se juega", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(AvisoLesiones.CANAL, "Noticias de lesiones de tus equipos", NotificationManager.IMPORTANCE_DEFAULT),
             NotificationChannel(AvisoVersion.CANAL, "Versiones nuevas de la app", NotificationManager.IMPORTANCE_DEFAULT)))
         // cualquier cambio de equipos, campanas o avisos rehace la lista de partidos por seguir
         ambito.launch {
             combine(repo.gustos.favoritos, repo.gustos.campanas, repo.gustos.avisos, repo.gustos.clases) { a, b, c, d -> listOf(a, b, c, d) }
-                .collectLatest { delay(1500); runCatching { Vivos.planear(this@App) } }
+                .collectLatest { delay(1500); runCatching { Vivos.planear(this@App) }; runCatching { AvisoLesiones.revisar(this@App) } }
         }
         amigos = proyecto?.let { Amigos(Nube(it), File(filesDir, "polla.json"), repo.gustos::guardar) }
         // un marcador recién puesto sube a los grupos sin esperar a que se abran
@@ -73,6 +74,8 @@ class App : Application() {
                 PeriodicWorkRequestBuilder<Actualizador>(8, TimeUnit.HOURS).setConstraints(red).setInitialDelay(4, TimeUnit.HOURS).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES).build())
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("version", ExistingPeriodicWorkPolicy.UPDATE,
                 PeriodicWorkRequestBuilder<RevisorVersion>(3, TimeUnit.HOURS).setConstraints(red).setInitialDelay(3, TimeUnit.HOURS).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES).build())
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("lesiones", ExistingPeriodicWorkPolicy.UPDATE,
+                PeriodicWorkRequestBuilder<RevisorLesiones>(30, TimeUnit.MINUTES).setConstraints(red).build())
         }
     }
 
@@ -86,8 +89,11 @@ class Gustos(c: Context) {
     val pronosticos = MutableStateFlow(deTexto(p.getString("pronosticos", "[]")!!).associateBy { it.clave })
     val tema = MutableStateFlow(p.getInt("tema", 0))
     val avisos = MutableStateFlow(p.getBoolean("avisos", false))
-    /** Qué se avisa: las cuatro clases en vivo y, con 16, el pronóstico del día. */
-    val clases = MutableStateFlow(p.getInt("clases", 31))
+    /** Qué se avisa: las clases en vivo (1, 2, 4, 8 y 32, las lesiones) y, con 16, el pronóstico del día. */
+    val clases = MutableStateFlow(p.getInt("clases", 63).let { v ->
+        // las lesiones llegaron en la 4.1: quien ya tenía elegido qué avisar las recibe encendidas, una sola vez
+        if (p.getBoolean("conLesiones", false)) v else (v or 32).also { n -> p.edit { putBoolean("conLesiones", true); putInt("clases", n) } }
+    })
     /** Partidos sueltos marcados con la campana: "local>visita>día". */
     val campanas = MutableStateFlow(p.getStringSet("campanas", emptySet())!!.toSet())
     var revisado: Long get() = p.getLong("revisado", 0); set(v) = p.edit { putLong("revisado", v) }

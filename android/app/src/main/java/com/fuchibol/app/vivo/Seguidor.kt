@@ -53,6 +53,11 @@ class Equivalencias(json: String, val equipos: Map<String, String>, copas: Set<S
     private val rutas = o.getValue("ligas").jsonObject.values.associate { it.jsonArray[1].jsonPrimitive.content to it.jsonArray[0].jsonPrimitive.content }
     /** Nombre de una liga en la fuente, para pedir solo sus partidos. */
     fun ruta(div: String) = rutas[div]
+    /** Clave de la app -> id en la fuente. */
+    val ids by lazy { equipos.entries.associate { it.value to it.key } }
+    /** Ligas donde buscar el plantel de un equipo: las de su país, o las de selecciones. */
+    fun rutasDe(clave: String) = if ('|' in clave) rutas.values.filter { it.startsWith(clave.substringBefore('|').lowercase() + ".") } else listOf("fifa.friendly", "fifa.world")
+    fun nombre(clave: String) = nombres[clave] ?: clave.substringAfter('|')
     /** Ids en la fuente de las ligas de la app. */
     val ligas = o.getValue("ligas").jsonObject.keys
     val divisiones = o.getValue("ligas").jsonObject.values.map { it.jsonArray[1].jsonPrimitive.content }.toSet() + copas
@@ -162,7 +167,7 @@ object Vivos {
         g.limpiarCampanas(); despertar(app)
     }
 
-    const val EN_VIVO = 15
+    const val EN_VIVO = 47
     fun campana(local: String, visita: String, dia: Int) = "$local>$visita>$dia"
     private fun deCampana(k: String, a: String, b: String, inicio: Long) = k.startsWith("$a>$b>") && kotlin.math.abs(k.substringAfterLast('>').toLong() - inicio / 86400) <= 1
 
@@ -255,7 +260,10 @@ class Seguimiento : Service() {
     private suspend fun contar(s: Seguido, x: EnVivo): Boolean = turno.withLock {
         val m = Vivos.memoria(this); val antes = m.getString("m" + s.id, null); val (nueva, avisos) = comparar(Memoria.de(antes), x, s.local, s.visita)
         nueva.texto().let { if (it != antes) m.edit { putString("m" + s.id, it) } }
-        val utiles = avisos.filter { gustos.clases.value and it.clase.bit != 0 }
+        // las lesiones solo interesan en los equipos que se siguen, no en los del rival
+        val q = Vivos.equivalencias(this).equipos; val mios = listOf(x.local.id, x.visita.id).map { q[it] in gustos.favoritos.value }
+        val utiles = avisos.filter { gustos.clases.value and it.clase.bit != 0 && (it.clase != Clase.LESION || mios.getOrElse(it.lado) { false }) }
+        for (a in utiles) if (a.clase == Clase.LESION) ambito.launch { AvisoLesiones.anotarPartido(this@Seguimiento, a.jugador) } // aparte: no debe frenar los demás avisos
         if (utiles.isNotEmpty()) { cabeza(s, x); for (a in utiles) avisar(s, x, a) }
         Vivos.anotar(this, listOf(x)); vistos[s.id] = s to x
         val l = vistos.values.sortedBy { it.first.inicio }; mostrarMarcadores(l.map { it.first }, l)

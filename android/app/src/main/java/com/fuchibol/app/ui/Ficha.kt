@@ -113,10 +113,10 @@ fun contar(j: Jugada): Pair<String, String> {
     fun con(t: String) = if (j.jugador.isEmpty()) t to "" else j.jugador to t
     return when (j.clave) {
         Clave.GOL -> if (j.jugador.isEmpty()) "Gol" to "" else j.jugador to if (j.otro.isEmpty()) "" else "Asistencia de ${j.otro}"
-        Clave.GOL_PENAL -> con("De penalti"); Clave.AUTOGOL -> con("Gol en contra"); Clave.GOL_ANULADO -> con("Gol anulado por el VAR"); Clave.FALLADO -> con("Falló el penalti")
+        Clave.GOL_PENAL -> con("De penalti"); Clave.AUTOGOL -> con("Gol en contra"); Clave.GOL_ANULADO -> con("Gol anulado por el VAR" + if (j.nota.isEmpty()) "" else ". ${j.nota}"); Clave.FALLADO -> con("Falló el penalti")
         Clave.PENAL -> "Penalti a favor" to ""; Clave.SIN_PENAL -> "No es penalti" to "Lo revisó el VAR"
         Clave.AMARILLA -> con("").let { if (it.first.isEmpty()) "Amarilla" to "" else it }; Clave.ROJA -> con("").let { if (it.first.isEmpty()) "Roja" to "" else it }
-        Clave.SEGUNDA -> con("Doble amarilla"); Clave.CAMBIO -> (if (j.jugador.isEmpty()) "Cambio" else "Entra ${j.jugador}") to if (j.otro.isEmpty()) "" else "Sale ${j.otro}"
+        Clave.SEGUNDA -> con("Doble amarilla"); Clave.CAMBIO -> (if (j.jugador.isEmpty()) "Cambio" else "Entra ${j.jugador}") to if (j.otro.isEmpty()) "" else "Sale ${j.otro}" + if (j.nota.isEmpty()) "" else ", lesionado"
         Clave.CORTE -> j.jugador to ""
     }
 }

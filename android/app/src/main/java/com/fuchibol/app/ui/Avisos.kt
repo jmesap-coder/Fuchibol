@@ -79,6 +79,7 @@ fun SeccionAvisos(vm: Modelo) {
             Interruptor("Goles", "Con el autor y el minuto.", clases and 1 != 0) { g.ponerClase(1, clases and 1 == 0) }
             Interruptor("Penaltis", "Cuando lo pitan, y si lo fallan o lo anula el VAR.", clases and 2 != 0) { g.ponerClase(2, clases and 2 == 0) }
             Interruptor("Tarjetas rojas", null, clases and 4 != 0) { g.ponerClase(4, clases and 4 == 0) }
+            Interruptor("Lesiones", "Solo de tus equipos: si alguien sale lesionado del partido o si sale la noticia de una lesión.", clases and 32 != 0) { g.ponerClase(32, clases and 32 == 0) }
             Interruptor("Inicio y final", null, clases and 8 != 0) { g.ponerClase(8, clases and 8 == 0) }
             Interruptor("Pronóstico del día", "Unas horas antes del partido.", clases and 16 != 0) { g.ponerClase(16, clases and 16 == 0) }
             if (!libre) {

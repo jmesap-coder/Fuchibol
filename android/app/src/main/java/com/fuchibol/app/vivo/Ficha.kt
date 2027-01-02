@@ -6,9 +6,9 @@ enum class Clave { GOL, GOL_PENAL, AUTOGOL, GOL_ANULADO, PENAL, SIN_PENAL, FALLA
 
 /**
  * Una línea del relato. lado: 0 local, 1 visitante, -1 para los dos. En un cambio, [jugador] entra y [otro] sale; en un gol, [otro] dio la asistencia.
- * [van] es el marcador después de un gol o en un corte (descanso, final).
+ * [nota] es el motivo de un gol anulado, o que quien sale está lesionado. [van] es el marcador después de un gol o en un corte (descanso, final).
  */
-data class Jugada(val clave: Clave, val seg: Int, val minuto: String, val lado: Int, val jugador: String = "", val otro: String = "", val van: Pair<Int, Int>? = null)
+data class Jugada(val clave: Clave, val seg: Int, val minuto: String, val lado: Int, val jugador: String = "", val otro: String = "", val van: Pair<Int, Int>? = null, val nota: String = "")
 
 /** Una estadística de los dos equipos. Los porcentajes van de 0 a 100. */
 data class Dato(val grupo: String, val nombre: String, val local: Double, val visita: Double, val porcentaje: Boolean = false)
@@ -33,9 +33,11 @@ object LectorFicha {
             for (k in listOf("header", "keyEvents", "shootout")) o[k]?.let { put(k, it) }
             put("rosters", LectorOnces.recortar(o)); put("pickcenter", LectorOnces.recortarCuotas(o))
             putJsonObject("boxscore") { put("teams", o["boxscore"].obj()?.get("teams") ?: JsonArray(emptyList())) }
-            put("commentary", JsonArray(o["commentary"].lista().filter { x -> x.obj().s("text").orEmpty().let { "VAR" in it || "Penalty conceded" in it } }.map { JsonObject(it.jsonObject.filterKeys { k -> k == "text" || k == "time" }) }))
+            put("commentary", JsonArray(o["commentary"].lista().filter { x -> x.obj().s("text").orEmpty().let { t -> UTILES.any { it in t } } }.map { JsonObject(it.jsonObject.filterKeys { k -> k == "text" || k == "time" }) }))
         }.toString()
     }
+
+    private val UTILES = listOf("VAR", "Penalty conceded", "Offside, ", "Handball by", "Foul by", "Delay in match because of an injury", "Substitution, ")
 
     fun leer(texto: String): Ficha {
         val vivo = LectorVivo.detalle(texto); val o = Json.parseToJsonElement(texto).jsonObject
@@ -47,7 +49,7 @@ object LectorFicha {
         fun meter(j: Jugada) { val n = ordenDe(j.minuto) ?: 999.0; l.add(l.indexOfLast { (orden(it) ?: 0.0) <= n } + 1, j) }
         for (x in o["commentary"].lista()) {
             val t = x.obj().s("text") ?: continue; val r = x.obj()?.get("time").obj(); val seg = r.s("value")?.toDoubleOrNull()?.toInt() ?: 0; val min = r.s("displayValue").orEmpty()
-            anulado.find(t)?.let { val j = Jugada(Clave.GOL_ANULADO, seg, min, LectorVivo.quien(it.groupValues[2], nombres), it.groupValues[1]); if (j !in l) meter(j) }
+            anulado.find(t)?.let { val j = Jugada(Clave.GOL_ANULADO, seg, min, LectorVivo.quien(it.groupValues[2], nombres), it.groupValues[1], nota = LectorVivo.motivo(o["commentary"].lista(), seg, it.groupValues[2])); if (j !in l) meter(j) }
         }
         for (x in o["commentary"].lista()) {
             val t = x.obj().s("text") ?: continue; val r = x.obj()?.get("time").obj(); val seg = r.s("value")?.toDoubleOrNull()?.toInt() ?: 0
@@ -94,7 +96,7 @@ object LectorFicha {
             else -> return null
         }
         val otro = when (clave) { Clave.CAMBIO -> n.getOrNull(1); Clave.GOL -> n.getOrNull(1)?.takeIf { texto.isEmpty() || "Assisted by" in texto }; else -> null }
-        return Jugada(clave, seg, min, lado, n.firstOrNull().orEmpty(), otro.orEmpty())
+        return Jugada(clave, seg, min, lado, n.firstOrNull().orEmpty(), otro.orEmpty(), nota = if (clave == Clave.CAMBIO && "because of an injury" in texto) "lesionado" else "")
     }
 
     private fun tanda(l: List<JsonElement>, lados: Map<String?, Int>): Pair<List<Cobro>, List<Cobro>>? {

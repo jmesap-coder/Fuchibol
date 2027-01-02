@@ -123,6 +123,22 @@ su marcador. `VigiaTest` lo prueba con un reloj simulado. `vivo/Vivo.kt` compara
 Cada partido tiene su propio grupo de notificaciones (`partido-<id>`): el marcador, que se actualiza en silencio, y sus avisos. El marcador del primer
 partido ocupa el aviso fijo que Android exige al servicio; cuando termina, el siguiente toma su lugar. Tocar un aviso abre ese partido.
 
+Un gol anulado dice por qué: la fuente solo cuenta que el VAR lo quitó, pero anota en el mismo momento la infracción de ese equipo (fuera de lugar, mano o falta), y de ahí
+lo saca `LectorVivo.motivo`. En 27 anulados reales se encontró en 25. Si llega después que el marcador, corrige el aviso sin sonar.
+
+## Lesiones
+
+Solo de los equipos favoritos, con un interruptor en Ajustes (`clases`, bit 32).
+
+- **En el partido:** se avisa cuando la fuente dice que el cambio fue por lesión, o si cambian a alguien menos de cuatro minutos después de atenderlo. A quien atienden y sigue jugando, no.
+- **Por fuera:** ESPN tiene un campo de lesiones, pero viene vacío en fútbol. `AvisoLesiones.kt` revisa cada media hora las noticias de ESPN en español de cada equipo y, cada hora, Google Noticias.
+  `vivo/Lesiones.kt` busca en los titulares a los jugadores del plantel y descarta regresos, tocayos y rumores. Avisa si lo afirma ESPN, si coinciden dos medios, o si uno nombra
+  al jugador completo y al equipo. Tocar el aviso abre la noticia.
+
+La primera revisión de un equipo solo toma nota de quién ya estaba lesionado. Cada lesión se avisa una vez; la siguiente del mismo jugador cuenta como nueva tras 21 días sin noticias.
+Si ya se avisó en el partido, solo se vuelve a avisar con lo publicado seis horas después, que suele ser el diagnóstico. Google responde 503 a quien pregunta mucho: en ese caso se descansa dos horas.
+`LesionesTest` usa titulares reales; con `FUCHIBOL_RED=1` muestra qué diría hoy ESPN para varios equipos.
+
 ## Finales
 
 `datos/Finales.kt` guarda los marcadores finales que se ven en ESPN y con ellos cierra los partidos, los pronósticos y las tablas sin esperar a las

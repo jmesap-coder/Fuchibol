@@ -128,6 +128,6 @@ class VersionesTest {
         runBlocking { AvisoVersion.revisar(app) }; assertNull("sin permiso", aviso()); assertEquals("queda pendiente para cuando lo dé", 0, g.versionAvisada)
         permitir(); g.ponerAvisosVersion(false); runBlocking { AvisoVersion.revisar(app) }; assertNull("apagado en Ajustes", aviso()); g.ponerAvisosVersion(true)
         val m = modelo(); regla.setContent { Tema(1) { Aplicacion(m) } }; asentar(); assertEquals(99, g.versionAvisada); runBlocking { AvisoVersion.revisar(app) }; assertNull("ya la vio en la app", aviso())
-        m.ir(Ruta.Ajustes); asentar(); regla.onNodeWithText("Avisarme cuando salga otra").performScrollTo().performClick(); asentar(); assertFalse(g.avisosVersion.value); foto("v5_interruptor")
+        m.ir(Ruta.Ajustes); asentar(); regla.onNodeWithText("Avisarme cuando salga otra").performScrollTo().performClick(); asentar(); assertFalse(g.avisosVersion.value); foto("v5_interruptor"); g.ponerAvisos(true); asentar(); regla.onNodeWithText("Lesiones").performScrollTo().assertIsDisplayed(); foto("v6_lesiones")
     }
 }
