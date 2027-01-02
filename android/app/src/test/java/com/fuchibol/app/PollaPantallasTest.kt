@@ -66,7 +66,8 @@ class PollaPantallasTest {
     /** La cuenta es opcional: se pone un marcador, se guarda y no sale ni una petición a la nube. */
     @Test fun sinCuentaTodoSigue() {
         val m = modelo(uid = null); val e = m.repo.estado.value!!; val x = e.partidos.first { !it.jugado && it.div == "E0" && cierre(it) > Instant.now() }; m.ir(Ruta.Partido(x.cruce(e)))
-        regla.setContent { Tema(1) { Aplicacion(m) } }; asentar(); regla.onNode(hasText("Guardar ", substring = true)).performScrollTo().performClick(); asentar()
+        regla.setContent { Tema(1) { Aplicacion(m) } }; asentar()
+        regla.waitUntil(10000) { regla.onAllNodesWithText("Guardar ", substring = true).fetchSemanticsNodes().isNotEmpty() }; regla.onNode(hasText("Guardar ", substring = true)).performScrollTo().performClick(); asentar()
         assertNotNull(m.repo.gustos.pronosticos.value[e.clave(x)]); regla.onAllNodesWithText("tus grupos", substring = true).assertCountEquals(0); regla.onAllNodesWithText("Google", substring = true).assertCountEquals(0)
         kotlinx.coroutines.runBlocking { app.sincronizarAmigos(true) }; assertEquals(0, pedidos.get())
     }

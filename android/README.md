@@ -81,6 +81,22 @@ Sirve para reentrenar el mismo modelo. Si usa un dato nuevo o cambia el código 
 sube al repositorio; sin ella no se pueden publicar modelos para las apps ya instaladas. El recuento de aciertos del modelo empieza de nuevo
 en la fecha de cierre del nuevo entrenamiento.
 
+## Versiones nuevas de la app
+
+Al abrirse, como mucho cada seis horas, la app lee `version.json` de la última publicación de GitHub Releases (`datos/Versiones.kt`). Si el `versionCode` es mayor que el suyo, lo avisa en
+Partidos y en Ajustes (`ui/Actualizar.kt`), baja el APK, comprueba que llegó completo y se lo pasa al instalador de Android, que pide confirmar y solo acepta la misma firma.
+La última versión está siempre en https://github.com/jmesap-coder/fuchibol/releases/latest/download/Fuchibol.apk.
+
+Para publicar: sube `versionCode` y `versionName`, pasa todas las pruebas, arma el APK firmado y con `google-services.json`, sube el commit y corre:
+
+```
+python3 -I herramientas/publicar_version.py --apk app/build/outputs/apk/release/app-release.apk --rama <rama> --carpeta <destino> --novedad "Qué cambió"
+```
+
+Deja `Fuchibol.apk` y `version.json` en la carpeta y da un enlace ya lleno: ahí se arrastran los dos archivos, sin cambiarles el nombre, y se publica.
+Desde ese momento les llega a todos los que tengan la app. La app mira la publicación marcada como "latest": si algún día se publica otra cosa en Releases, no debe quedar con esa marca.
+`VersionesTest` lo prueba con un GitHub de mentira.
+
 ## Alineaciones y cuotas
 
 `vivo/Onces.kt` lee el once confirmado de ESPN y lo compara con los últimos 8 partidos de liga del equipo: es habitual quien arrancó en al menos el 60%.

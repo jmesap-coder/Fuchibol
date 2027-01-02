@@ -91,6 +91,7 @@ class Modelo(a: Application) : AndroidViewModel(a) {
     private var abrioAviso = false
     fun alAbrir() {
         viewModelScope.launch { runCatching { repo.actualizar() }; app.sincronizarAmigos() }
+        revisarVersion()
         abrirSiCorresponde()
     }
     /**
@@ -136,6 +137,18 @@ class Modelo(a: Application) : AndroidViewModel(a) {
             rutas.clear(); rutas += Ruta.Partido(p.cruce(e))
         }
     }
+    // Versión de la app
+    val versiones get() = app.versiones
+    /** Pregunta por una versión nueva, como mucho cada seis horas. */
+    private fun revisarVersion() { viewModelScope.launch {
+        versiones.abrir(); val ahora = System.currentTimeMillis()
+        if (ahora - repo.gustos.versionVista !in 0 until 6 * 3600_000L) buscarAhora()
+    } }
+    private suspend fun buscarAhora() { if (versiones.buscar()) repo.gustos.versionVista = System.currentTimeMillis() }
+    fun buscarVersion() { viewModelScope.launch { buscarAhora() } }
+    fun bajarVersion(alListo: (java.io.File) -> Unit) { viewModelScope.launch { versiones.bajar()?.let(alListo) } }
+    fun posponerVersion() { versiones.nueva.value?.let { repo.gustos.posponerVersion(it.codigo) } }
+
     // Amigos
     val amigos get() = app.amigos
     val circulo: MutableStateFlow<Circulo> by lazy { amigos?.circulo ?: MutableStateFlow(Circulo()) }

@@ -295,7 +295,9 @@ class Ui2Test {
         assertEquals(0, m.pestana)
         assertTrue(m.rutas.isEmpty())
         regla.onNodeWithContentDescription("Fecha seleccionada:", substring = true).assertExists()
-        regla.waitUntil(5000) { regla.onAllNodesWithText(e.nombre(p.local)).fetchSemanticsNodes().isNotEmpty() }
+        // Ese partido puede quedar más abajo de lo que cabe en la pantalla: hay que bajar hasta él.
+        regla.waitUntil(5000) { regla.onAllNodesWithContentDescription("Cargando los partidos").fetchSemanticsNodes().isEmpty() }
+        regla.onNode(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)).performScrollToNode(hasText(e.nombre(p.local)))
         regla.onNodeWithText(e.nombre(p.local)).assertExists()
     }
 

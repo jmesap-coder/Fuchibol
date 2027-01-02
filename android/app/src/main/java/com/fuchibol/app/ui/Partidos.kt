@@ -104,8 +104,12 @@ fun Partidos(vm: Modelo) {
     val salud by vm.repo.salud.collectAsStateWithLifecycle()
     val fav by vm.repo.gustos.favoritos.collectAsStateWithLifecycle()
     val campanas by vm.repo.gustos.campanas.collectAsStateWithLifecycle()
-    val filtro = vm.filtro
     val desplazamiento = rememberLazyListState()
+    val version by vm.versiones.nueva.collectAsStateWithLifecycle(); val pospuesta by vm.repo.gustos.versionPospuesta.collectAsStateWithLifecycle()
+    val avisoVersion = version?.takeUnless { it.codigo == pospuesta.first && System.currentTimeMillis() - pospuesta.second in 0 until 3 * 86400_000L }
+    // si llega con la lista ya a la vista, la tarjeta no puede quedar escondida encima
+    LaunchedEffect(avisoVersion) { if (avisoVersion != null && desplazamiento.firstVisibleItemIndex <= 1) desplazamiento.scrollToItem(0) }
+    val filtro = vm.filtro
     // La tarjeta de activación vive arriba del todo: si se queda sin equipos (o se vuelve del onboarding)
     // con la lista desplazada, hay que subir para que esté a la vista, no solo en el árbol.
     LaunchedEffect(fav.isEmpty()) { if (fav.isEmpty()) desplazamiento.scrollToItem(0) }
@@ -138,6 +142,7 @@ fun Partidos(vm: Modelo) {
         }
         PullToRefreshBox(vm.pedido, vm::actualizar, Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), state = desplazamiento, contentPadding = PaddingValues(bottom = 20.dp)) {
+                avisoVersion?.let { item(key = "version") { TarjetaVersion(vm, it) } }
                 item(key = "fecha") { FilaFecha(hoy, fechaMostrada, delDia?.let { resumen(it, enJuego, hoy) }, alElegirHoy = { vm.elegirDia(hoy) }, alAbrirCalendario = { calendario = true }) }
                 item(key = "filtros") { FilaFiltros(vm, filtro, enJuego, proximo?.let { { irAlProximo() } }) }
                 if (sincro == Sincro.BAJANDO && !vm.pedido) item { Aviso("Buscando resultados nuevos…") }
