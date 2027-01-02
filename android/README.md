@@ -174,6 +174,17 @@ Se ponen desde Ajustes o desde el selector del teléfono. Sus nombres de clase n
 `WidgetsTest` los infla como lo hace la pantalla de inicio, en varios tamaños, y revisa que ningún texto se corte. Con `FUCHIBOL_RED=1` usa escudos reales. Las imágenes del selector
 (`w_vista_*.webp`) salen de su prueba `vistas`.
 
+## Partidos pasados
+
+Tocar un resultado en la ficha de un equipo, en Equipos o en "Entre ellos" abre ese partido. `Estado.partidoDe` lo encuentra o, si es anterior a lo que la app sigue, lo arma.
+Arriba va lo que decía el modelo antes de jugarse (`Estado.registroDe`) y debajo, el relato de la fuente. Hay dos clases de pronóstico:
+
+- Lo posterior al entrenamiento lo calcula el teléfono antes de incorporar cada resultado.
+- Lo anterior viene en `previos.tsv`: `herramientas/previos.py` lo reconstruye desde julio de 2024 con modelos ajustados solo con partidos previos. La app avisa que se calculó
+  después y no lo cuenta en los aciertos. En las copas nacionales empieza en julio de 2025. Hay que correrlo cada vez que se reentrene, después de los demás.
+
+Los de selecciones se buscan en ESPN por nombre y día. `PasadosTest` recorre el camino completo; con `FUCHIBOL_RED=1` usa partidos reales.
+
 ## Recuento de aciertos
 
 `juego/Aciertos.kt` cuenta los aciertos del modelo y los de la persona por mes, en total y por liga o torneo; `ui/Aciertos.kt` los muestra en Tu juego.

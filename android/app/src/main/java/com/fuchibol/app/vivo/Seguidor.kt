@@ -97,7 +97,7 @@ object Vivos {
 
     /** Relato y estadísticas de los partidos que se han abierto, por "local>visita>día". */
     val fichas = MutableStateFlow<Map<String, Ficha>>(emptyMap())
-    fun hayFicha(c: Context, p: Partido) = p.copa != null || equivalencias(c).ruta(p.div) != null
+    fun hayFicha(c: Context, p: Partido) = p.copa != null || deSelecciones(p) || equivalencias(c).ruta(p.div) != null
 
     /** Trae la ficha de un partido. Las de partidos terminados quedan guardadas y no se vuelven a pedir. Falla si no hay red; devuelve null si la fuente no tiene el partido. */
     suspend fun ficha(c: Context, p: Partido): Ficha? = withContext(Dispatchers.IO) {
@@ -116,12 +116,21 @@ object Vivos {
         poner(f)
     }
 
+    private fun deSelecciones(p: Partido) = '|' !in p.local
+
     private fun buscarId(c: Context, p: Partido): String? {
-        val q = equivalencias(c); val liga = q.ruta(p.div) ?: return null; val d = LocalDate.ofEpochDay(p.dia.toLong())
+        val d = LocalDate.ofEpochDay(p.dia.toLong())
+        if (deSelecciones(p)) return listOf(d, d.minusDays(1), d.plusDays(1)).firstNotNullOfOrNull { x -> dia(x).firstOrNull { mismaSeleccion(p.local, it.local.nombre) && mismaSeleccion(p.visita, it.visita.nombre) }?.id }
+        val q = equivalencias(c); val liga = q.ruta(p.div) ?: return null
         val dias = listOfNotNull(p.inicio?.let { Instant.ofEpochSecond(it).atZone(NUEVA_YORK).toLocalDate() }, d, d.minusDays(1), d.plusDays(1)).distinct()
         for (x in dias) LectorVivo.lista(pedir("scoreboard?dates=${x.format(DateTimeFormatter.BASIC_ISO_DATE)}&limit=100", liga)).firstOrNull { q.equipos[it.local.id] == p.local && q.equipos[it.visita.id] == p.visita }?.let { return it.id }
         return null
     }
+
+    /** Nombres de selecciones que la fuente escribe de otra forma. */
+    private val OTROS = mapOf("Turkey" to "Türkiye", "DR Congo" to "Congo DR", "Kyrgyzstan" to "Kyrgyz Republic", "Brunei" to "Brunei Darussalam", "Taiwan" to "Chinese Taipei", "Czech Republic" to "Czechia")
+    private fun llano(s: String) = com.fuchibol.app.datos.normal(s).replace("saint ", "st ").replace("st. ", "st ").replace(" and ", " ").filter { it.isLetter() }
+    internal fun mismaSeleccion(app: String, fuente: String) = llano(app) == llano(fuente) || OTROS[app]?.let { llano(it) == llano(fuente) } == true
 
     suspend fun refrescar(c: Context) = withContext(Dispatchers.IO) { runCatching { anotar(c, dia(hoy())) }.isSuccess }
 

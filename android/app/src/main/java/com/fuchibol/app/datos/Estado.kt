@@ -2,13 +2,17 @@ package com.fuchibol.app.datos
 
 import com.fuchibol.app.motor.*
 import kotlinx.serialization.json.*
+import kotlin.math.abs
 import java.time.LocalDate
 import java.time.ZoneId
 
 class Equipo(val clave: String, val nombre: String, val abr: String, val patron: Char, val c1: String, val c2: String, val pais: String = "")
 
-/** Predicción hecha antes de incorporar el resultado, para medir al modelo con partidos que no conocía. */
-class Registro(val partido: Partido, val p: DoubleArray, val marcador: Marcador) {
+/**
+ * Predicción hecha antes de incorporar el resultado, para medir al modelo con partidos que no conocía.
+ * [despues]: el partido ya estaba en el entrenamiento y la predicción se reconstruyó aparte, con un modelo que solo vio lo anterior (herramientas/previos.py).
+ */
+class Registro(val partido: Partido, val p: DoubleArray, val marcador: Marcador, val despues: Boolean = false) {
     val acierto get() = signoDe(partido.gl!!, partido.gv!!) == p.indices.maxBy { p[it] }
     val exacto get() = marcador.local == partido.gl && marcador.visita == partido.gv
 }
@@ -25,7 +29,35 @@ class Estado(
     val paises: Map<String, Pair<String, String>>,
     val copas: MotorCopas,
     private val jugadosCopa: List<Jugado>,
+    private val registrosSel: List<Registro> = emptyList(),
+    leerPrevios: () -> String = { "" },
 ) {
+    private val previos: String by lazy { runCatching(leerPrevios).getOrDefault("") }
+    private val jugadosPorCruce: Map<String, List<Partido>> by lazy { partidos.filter { it.jugado }.groupBy { "${it.local}>${it.visita}" } }
+
+    /** El partido de un resultado de las listas. Si es de antes de lo que la app sigue (o de selecciones), se arma con lo que dice el resultado. */
+    fun partidoDe(j: Jugado): Partido = jugadosPorCruce["${j.local}>${j.visita}"]?.filter { it.div == j.comp && abs(it.dia - j.dia) <= 3 && it.gl == j.gl && it.gv == j.gv }?.minByOrNull { abs(it.dia - j.dia) }
+        ?: Partido(j.comp, j.dia, null, j.local, j.visita, j.gl, j.gv)
+    /** Un partido jugado que no está en [partidos], por equipos y día. */
+    fun pasado(local: String, visita: String, dia: Int): Partido? = jugados(local).filter { it.local == local && it.visita == visita && abs(it.dia - dia) <= 1 }.minByOrNull { abs(it.dia - dia) }?.let(::partidoDe)
+
+    /** Lo que decía el modelo antes de un partido ya jugado, sin conocer el resultado. Nulo si no hay con qué saberlo. */
+    fun registroDe(p: Partido): Registro? = (if (esSeleccion(p.local)) registrosSel else registros).firstOrNull { it.partido == p } ?: previo(p)
+
+    private fun previo(p: Partido): Registro? {
+        if (!p.jugado) return null
+        val t = previos; val k = "\t${p.local}\t${p.visita}\t"; var i = t.indexOf(k)
+        while (i >= 0) {
+            val c = t.substring(t.lastIndexOf('\n', i) + 1, t.indexOf('\n', i).let { if (it < 0) t.length else it }).split('\t')
+            if (c[0] == p.div && abs(c[1].toInt() - p.dia) <= 1) {
+                val a = c[4].toInt() / 1000.0; val b = c[5].toInt() / 1000.0; val (x, y) = c[6].split('-').map { it.toInt() }
+                return Registro(p, doubleArrayOf(a, b, 1 - a - b), Marcador(x, y, 0.0), true)
+            }
+            i = t.indexOf(k, i + 1)
+        }
+        return null
+    }
+
     val torneos get() = copas.torneos
     val idsCopa: Set<String> by lazy { partidos.mapNotNull { it.copa?.id }.toSet() }
     val ligas get() = motor.ligas
@@ -165,8 +197,8 @@ class Estado(
                 motor.registrar(p.dia, p.div, p.local, p.visita, p.gl, p.gv, p.tirosL, p.tirosV, p.remates, p.corners)
             }
             val js = ArrayList<Jugado>(16000); leerHistorial(leer("historial_selecciones.tsv"), js)
-            bajados.selecciones?.let { incorporarSelecciones(it, sel, js) }
-            return Estado(motor, sel, partidos, jugados, js, registros, fichas, paises, copas, deCopa)
+            val deSel = ArrayList<Registro>(); bajados.selecciones?.let { incorporarSelecciones(it, sel, js, deSel) }
+            return Estado(motor, sel, partidos, jugados, js, registros, fichas, paises, copas, deCopa, deSel) { leer("previos.tsv") }
         }
 
         /** Rondas previas entre dos clubes sin liga seguida: son cientos de partidos al año y no se muestran. Es la misma regla de nacionales.py. */
@@ -183,7 +215,7 @@ class Estado(
         private val COLOMBIA_AJUSTE = LocalDate.of(2025, 5, 31).toEpochDay().toInt()
 
         /** results.csv de martj42: fecha, local, visitante, goles, torneo, ciudad, país, neutral. Solo se leen las filas recientes. */
-        private fun incorporarSelecciones(t: String, sel: MotorSelecciones, out: MutableList<Jugado>) {
+        private fun incorporarSelecciones(t: String, sel: MotorSelecciones, out: MutableList<Jugado>, registros: MutableList<Registro>) {
             val desde = LocalDate.ofEpochDay(sel.cierre - 7L).toString()
             t.lineSequence().filter { it > desde && it.length > 20 && it[0].isDigit() }.map { Lector.csv(it) }.sortedBy { it[0] }.forEach { c ->
                 runCatching {
@@ -191,7 +223,11 @@ class Estado(
                     val dia = LocalDate.parse(c[0]).toEpochDay().toInt(); val neutral = c[8].trim().equals("TRUE", true)
                     val sede = if (!neutral || c[7] == c[1]) 1 else if (c[7] == c[2]) -1 else 0
                     val a = sel.equipos[c[1]]?.elo?.toInt() ?: return@runCatching; val b = sel.equipos[c[2]]?.elo?.toInt() ?: return@runCatching
-                    if (sel.registrar(dia, c[1], c[2], gl, gv, c[5], sede)) out += Jugado(c[5], dia, c[1], c[2], gl, gv, a, b)
+                    val antes = if (dia > sel.cierre) runCatching { sel.predecir(c[1], c[2], sede, c[5], dia) }.getOrNull() else null
+                    if (sel.registrar(dia, c[1], c[2], gl, gv, c[5], sede)) {
+                        out += Jugado(c[5], dia, c[1], c[2], gl, gv, a, b)
+                        antes?.let { registros += Registro(Partido(c[5], dia, null, c[1], c[2], gl, gv), it.p, it.marcador) }
+                    }
                 }
             }
         }
