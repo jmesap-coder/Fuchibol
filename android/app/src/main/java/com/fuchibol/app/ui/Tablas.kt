@@ -149,7 +149,7 @@ internal fun FilaTabla(n: String, clave: String?, celdas: List<String>, mio: Boo
         Inicio(n, clave, mio, null)
         celdas.forEachIndexed { i, c ->
             Column(Modifier.width(if (i == 0) 34.dp else ancho).padding(start = if (i == 0) 0.dp else if (titulo) 2.dp else 9.dp), horizontalAlignment = Alignment.End) {
-                Text(c, style = if (titulo) T.chico.copy(fontFamily = Grande, fontSize = 13.sp) else T.cifra(19, if (i < 2) FontWeight.Bold else FontWeight.Medium), color = if (titulo || c == "–") C.suave else C.tinta, maxLines = 1, softWrap = false)
+                Text(c, style = if (titulo) T.chico.copy(fontFamily = Angosta, fontSize = 13.sp) else T.cifra(19, if (i < 2) FontWeight.Bold else FontWeight.Medium), color = if (titulo || c == "–") C.suave else C.tinta, maxLines = 1, softWrap = false)
                 partes.getOrNull(i)?.let { x -> val tintaDe = if (i == 1) C.tinta else C.suave; val pista = C.linea; Canvas(Modifier.fillMaxWidth().height(3.dp)) { val w = size.width * x.toFloat().coerceIn(0f, 1f); drawRect(pista); if (x > 0) drawRect(tintaDe, Offset.Zero, androidx.compose.ui.geometry.Size(w, size.height)) } }
             }
         }

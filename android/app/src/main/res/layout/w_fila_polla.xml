@@ -4,7 +4,7 @@
 <ImageView android:id="@+id/raya" android:layout_width="match_parent" android:layout_height="1dp" android:layout_gravity="top" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/w_franja" />
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp">
 <TextView android:id="@+id/puesto" style="@style/W.Cifra" android:textSize="17sp" android:minWidth="30dp"/>
-<TextView android:id="@+id/nombre" style="@style/W.Medio" android:textStyle="normal" android:layout_width="0dp" android:layout_weight="1" />
+<TextView android:id="@+id/nombre" style="@style/W.Medio" android:layout_width="0dp" android:layout_weight="1" />
 <TextView android:id="@+id/puntos" style="@style/W.Cifra" android:textSize="18sp" android:layout_marginStart="8dp"/>
 </LinearLayout>
 </FrameLayout>

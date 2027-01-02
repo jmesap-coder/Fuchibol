@@ -3,17 +3,17 @@
     <string name="widget_partidos">El próximo partido de tus equipos, con el marcador en vivo o el pronóstico.</string>
     <string name="widget_polla">La tabla de tu grupo de amigos.</string>
     <dimen name="w_esquina">16dp</dimen>
-    <!-- Cifras: la letra con serifa del teléfono, porque Android no deja usar la de la app fuera de ella. -->
+    <!-- Cifras: la letra angosta del teléfono, porque Android no deja usar la de la app fuera de ella. -->
     <style name="W.Texto" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:includeFontPadding">false</item>
-        <item name="android:fontFamily">serif</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">#F1F2F4</item>
     </style>
-    <style name="W.Medio" parent="W.Texto"><item name="android:textStyle">bold</item><item name="android:textSize">14sp</item></style>
-    <style name="W.Cifra" parent="W.Texto"><item name="android:textStyle">bold</item><item name="android:textSize">20sp</item></style>
+    <style name="W.Medio" parent="W.Texto"><item name="android:fontFamily">sans-serif-medium</item><item name="android:textSize">14sp</item></style>
+    <style name="W.Cifra" parent="W.Texto"><item name="android:fontFamily">sans-serif-condensed</item><item name="android:textStyle">bold</item><item name="android:textSize">20sp</item></style>
 </resources>
