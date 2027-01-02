@@ -27,6 +27,9 @@ class PantallasTest {
         while (m.repo.estado.value == null && System.currentTimeMillis() < fin) { org.robolectric.shadows.ShadowLooper.idleMainLooper(); Thread.sleep(20) }
     }
 
+    /** Los marcadores en vivo son globales: sin esto, la prueba siguiente cree que hay partidos en juego. */
+    @org.junit.After fun sinVivos() { com.fuchibol.app.vivo.Vivos.ahora.value = emptyMap() }
+
     private fun ver(nombre: String, vm: Modelo, tema: Int = 1, antes: () -> Unit = {}) {
         if (System.getenv("FUCHIBOL_RED") == "1") Escudos.activo = true // con internet, las capturas llevan los escudos de verdad
         regla.setContent { Tema(tema) { Aplicacion(vm) } }
