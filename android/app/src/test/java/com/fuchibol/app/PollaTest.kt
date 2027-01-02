@@ -83,6 +83,13 @@ class PollaReglasTest {
         ana.al(e, pron(e, pronto, 2, 1), pron(e, luego, 1, 0)); beto.al(e, pron(e, pronto, 0, 0)); ana.al(e, pron(e, pronto, 2, 1), pron(e, luego, 1, 0))
         assertEquals(setOf(pid, lid), beto.c.pollas.single().citas.keys); assertTrue(ana.c.pollas.single().tiene(e, pron(e, luego, 1, 0))); assertFalse(ana.c.pollas.single().tiene(e, pron(e, luego, 3, 0)))
 
+        // la foto: la pone quien administra, la ven los miembros y cambiarla borra la anterior
+        val jpg = ByteArray(30_000) { (it % 251).toByte() }; runBlocking { ana.a.ponerFoto(g, jpg) }; val f1 = ana.c.pollas.single().foto; beto.al(e); assertArrayEquals(jpg, beto.a.foto(beto.c.pollas.single())!!.readBytes())
+        niega("foto de un miembro") { beto.nube.guardar(listOf(Poner("$r/fotos/AAAAAAAA", mapOf("jpg" to jpg), nuevo = true))) }; niega("foto enorme") { ana.nube.guardar(listOf(Poner("$r/fotos/AAAAAAAA", mapOf("jpg" to ByteArray(160_000)), nuevo = true))) }
+        niega("foto que no es imagen") { ana.nube.guardar(listOf(Poner("$r/fotos/AAAAAAAA", mapOf("jpg" to "hola"), nuevo = true))) }; niega("ver la foto desde afuera") { Tel("Dora").entrar().nube.leer("$r/fotos/$f1") }; niega("nombre de foto raro") { ana.nube.guardar(listOf(Poner(r, mapOf("foto" to "../x"), parcial = true))) }
+        runBlocking { ana.a.ponerFoto(g, jpg.reversedArray()); ana.a.cambiar(g, "Los de siempre", listOf("E0")) }; assertNull(ana.nube.leer("$r/fotos/$f1")); caro.al(e); assertEquals("Los de siempre", caro.c.pollas.single().nombre); assertArrayEquals(jpg.reversedArray(), caro.a.foto(caro.c.pollas.single())!!.readBytes())
+        runBlocking { ana.a.ponerFoto(g, null) }; beto.al(e); assertNull(beto.a.foto(beto.c.pollas.single())); runBlocking { ana.a.ponerFoto(g, jpg) }; val f3 = ana.c.pollas.single().foto
+
         // trampas antes del partido
         niega("ver el ajeno") { beto.nube.leer("$r/partidos/$pid/marcadores/${ana.uid}") }; niega("listar los ajenos") { beto.nube.listar("$r/partidos/$pid/marcadores") }
         val m = mapOf("gl" to 5, "gv" to 0)
@@ -124,7 +131,7 @@ class PollaReglasTest {
 
         // Ana borra su cuenta: Caro queda a cargo; cuando Caro sale, el grupo desaparece
         runBlocking { ana.a.borrarTodo(ana.credencial) }; assertNull(ana.c.uid); caro.al(fin); caro.c.pollas.single().let { assertEquals(caro.uid, it.dueno); assertEquals(listOf("Caro"), it.miembros.map { x -> x.apodo }) }
-        runBlocking { caro.a.llamarse("Carolina"); caro.a.cambiar(g, "Otro", listOf("E0", "COL")); caro.a.salir(g) }; assertTrue(caro.c.pollas.isEmpty()); assertNull(caro.nube.leer(r)); assertEquals(emptyList<String>(), caro.nube.leer("usuarios/${caro.uid}")!!.lista("grupos"))
+        runBlocking { caro.a.llamarse("Carolina"); caro.a.cambiar(g, "Otro", listOf("E0", "COL")); caro.a.salir(g) }; assertTrue(caro.c.pollas.isEmpty()); assertNull(caro.nube.leer(r)); niega("foto de un grupo borrado") { caro.nube.leer("$r/fotos/$f3") }; assertEquals(emptyList<String>(), caro.nube.leer("usuarios/${caro.uid}")!!.lista("grupos"))
     }
 }
 private val estadoReal by lazy { Estado.construir(::leerDato, Bajados()) }

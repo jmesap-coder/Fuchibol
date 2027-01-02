@@ -2,6 +2,9 @@ package com.fuchibol.app.ui
 
 import android.content.Context
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -20,7 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +43,10 @@ import com.fuchibol.app.R
 import com.fuchibol.app.datos.*
 import com.fuchibol.app.juego.*
 import com.fuchibol.app.polla.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private fun cuantos(n: Int, uno: String, varios: String) = if (n == 1) "1 $uno" else "$n $varios"
 private fun fechaYHora(p: Partido) = fechaCorta(p.fechaLocal(ZONA).toEpochDay().toInt()).substringBeforeLast(' ') + (p.hora(ZONA)?.let { ", $it" } ?: "")
@@ -112,7 +120,7 @@ private fun MisGrupos(vm: Modelo, c: Circulo) {
         if (c.sinRed) item { SinRed() }
         if (c.pollas.isEmpty()) item { Vacio("Todavía no tienes grupos", "Crea uno y comparte el código, o entra con el que te enviaron.") } else {
             item { Titulo("Tus grupos") }
-            filas(c.pollas, { it.id }) { _, p -> FilaGrupo(e, p, c.uid!!) { vm.fallaPolla = null; vm.ir(Ruta.Polla(p.id)) } }
+            filas(c.pollas, { it.id }) { _, p -> FilaGrupo(vm, e, p, c.uid!!) { vm.fallaPolla = null; vm.ir(Ruta.Polla(p.id)) } }
         }
         item { Column(Modifier.padding(MARGEN, 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Boton("Crear un grupo", Modifier.fillMaxWidth()) { vm.fallaPolla = null; vm.ir(Ruta.ArmarPolla(null)) }; BotonLinea("Entrar con código", Modifier.fillMaxWidth()) { vm.fallaPolla = null; vm.ir(Ruta.EntrarPolla) }
@@ -128,9 +136,10 @@ private fun MisGrupos(vm: Modelo, c: Circulo) {
 private fun SinRed() = Row(Modifier.fillMaxWidth().background(C.hueco).padding(MARGEN, 10.dp), verticalAlignment = Alignment.CenterVertically) { Icono(R.drawable.ic_aviso, null, color = C.amarilla, tam = 20.dp); Spacer(Modifier.width(10.dp)); Text("Los grupos no se pudieron actualizar. Ves lo último que se guardó; tus marcadores suben cuando vuelva la conexión.", style = T.nota) }
 
 @Composable
-private fun FilaGrupo(e: Estado, p: Polla, yo: String, alTocar: () -> Unit) {
+private fun FilaGrupo(vm: Modelo, e: Estado, p: Polla, yo: String, alTocar: () -> Unit) {
     val t = remember(e, p) { p.tabla(e) }; val mio = t.firstOrNull { it.uid == yo }; val lider = t.first(); val jugados = t.maxOf { it.jugados }
     Row(Modifier.fillMaxWidth().tocar(alTocar = alTocar).heightIn(min = 76.dp).padding(MARGEN, 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        FotoGrupo(vm, p, 48.dp); Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(p.nombre, style = T.seccion, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(cuantos(p.miembros.size, "persona", "personas") + " y el modelo. " + (if (jugados == 0) "Aún sin partidos jugados." else if (lider.uid == yo) "Vas adelante." else "Adelante va ${lider.apodo}, con ${lider.puntos}."), style = T.nota, color = C.suave, maxLines = 2)
@@ -150,8 +159,11 @@ fun PantallaPolla(vm: Modelo, id: String) {
     val ahora = System.currentTimeMillis() / 1000; SeguirMarcadores(cotejos.any { !it.partido.jugado && it.partido.inicio != null && ahora - it.partido.inicio in -600..4 * 3600 })
     Column(Modifier.fillMaxSize()) {
         Pizarra(arriba = true) { Column(Modifier.statusBarsPadding()) {
-            BarraArriba(cuantos(p.miembros.size, "persona", "personas") + " y el modelo", vm::volver) { BotonIcono(R.drawable.ic_compartir, "Compartir invitación") { invitar(ctx, p) } }
-            Column(Modifier.padding(MARGEN, 4.dp, MARGEN, 14.dp)) { Nombre(p.nombre, T.pantalla, C.tinta, lineas = 1, minimo = 20, centro = false); Text(resumen(t, yo), color = C.suave) }
+            BarraArriba(cuantos(p.miembros.size, "persona", "personas") + " y el modelo", vm::volver) {
+                if (yo == p.dueno) BotonIcono(R.drawable.ic_foto, "Cambiar foto, nombre o competiciones") { vm.fallaPolla = null; vm.ir(Ruta.ArmarPolla(p.id)) }
+                BotonIcono(R.drawable.ic_compartir, "Compartir invitación") { invitar(ctx, p) }
+            }
+            Row(Modifier.padding(MARGEN, 4.dp, MARGEN, 14.dp), verticalAlignment = Alignment.CenterVertically) { if (p.foto.isNotEmpty()) { FotoGrupo(vm, p, 64.dp); Spacer(Modifier.width(14.dp)) }; Column { Nombre(p.nombre, T.pantalla, C.tinta, lineas = 1, minimo = 20, centro = false); Text(resumen(t, yo), color = C.suave) } }
             Pestanas(listOf("Tabla", "Partidos", "Grupo"), ver) { ver = it }
         } }
         if (c.sinRed) SinRed()
@@ -166,15 +178,50 @@ private fun resumen(t: List<Lugar>, yo: String): String {
         else "Vas de ${mio.puesto}.º, " + (t.first().puntos - mio.puntos).let { if (it == 0) "igual en puntos que ${t.first().apodo}" else "a ${cuantos(it, "punto", "puntos")} de ${t.first().apodo}" }) + ". ${cuantos(n, "partido jugado", "partidos jugados")}."
 }
 
+/** Los tres primeros, cada uno en su escalón: el primero al centro y más alto, el segundo a la izquierda y el tercero a la derecha. */
+@Composable
+private fun Podio(l: List<Lugar>, yo: String) = Row(Modifier.fillMaxWidth().padding(MARGEN, 24.dp, MARGEN, 0.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+    for (i in listOf(1, 0, 2)) { val x = l[i]; val primero = i == 0; val fondo = if (primero) C.acento else C.hueco; val letra = if (primero) C.sobreAcento else C.tinta
+        Column(Modifier.weight(1f).semantics { traversalIndex = i.toFloat() }.clearAndSetSemantics { traversalIndex = i.toFloat(); contentDescription = voz(x, yo) }, horizontalAlignment = Alignment.CenterHorizontally) {
+            if (x.uid == null) { Marca(18.dp); Spacer(Modifier.height(4.dp)) }
+            Nombre(x.apodo, if (primero) T.seccion else T.fuerte, C.tinta, Modifier.fillMaxWidth(), lineas = 2, minimo = 12)
+            if (x.uid == yo) Text("tú", style = T.chico, color = C.suave)
+            Spacer(Modifier.height(8.dp))
+            Column(Modifier.fillMaxWidth().heightIn(min = listOf(156, 122, 98)[i].dp).background(fondo).padding(4.dp, 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("${x.puntos}", style = T.cifra(if (primero) 56 else 38), color = letra, maxLines = 1, softWrap = false); Text(if (x.puntos == 1) "punto" else "puntos", style = T.chico, color = letra)
+                Spacer(Modifier.height(4.dp)); Nombre("${x.puesto}.º · " + cuantos(x.exactos, "exacto", "exactos"), T.chico, letra.copy(alpha = .8f), lineas = 1, minimo = 9)
+            }
+        } }
+}
+
+private fun voz(x: Lugar, yo: String) = "Puesto ${x.puesto}, ${if (x.uid == yo) "tú" else x.apodo}: ${cuantos(x.puntos, "punto", "puntos")}, ${cuantos(x.exactos, "marcador exacto", "marcadores exactos")} y ${cuantos(x.aciertos, "acierto", "aciertos")} en ${cuantos(x.jugados, "partido", "partidos")}"
+
+/** La foto del grupo, o sus iniciales si no tiene. */
+@Composable
+private fun FotoGrupo(vm: Modelo, p: Polla, tam: androidx.compose.ui.unit.Dp) {
+    val c by vm.circulo.collectAsStateWithLifecycle(); val f = remember(p.id, p.foto, c.fotos) { vm.amigos?.foto(p) }
+    val b by produceState<ImageBitmap?>(null, f) { value = f?.let { withContext(Dispatchers.IO) { abrirFoto(it.readBytes()) } } }
+    Cuadro(b, p.nombre, tam)
+}
+
+@Composable
+private fun Cuadro(b: ImageBitmap?, nombre: String, tam: androidx.compose.ui.unit.Dp) = Box(Modifier.size(tam).clip(ESQUINA).background(C.hueco).clearAndSetSemantics { }, Alignment.Center) {
+    if (b != null) Image(b, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    else Text(nombre.split(' ').filter { x -> x.firstOrNull()?.isLetterOrDigit() == true }.let { l -> l.filter { it.length > 3 }.ifEmpty { l } }.take(2).joinToString("") { it.take(1).uppercase() }, style = T.cifra((tam.value * .42f).toInt()), color = C.suave)
+}
+
 /** Pantalla angosta o letra grande: la tabla deja los exactos para la voz y el detalle de cada partido. */
 @Composable
 private fun angosta() = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp / it.fontScale } < 320
 
 private fun LazyListScope.tabla(t: List<Lugar>, yo: String, p: Polla, ctx: Context) {
-    item { Row(Modifier.fillMaxWidth().padding(MARGEN, 16.dp, MARGEN, 8.dp).clearAndSetSemantics { }) { Spacer(Modifier.weight(1f)); for ((x, w) in listOf("Exactos" to 62, "Aciertos" to 66, "Pts" to 44).drop(if (angosta()) 1 else 0)) Text(x, maxLines = 1, softWrap = false, style = T.chico, color = C.suave, textAlign = TextAlign.End, modifier = Modifier.width(w.dp)) }; Linea() }
-    filas(t, { it.uid ?: "modelo" }) { _, x ->
+    // sin partidos jugados no hay a quién subir al podio
+    val podio = if (t.size >= 3 && t.any { it.jugados > 0 }) t.take(3) else emptyList(); val resto = t.drop(podio.size)
+    if (podio.isNotEmpty()) item { Podio(podio, yo) }
+    if (resto.isNotEmpty()) item { Row(Modifier.fillMaxWidth().padding(MARGEN, 16.dp, MARGEN, 8.dp).clearAndSetSemantics { }) { Spacer(Modifier.weight(1f)); for ((x, w) in listOf("Exactos" to 62, "Aciertos" to 66, "Pts" to 44).drop(if (angosta()) 1 else 0)) Text(x, maxLines = 1, softWrap = false, style = T.chico, color = C.suave, textAlign = TextAlign.End, modifier = Modifier.width(w.dp)) }; Linea() }
+    filas(resto, { it.uid ?: "modelo" }) { _, x ->
         val mio = x.uid == yo
-        Row(Modifier.fillMaxWidth().background(if (mio) C.hueco else Color.Transparent).heightIn(min = 52.dp).padding(MARGEN, 8.dp).clearAndSetSemantics { contentDescription = "Puesto ${x.puesto}, ${if (mio) "tú" else x.apodo}: ${cuantos(x.puntos, "punto", "puntos")}, ${cuantos(x.exactos, "marcador exacto", "marcadores exactos")} y ${cuantos(x.aciertos, "acierto", "aciertos")} en ${cuantos(x.jugados, "partido", "partidos")}" }, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().background(if (mio) C.hueco else Color.Transparent).heightIn(min = 52.dp).padding(MARGEN, 8.dp).clearAndSetSemantics { contentDescription = voz(x, yo) }, verticalAlignment = Alignment.CenterVertically) {
             Text("${x.puesto}", style = T.cifra(18, if (mio) FontWeight.Bold else FontWeight.Medium), color = if (mio) C.tinta else C.suave, modifier = Modifier.width(30.dp))
             if (x.uid == null) { Marca(16.dp); Spacer(Modifier.width(8.dp)) }
             Column(Modifier.weight(1f)) { Nombre(if (mio) "${x.apodo} (tú)" else x.apodo, if (mio) T.fuerte else T.medio, C.tinta, lineas = 1, minimo = 11, centro = false); Nombre(cuantos(x.jugados, "marcador", "marcadores"), T.chico, C.suave, lineas = 1, minimo = 9, centro = false) }
@@ -256,7 +303,7 @@ private fun LazyListScope.grupo(vm: Modelo, e: Estado, p: Polla, yo: String, ctx
         }
         if (seguro) Confirmar("¿Sacar a ${m.apodo}?", "Se borran sus marcadores del grupo y no podrá volver a entrar.", "Sacar", { seguro = false }) { vm.conAmigos { it.sacar(p.id, m.uid) } }
     }
-    item { Seccion("Competiciones que cuentan") { Text(p.torneos.mapNotNull { k -> if (k in e.ligas || k in e.torneos) e.competencia(k) else null }.joinToString(", ") + "."); if (yo == p.dueno) { Spacer(Modifier.height(12.dp)); BotonLinea("Cambiar nombre o competiciones", Modifier.fillMaxWidth()) { vm.fallaPolla = null; vm.ir(Ruta.ArmarPolla(p.id)) } } } }
+    item { Seccion("Competiciones que cuentan") { Text(p.torneos.mapNotNull { k -> if (k in e.ligas || k in e.torneos) e.competencia(k) else null }.joinToString(", ") + "."); if (yo == p.dueno) { Spacer(Modifier.height(12.dp)); BotonLinea("Cambiar foto, nombre o competiciones", Modifier.fillMaxWidth()) { vm.fallaPolla = null; vm.ir(Ruta.ArmarPolla(p.id)) } } } }
     item { var seguro by remember { mutableStateOf(false) }; val sola = p.miembros.size == 1
         Column(Modifier.padding(MARGEN, 26.dp)) { BotonLinea(if (sola) "Borrar el grupo" else "Salir del grupo", Modifier.fillMaxWidth(), color = C.mal) { if (!ocupado) seguro = true } }
         if (seguro) Confirmar(if (sola) "¿Borrar «${p.nombre}»?" else "¿Salir de «${p.nombre}»?", if (sola) "Se borra con todos sus marcadores. No se puede deshacer." else "Se borran tus marcadores y tus puntos en este grupo, y no se pueden recuperar." + if (yo == p.dueno) " ${p.miembros.first { it.uid != yo }.apodo} queda a cargo." else "", if (sola) "Borrar" else "Salir", { seguro = false }) { vm.conAmigos({ vm.volver() }) { it.salir(p.id) } }
@@ -270,10 +317,21 @@ private fun LazyListScope.grupo(vm: Modelo, e: Estado, p: Polla, yo: String, ctx
 fun ArmarPolla(vm: Modelo, id: String?) {
     val c by vm.circulo.collectAsStateWithLifecycle(); val p = c.pollas.firstOrNull { it.id == id }; val e = LocalEstado.current; val b = remember(e) { Buscador(e) }; val favoritas = vm.repo.gustos.tablas.collectAsStateWithLifecycle().value
     var nombre by rememberSaveable { mutableStateOf(p?.nombre.orEmpty()) }; var sel by rememberSaveable { mutableStateOf(p?.torneos ?: emptyList()) }; var q by rememberSaveable { mutableStateOf("") }; val antes = remember { p?.torneos.orEmpty() }
+    val ctx = LocalContext.current; val ambito = rememberCoroutineScope()
+    // nula: no se ha tocado; vacía: se quitó
+    var foto by rememberSaveable { mutableStateOf<ByteArray?>(null) }; val elegir = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u -> if (u != null) ambito.launch { val x = withContext(Dispatchers.IO) { achicar(ctx, u) }; if (x != null) { foto = x; vm.fallaPolla = null } else vm.fallaPolla = "Esa imagen no se pudo abrir. Prueba con otra." } }
+    val vista = remember(foto) { foto?.takeIf { it.isNotEmpty() }?.let(::abrirFoto) }; val hay = if (foto != null) foto!!.isNotEmpty() else p?.foto?.isNotEmpty() == true
     val l = remember(q, b, favoritas) { (if (q.isNotBlank()) b.buscar(q) else b.todas.sortedBy { if (it.codigo in antes) 0 else if (it.codigo in favoritas) 1 else 2 }).filter { it.codigo != MUNDO } }
     Column(Modifier.fillMaxSize().imePadding()) {
         Column(Modifier.fillMaxWidth().statusBarsPadding()) { BarraArriba(if (id == null) "Crear un grupo" else "Cambiar el grupo", vm::volver) }
         LazyColumn(Modifier.weight(1f)) {
+            item { Row(Modifier.padding(MARGEN, 12.dp, MARGEN, 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (foto == null && p != null) FotoGrupo(vm, p, 84.dp) else Cuadro(vista, nombre, 84.dp); Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    BotonLinea(if (hay) "Cambiar foto" else "Agregar foto", Modifier.fillMaxWidth(), R.drawable.ic_foto) { elegir.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                    if (hay) Text("Quitar foto", style = T.fuerte, color = C.suave, modifier = Modifier.clip(ESQUINA).tocar { foto = ByteArray(0) }.heightIn(min = 44.dp).wrapContentHeight())
+                }
+            } }
             item { Column(Modifier.padding(MARGEN, 12.dp, MARGEN, 0.dp)) { Campo("Nombre del grupo", nombre, "Por ejemplo, Los del barrio") { nombre = it.take(30) } } }
             item { Titulo("¿Qué competiciones cuentan?", "Con pocas es más fácil que todos pongan sus marcadores.") }; item { CampoBuscar(q, "Liga, copa, país o equipo") { q = it } }
             if (l.isEmpty()) item { Text("Ninguna coincide.", color = C.suave, modifier = Modifier.padding(MARGEN, 8.dp)) }
@@ -288,7 +346,10 @@ fun ArmarPolla(vm: Modelo, id: String?) {
         Linea(); Column(Modifier.navigationBarsPadding().padding(MARGEN, 10.dp)) {
             Falla(vm); val n = cuantos(sel.size, "competición", "competiciones"); val falta = nombre.isBlank() || sel.isEmpty()
             Boton(if (c.ocupado) "Guardando…" else if (nombre.isBlank()) "Falta el nombre" else if (sel.isEmpty()) "Elige al menos una competición" else if (id == null) "Crear con $n" else "Guardar con $n", Modifier.fillMaxWidth(), !falta && !c.ocupado) {
-                if (id != null) vm.conAmigos({ vm.volver() }) { it.cambiar(id, nombre, sel) } else vm.conAmigos({ g: String -> vm.volver(); vm.ir(Ruta.Polla(g)) }) { it.crear(nombre, sel) }
+                if (id != null) vm.conAmigos({ vm.volver() }) { a -> if (nombre.trim() != p?.nombre || sel != p.torneos) a.cambiar(id, nombre, sel); foto?.let { f -> a.ponerFoto(id, f.takeIf { it.isNotEmpty() }) } } else vm.conAmigos({ g: String -> vm.volver(); vm.ir(Ruta.Polla(g)) }) { a ->
+                    // si la foto falla, el grupo ya quedó: se abre igual y se cuenta allá
+                    a.crear(nombre, sel).also { g -> foto?.takeIf { it.isNotEmpty() }?.let { f -> try { a.ponerFoto(g, f) } catch (x: Aviso) { vm.fallaPolla = x.message } } }
+                }
             }
         }
     }

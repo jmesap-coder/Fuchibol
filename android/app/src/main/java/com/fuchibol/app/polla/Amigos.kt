@@ -15,7 +15,7 @@ import java.io.IOException
 import java.time.Instant
 
 /** Lo que muestran las pantallas. [uid] nulo: no ha entrado. [apodo] vacío: entró pero no ha elegido cómo llamarse. */
-data class Circulo(val uid: String? = null, val apodo: String = "", val pollas: List<Polla> = emptyList(), val ocupado: Boolean = false, val sinRed: Boolean = false)
+data class Circulo(val uid: String? = null, val apodo: String = "", val pollas: List<Polla> = emptyList(), val ocupado: Boolean = false, val sinRed: Boolean = false, /** Sube cuando se baja una foto. */ val fotos: Int = 0)
 
 /** Algo que la persona debe saber, ya escrito para mostrarse. */
 class Aviso(m: String) : Exception(m)
@@ -26,6 +26,7 @@ class Aviso(m: String) : Exception(m)
  */
 class Amigos(private val nube: Nube, private val archivo: File, /** Guarda un marcador que solo estaba en la nube, por ejemplo al cambiar de teléfono. */ private val recuperar: (Pronostico) -> Unit) {
     val circulo = MutableStateFlow(Circulo())
+    private val fotos = File(archivo.parentFile, "fotos_grupos")
     private val turno = Mutex()
     private var fondo = 0L; private var ultima = 0L
 
@@ -42,7 +43,7 @@ class Amigos(private val nube: Nube, private val archivo: File, /** Guarda un ma
         val t = File(archivo.path + ".tmp"); t.writeText(buildJsonObject { put("uid", c.uid); put("fresca", s.fresca); put("apodo", c.apodo); putJsonArray("pollas") { c.pollas.forEach { add(it.aJson()) } } }.toString()); t.renameTo(archivo)
     }
 
-    private fun olvidar() { nube.sesion = null; circulo.value = Circulo(); archivo.delete(); fondo = 0; ultima = 0 }
+    private fun olvidar() { nube.sesion = null; circulo.value = Circulo(); archivo.delete(); fotos.deleteRecursively(); fondo = 0; ultima = 0 }
 
     /** Una acción pedida por la persona: con internet, de a una, y con los fallos en palabras. */
     private suspend fun <X> accion(f: () -> X): X = turno.withLock { withContext(Dispatchers.IO) {
@@ -99,16 +100,40 @@ class Amigos(private val nube: Nube, private val archivo: File, /** Guarda un ma
             if (e.sinPermiso) throw Aviso("Quien administra el grupo no permite que entres.")
             if (e.codigo == 409) nube.guardar(listOf(yo(a, (l + codigo).distinct()))) else throw e // ya era miembro
         }
-        poner(d.copy(miembros = miembros(codigo))); ultima = 0
+        poner(d.copy(miembros = miembros(codigo))); bajarFoto(codigo, d.foto); ultima = 0
     }
 
-    private fun leida(d: Doc) = Polla(d.id, d.texto("nombre"), d.texto("dueno"), d.lista("torneos"), d.lista("bloqueados"))
+    private fun leida(d: Doc) = Polla(d.id, d.texto("nombre"), d.texto("dueno"), d.lista("torneos"), d.lista("bloqueados"), foto = d.texto("foto").takeIf { ID_FOTO.matches(it) }.orEmpty())
     private fun miembros(g: String) = nube.listar("grupos/$g/miembros").map { Miembro(it.id, it.texto("apodo"), it.hora("desde")) }.sortedBy { it.desde }
 
     suspend fun cambiar(id: String, nombre: String, torneos: List<String>) = accion {
         val n = limpio(nombre); if (torneos.isEmpty()) throw Aviso("Elige al menos una competición.")
         nube.guardar(listOf(Poner("grupos/$id", mapOf("nombre" to n, "torneos" to torneos), parcial = true))); poner(polla(id).copy(nombre = n, torneos = torneos)); ultima = 0
     }
+
+    /** El archivo de la foto de un grupo, si tiene y ya se bajó. */
+    fun foto(p: Polla): File? = if (ID_FOTO.matches(p.foto)) File(fotos, "${p.id}_${p.foto}.jpg").takeIf { it.exists() } else null
+
+    /** Cambia la foto del grupo, o la quita si [jpg] es nulo. */
+    suspend fun ponerFoto(id: String, jpg: ByteArray?) = accion {
+        val vieja = (nube.leer("grupos/$id") ?: throw Aviso("Ese grupo ya no existe.")).texto("foto").takeIf { ID_FOTO.matches(it) }; if (jpg == null && vieja == null) return@accion
+        val nueva = if (jpg == null) "" else codigoNuevo()
+        try { nube.guardar(listOfNotNull(jpg?.let { Poner("grupos/$id/fotos/$nueva", mapOf("jpg" to it), nuevo = true) }, Poner("grupos/$id", mapOf("foto" to nueva), parcial = true), vieja?.let { Borrar("grupos/$id/fotos/$it") })) }
+        catch (e: Rechazo) { if (e.sinPermiso) throw Aviso("La foto no se pudo guardar: el servicio todavía no acepta fotos de grupo."); throw e }
+        if (jpg != null) guardarFoto(id, nueva, jpg) else borrarFotos(id); poner(polla(id).copy(foto = nueva))
+    }
+
+    private fun borrarFotos(id: String) { fotos.listFiles { f -> f.name.startsWith("${id}_") }?.forEach { it.delete() } }
+    private fun guardarFoto(id: String, cual: String, b: ByteArray) { borrarFotos(id); fotos.mkdirs(); File(fotos, "${id}_$cual.jpg").writeBytes(b) }
+    /** Solo cuando cambió. Si falla, el grupo sigue sin foto y se intenta la próxima vez. */
+    private fun bajarFoto(id: String, cual: String) {
+        if (cual.isEmpty()) { borrarFotos(id); return }; if (File(fotos, "${id}_$cual.jpg").exists()) return
+        val b = try { nube.leer("grupos/$id/fotos/$cual")?.datos?.get("jpg") as? ByteArray } catch (e: Rechazo) { if (!e.sinPermiso) throw e; null } ?: return
+        // las pantallas se enteran porque cambia el grupo
+        guardarFoto(id, cual, b); circulo.update { it.copy(fotos = it.fotos + 1) }
+    }
+
+    private companion object { val ID_FOTO = Regex("[A-Z0-9]{8}") }
 
     /** Saca a alguien, que no podrá volver, y borra sus marcadores del grupo. */
     suspend fun sacar(id: String, quien: String) = accion {
@@ -129,7 +154,7 @@ class Amigos(private val nube: Nube, private val archivo: File, /** Guarda un ma
         borrarMarcadores(id, uid); val fuera = Borrar("grupos/$id/miembros/$uid")
         if (d.texto("dueno") != uid) nube.guardar(listOf(fuera, yo(a, resto)))
         else if (otros.isNotEmpty()) nube.guardar(listOf(Poner("grupos/$id", mapOf("dueno" to otros.first().uid), parcial = true), fuera, yo(a, resto)))
-        else { nube.listar("grupos/$id/partidos").map { Borrar(it.ruta) }.chunked(400).forEach(nube::guardar); nube.guardar(listOf(Borrar("grupos/$id"), fuera, yo(a, resto))) }
+        else { nube.listar("grupos/$id/partidos").map { Borrar(it.ruta) }.chunked(400).forEach(nube::guardar); nube.guardar(listOfNotNull(d.texto("foto").takeIf { ID_FOTO.matches(it) }?.let { Borrar("grupos/$id/fotos/$it") }, Borrar("grupos/$id"), fuera, yo(a, resto))) }
     }
 
     /** Borra todo lo que hay de esta persona en la nube. [credencial]: recién pedida a Google, que lo exige para borrar la cuenta. */
@@ -164,7 +189,8 @@ class Amigos(private val nube: Nube, private val archivo: File, /** Guarda un ma
         for (g in d.lista("grupos")) {
             val x = nube.leer("grupos/$g")?.let(::leida); val m = if (x == null) null else try { miembros(g) } catch (e: Rechazo) { if (!e.sinPermiso) throw e; null }
             if (x == null || m == null) { fuera += g; quitar(g); continue }
-            val v = circulo.value.pollas.firstOrNull { it.id == g }; poner((v ?: x).copy(nombre = x.nombre, dueno = x.dueno, torneos = x.torneos, bloqueados = x.bloqueados, miembros = m))
+            val v = circulo.value.pollas.firstOrNull { it.id == g }; poner((v ?: x).copy(nombre = x.nombre, dueno = x.dueno, torneos = x.torneos, bloqueados = x.bloqueados, miembros = m, foto = x.foto))
+            bajarFoto(g, x.foto)
         }
         if (fuera.isNotEmpty()) nube.guardar(listOf(yo(d.texto("apodo"), d.lista("grupos") - fuera.toSet())))
         circulo.update { c -> c.copy(apodo = d.texto("apodo"), pollas = c.pollas.filter { it.id in d.lista("grupos") }) }

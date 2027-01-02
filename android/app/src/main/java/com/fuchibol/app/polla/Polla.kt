@@ -27,6 +27,8 @@ data class Polla(
     val mias: Map<String, Jugada?> = emptyMap(),
     /** Hasta dónde se han leído los cambios de partidos. */
     val leido: Instant = Instant.EPOCH,
+    /** Cuál foto tiene puesta, o vacío. El archivo lo da [Amigos.foto]. */
+    val foto: String = "",
 ) {
     val codigo get() = id.take(4) + "-" + id.drop(4)
 }
@@ -82,7 +84,7 @@ fun Polla.tiene(e: Estado, g: Pronostico): Boolean = cotejos(e).firstOrNull { e.
 // ---- en el teléfono ----
 
 internal fun Polla.aJson(): JsonObject = buildJsonObject {
-    put("id", id); put("nombre", nombre); put("dueno", dueno); put("leido", leido.toString())
+    put("id", id); put("nombre", nombre); put("dueno", dueno); put("leido", leido.toString()); put("foto", foto)
     putJsonArray("torneos") { torneos.forEach { add(it) } }; putJsonArray("bloqueados") { bloqueados.forEach { add(it) } }
     putJsonArray("miembros") { for (m in miembros) addJsonArray { add(m.uid); add(m.apodo); add(m.desde.toString()) } }
     putJsonArray("citas") { for (c in citas.values) addJsonArray { add(c.id); add(c.clave); add(c.div); add(c.local); add(c.visita); add(c.dia); add(c.inicio.toString()); add(c.ml); add(c.mv); add(c.creada.toString()) } }
@@ -100,5 +102,5 @@ internal fun polla(o: JsonObject): Polla {
         l("miembros").map { it.jsonArray }.map { Miembro(it.s(0), it.s(1), Instant.parse(it.s(2))) },
         l("citas").map { it.jsonArray }.map { Cita(it.s(0), it.s(1), it.s(2), it.s(3), it.s(4), it.n(5), Instant.parse(it.s(6)), it.n(7), it.n(8), Instant.parse(it.s(9))) }.associateBy { it.id },
         o.getValue("destapadas").jsonObject.mapValues { (_, v) -> v.jsonObject.mapValues { jugada(it.value) } },
-        o.getValue("mias").jsonObject.mapValues { (_, v) -> if (v is JsonNull) null else jugada(v) }, Instant.parse(o.texto("leido")))
+        o.getValue("mias").jsonObject.mapValues { (_, v) -> if (v is JsonNull) null else jugada(v) }, Instant.parse(o.texto("leido")), o["foto"]?.jsonPrimitive?.content.orEmpty())
 }

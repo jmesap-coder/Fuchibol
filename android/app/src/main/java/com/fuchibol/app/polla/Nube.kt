@@ -140,13 +140,13 @@ class Nube(private val p: Proyecto) {
 
     private fun valor(v: Any?): JsonObject = buildJsonObject { when (v) {
         is String -> put("stringValue", v); is Int -> put("integerValue", v.toString()); is Long -> put("integerValue", v.toString()); is Boolean -> put("booleanValue", v)
-        is Instant -> put("timestampValue", DateTimeFormatter.ISO_INSTANT.format(v)); is List<*> -> putJsonObject("arrayValue") { putJsonArray("values") { v.forEach { add(valor(it)) } } }
+        is ByteArray -> put("bytesValue", java.util.Base64.getEncoder().encodeToString(v)); is Instant -> put("timestampValue", DateTimeFormatter.ISO_INSTANT.format(v)); is List<*> -> putJsonObject("arrayValue") { putJsonArray("values") { v.forEach { add(valor(it)) } } }
         else -> put("nullValue", JsonNull)
     } }
 
     private fun doc(o: JsonObject) = Doc(o.texto("name").substringAfter("/documents/"), o["fields"]?.jsonObject.orEmpty().mapValues { de(it.value.jsonObject) })
     private fun de(o: JsonObject): Any? = o.entries.first().let { (k, v) -> when (k) {
         "stringValue" -> v.jsonPrimitive.content; "integerValue" -> v.jsonPrimitive.content.toLong(); "booleanValue" -> v.jsonPrimitive.boolean; "timestampValue" -> Instant.parse(v.jsonPrimitive.content)
-        "arrayValue" -> v.jsonObject["values"]?.jsonArray.orEmpty().map { de(it.jsonObject) }; else -> null
+        "bytesValue" -> java.util.Base64.getDecoder().decode(v.jsonPrimitive.content); "arrayValue" -> v.jsonObject["values"]?.jsonArray.orEmpty().map { de(it.jsonObject) }; else -> null
     } }
 }

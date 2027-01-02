@@ -75,6 +75,18 @@ class PollaPantallasTest {
     @Test fun sinGrupos() = ver("p3_sin_grupos", modelo { emptyList() })
     @Test fun grupos() = ver("p4_grupos", modelo { e -> listOf(llena(e), llena(e, "Oficina").let { p -> p.copy(id = "ABCD2345", destapadas = emptyMap()) }) })
     @Test fun tabla() { val m = modelo(); m.ir(Ruta.Polla("KM7RXW4P")); ver("p5_tabla", m); regla.onNodeWithContentDescription("Andrés Felipe", substring = true).assertExists(); regla.onAllNodesWithText("no se pudieron actualizar", substring = true).assertCountEquals(0) }
+    /** Con foto de grupo y el resto de la lista desde el cuarto. */
+    @Test fun podioConFoto() {
+        val m = modelo { e -> listOf(llena(e).copy(foto = "AAAAAAAA"), llena(e, "Oficina").copy(id = "ABCD2345", dueno = "b")) }
+        val x = android.graphics.Bitmap.createBitmap(900, 600, android.graphics.Bitmap.Config.ARGB_8888); android.graphics.Canvas(x).apply { drawColor(0xFF1F6B3A.toInt()); val p = android.graphics.Paint().apply { color = -1; style = android.graphics.Paint.Style.STROKE; strokeWidth = 12f; isAntiAlias = true }; drawCircle(450f, 300f, 130f, p); drawLine(450f, 0f, 450f, 600f, p) }
+        val o = Files.createTempFile("f", ".png").toFile(); o.outputStream().use { x.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        val j = achicar(app, android.net.Uri.fromFile(o))!!; assertTrue("${j.size}", j.size in 500..100_000); assertEquals(384, abrirFoto(j)!!.width); assertEquals(384, abrirFoto(j)!!.height); assertNull(achicar(app, android.net.Uri.fromFile(Files.createTempFile("n", ".txt").toFile().also { it.writeText("hola") })))
+        val a = app.amigos!!; val d = Amigos::class.java.getDeclaredField("fotos").also { it.isAccessible = true }.get(a) as java.io.File; d.mkdirs(); java.io.File(d, "KM7RXW4P_AAAAAAAA.jpg").writeBytes(j); assertNotNull(a.foto(a.circulo.value.pollas[0]))
+        ver("p13_lista_con_foto", m) { m.fallaPolla = null }; m.ir(Ruta.Polla("KM7RXW4P")); asentar(); regla.onRoot().captureRoboImage("build/pantallas/p14_podio.png")
+        regla.onNodeWithContentDescription("Puesto 1, tú", substring = true).assertExists(); regla.onNodeWithContentDescription("Cambiar foto, nombre o competiciones").performClick(); asentar(); regla.onNodeWithText("Cambiar foto").assertExists(); regla.onRoot().captureRoboImage("build/pantallas/p15_editar.png")
+        regla.onNodeWithText("Quitar foto").performClick(); asentar(); regla.onNodeWithText("Agregar foto").assertExists()
+        m.volver(); m.volver(); m.ir(Ruta.Polla("ABCD2345")); asentar(); regla.onNodeWithContentDescription("Cambiar foto, nombre o competiciones").assertDoesNotExist()
+    }
     @Test fun tablaNoche() { val m = modelo(); m.ir(Ruta.Polla("KM7RXW4P")); ver("p5b_tabla", m, 2) }
     @Test fun partidos() {
         val m = modelo(); m.ir(Ruta.Polla("KM7RXW4P")); val e = m.repo.estado.value!!; val x = e.partidos.filter { !it.jugado && it.div == "E0" && cierre(it) > Instant.now() }.minBy { cierre(it) }

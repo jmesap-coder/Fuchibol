@@ -26,7 +26,9 @@ service cloud.firestore {
       function miembro() { return con() && exists(/databases/$(db)/documents/grupos/$(g)/miembros/$(yo())); }
       function dueno() { return con() && get(ruta()).data.dueno == yo(); }
       function bien(d) {
-        return d.keys().hasOnly(['nombre', 'dueno', 'torneos', 'creado', 'bloqueados'])
+        return d.keys().hasOnly(['nombre', 'dueno', 'torneos', 'creado', 'bloqueados', 'foto'])
+          // foto: cuál de las de abajo está puesta; vacío si ninguna
+          && d.get('foto', '') is string && d.get('foto', '').matches('^[A-Z0-9]{0,8}$')
           && texto(d.nombre, 30)
           && d.torneos is list && d.torneos.size() > 0 && d.torneos.size() <= 30
           && d.bloqueados is list && d.bloqueados.size() <= 200;
@@ -41,6 +43,14 @@ service cloud.firestore {
         && request.resource.data.creado == resource.data.creado
         && existsAfter(/databases/$(db)/documents/grupos/$(g)/miembros/$(request.resource.data.dueno));
       allow delete: if con() && resource.data.dueno == yo();
+
+      // La foto va aparte para que solo se baje cuando cambia. La app la achica a unos 30 KB antes de subirla.
+      match /fotos/{f} {
+        allow get: if miembro();
+        allow create: if con() && getAfter(ruta()).data.dueno == yo() && f.matches('^[A-Z0-9]{8}$')
+          && request.resource.data.keys().hasOnly(['jpg']) && request.resource.data.jpg is bytes && request.resource.data.jpg.size() <= 150000;
+        allow delete: if dueno();
+      }
 
       match /miembros/{uid} {
         allow get, list: if miembro();

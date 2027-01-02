@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- La sesión de los grupos no viaja en las copias: en otro teléfono se entra de nuevo con Google y todo vuelve. -->
 <data-extraction-rules>
-    <cloud-backup><exclude domain="file" path="polla.json" /></cloud-backup>
-    <device-transfer><exclude domain="file" path="polla.json" /></device-transfer>
+    <cloud-backup><exclude domain="file" path="polla.json" /><exclude domain="file" path="fotos_grupos" /></cloud-backup>
+    <device-transfer><exclude domain="file" path="polla.json" /><exclude domain="file" path="fotos_grupos" /></device-transfer>
 </data-extraction-rules>

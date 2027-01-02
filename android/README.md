@@ -134,6 +134,7 @@ La cuenta es opcional: sin entrar, la app funciona completa y no habla con Fireb
   hora la ponen los miembros, así que un miembro con la app modificada podría correrla antes del partido. Por eso el servidor anota cuándo llegó cada marcador y la tabla
   no cuenta los que llegaron después de la hora real.
 - El pronóstico del modelo es el que tenía el teléfono de la primera persona que puso marcador en ese partido.
+- La foto del grupo, de 384 por 384 y unos 30 KB, va dentro de Firestore porque Cloud Storage pide el plan de pago. Está en un documento aparte que cada teléfono baja solo cuando cambia.
 - Al salir de un grupo o borrar la cuenta se borran los marcadores de esa persona.
 
 `PollaReglasTest` juega una polla entera con tres teléfonos contra los emuladores de Firebase y prueba las trampas:
