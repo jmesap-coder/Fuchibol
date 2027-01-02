@@ -53,6 +53,11 @@ class Equivalencias(json: String, val equipos: Map<String, String>, copas: Set<S
     private val rutas = o.getValue("ligas").jsonObject.values.associate { it.jsonArray[1].jsonPrimitive.content to it.jsonArray[0].jsonPrimitive.content }
     /** Nombre de una liga en la fuente, para pedir solo sus partidos. */
     fun ruta(div: String) = rutas[div]
+    /** Clave de la app -> id en la fuente. */
+    val ids by lazy { equipos.entries.associate { it.value to it.key } }
+    /** Ligas donde buscar el plantel de un equipo: las de su país, o las de selecciones. */
+    fun rutasDe(clave: String) = if ('|' in clave) rutas.values.filter { it.startsWith(clave.substringBefore('|').lowercase() + ".") } else listOf("fifa.friendly", "fifa.world")
+    fun nombre(clave: String) = nombres[clave] ?: clave.substringAfter('|')
     /** Ids en la fuente de las ligas de la app. */
     val ligas = o.getValue("ligas").jsonObject.keys
     val divisiones = o.getValue("ligas").jsonObject.values.map { it.jsonArray[1].jsonPrimitive.content }.toSet() + copas
@@ -60,7 +65,8 @@ class Equivalencias(json: String, val equipos: Map<String, String>, copas: Set<S
 
 /** Marcadores en vivo: qué se sigue, cuándo despertar y lo último que se supo. */
 object Vivos {
-    private const val API = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+    /** La fuente en vivo. Las pruebas ponen una que no responde, para que los partidos de verdad no se mezclen con los suyos. */
+    @Volatile internal var fuente = "https://site.api.espn.com/apis/site/v2/sports/soccer"
     private val NUEVA_YORK = ZoneId.of("America/New_York")
 
     /** Lo último de cada partido del día, por "local>visita" con las claves de la app. */
@@ -74,7 +80,7 @@ object Vivos {
     fun plan(c: Context) = Seguido.deTexto(memoria(c).getString("plan", null))
 
     fun pedir(ruta: String, liga: String = "all", conexion: Int = 10000, lectura: Int = 15000): String {
-        val con = URL("$API/$liga/$ruta").openConnection() as HttpURLConnection
+        val con = URL("$fuente/$liga/$ruta").openConnection() as HttpURLConnection
         // sin cerrar la conexión: así la siguiente consulta, unos segundos después, sale por la misma y gasta menos
         try { con.setRequestProperty("User-Agent", Fuentes.AGENTE); con.connectTimeout = conexion; con.readTimeout = lectura; check(con.responseCode == 200) { con.responseCode }; return con.inputStream.use { it.reader().readText() } } catch (e: Exception) { con.disconnect(); throw e }
     }
@@ -97,7 +103,7 @@ object Vivos {
 
     /** Relato y estadísticas de los partidos que se han abierto, por "local>visita>día". */
     val fichas = MutableStateFlow<Map<String, Ficha>>(emptyMap())
-    fun hayFicha(c: Context, p: Partido) = p.copa != null || equivalencias(c).ruta(p.div) != null
+    fun hayFicha(c: Context, p: Partido) = p.copa != null || deSelecciones(p) || equivalencias(c).ruta(p.div) != null
 
     /** Trae la ficha de un partido. Las de partidos terminados quedan guardadas y no se vuelven a pedir. Falla si no hay red; devuelve null si la fuente no tiene el partido. */
     suspend fun ficha(c: Context, p: Partido): Ficha? = withContext(Dispatchers.IO) {
@@ -116,14 +122,27 @@ object Vivos {
         poner(f)
     }
 
+    private fun deSelecciones(p: Partido) = '|' !in p.local
+
     private fun buscarId(c: Context, p: Partido): String? {
-        val q = equivalencias(c); val liga = q.ruta(p.div) ?: return null; val d = LocalDate.ofEpochDay(p.dia.toLong())
+        val d = LocalDate.ofEpochDay(p.dia.toLong())
+        if (deSelecciones(p)) return listOf(d, d.minusDays(1), d.plusDays(1)).firstNotNullOfOrNull { x -> dia(x).firstOrNull { mismaSeleccion(p.local, it.local.nombre) && mismaSeleccion(p.visita, it.visita.nombre) }?.id }
+        val q = equivalencias(c); val liga = q.ruta(p.div) ?: return null
         val dias = listOfNotNull(p.inicio?.let { Instant.ofEpochSecond(it).atZone(NUEVA_YORK).toLocalDate() }, d, d.minusDays(1), d.plusDays(1)).distinct()
         for (x in dias) LectorVivo.lista(pedir("scoreboard?dates=${x.format(DateTimeFormatter.BASIC_ISO_DATE)}&limit=100", liga)).firstOrNull { q.equipos[it.local.id] == p.local && q.equipos[it.visita.id] == p.visita }?.let { return it.id }
         return null
     }
 
-    suspend fun refrescar(c: Context) = withContext(Dispatchers.IO) { runCatching { anotar(c, dia(hoy())) }.isSuccess }
+    /** Nombres de selecciones que la fuente escribe de otra forma. */
+    private val OTROS = mapOf("Turkey" to "Türkiye", "DR Congo" to "Congo DR", "Kyrgyzstan" to "Kyrgyz Republic", "Brunei" to "Brunei Darussalam", "Taiwan" to "Chinese Taipei", "Czech Republic" to "Czechia")
+    private fun llano(s: String) = com.fuchibol.app.datos.normal(s).replace("saint ", "st ").replace("st. ", "st ").replace(" and ", " ").filter { it.isLetter() }
+    internal fun mismaSeleccion(app: String, fuente: String) = llano(app) == llano(fuente) || OTROS[app]?.let { llano(it) == llano(fuente) } == true
+
+    suspend fun refrescar(c: Context) = withContext(Dispatchers.IO) { runCatching {
+        val l = dia(hoy()); anotar(c, l)
+        // un partido que pasa de la medianoche de la fuente queda en la lista del día anterior
+        val ids = l.map { it.id }.toSet(); if (ahora.value.values.any { it.estado == "in" && it.id !in ids }) anotar(c, dia(hoy().minusDays(1)))
+    }.isSuccess }
 
     fun puedeAvisar(c: Context) = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
@@ -148,7 +167,7 @@ object Vivos {
         g.limpiarCampanas(); despertar(app)
     }
 
-    const val EN_VIVO = 15
+    const val EN_VIVO = 47
     fun campana(local: String, visita: String, dia: Int) = "$local>$visita>$dia"
     private fun deCampana(k: String, a: String, b: String, inicio: Long) = k.startsWith("$a>$b>") && kotlin.math.abs(k.substringAfterLast('>').toLong() - inicio / 86400) <= 1
 
@@ -241,7 +260,10 @@ class Seguimiento : Service() {
     private suspend fun contar(s: Seguido, x: EnVivo): Boolean = turno.withLock {
         val m = Vivos.memoria(this); val antes = m.getString("m" + s.id, null); val (nueva, avisos) = comparar(Memoria.de(antes), x, s.local, s.visita)
         nueva.texto().let { if (it != antes) m.edit { putString("m" + s.id, it) } }
-        val utiles = avisos.filter { gustos.clases.value and it.clase.bit != 0 }
+        // las lesiones solo interesan en los equipos que se siguen, no en los del rival
+        val q = Vivos.equivalencias(this).equipos; val mios = listOf(x.local.id, x.visita.id).map { q[it] in gustos.favoritos.value }
+        val utiles = avisos.filter { gustos.clases.value and it.clase.bit != 0 && (it.clase != Clase.LESION || mios.getOrElse(it.lado) { false }) }
+        for (a in utiles) if (a.clase == Clase.LESION) ambito.launch { AvisoLesiones.anotarPartido(this@Seguimiento, a.jugador) } // aparte: no debe frenar los demás avisos
         if (utiles.isNotEmpty()) { cabeza(s, x); for (a in utiles) avisar(s, x, a) }
         Vivos.anotar(this, listOf(x)); vistos[s.id] = s to x
         val l = vistos.values.sortedBy { it.first.inicio }; mostrarMarcadores(l.map { it.first }, l)

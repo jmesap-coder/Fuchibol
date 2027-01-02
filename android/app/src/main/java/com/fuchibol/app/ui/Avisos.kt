@@ -32,20 +32,20 @@ import kotlinx.coroutines.delay
  * Si ya está denegado de forma permanente no se vuelve a lanzar la solicitud: se abren los ajustes.
  */
 @Composable
-private fun conPermiso(vm: Modelo, alPedir: () -> Unit = {}, alResultar: () -> Unit = {}): (() -> Unit) -> Unit {
+internal fun conPermiso(vm: Modelo, alPedir: () -> Unit = {}, alResultar: () -> Unit = {}, encender: () -> Unit = { vm.repo.gustos.ponerAvisos(true) }): (() -> Unit) -> Unit {
     val ctx = LocalContext.current; val g = vm.repo.gustos; var luego by remember { mutableStateOf<(() -> Unit)?>(null) }
     val pedirActual by rememberUpdatedState(alPedir)
     val resultarActual by rememberUpdatedState(alResultar)
     // Un contrato estable evita que el launcher se vuelva a registrar en cada recomposición.
     val contratoPermiso = remember { ActivityResultContracts.RequestPermission() }
     val pedir = rememberLauncherForActivityResult(contratoPermiso) { si ->
-        if (si) { g.ponerAvisos(true); luego?.invoke() }
+        if (si) { encender(); luego?.invoke() }
         luego = null
         resultarActual()
     }
     return { f ->
         when {
-            AvisoPermiso.concedido(ctx) -> { g.ponerAvisos(true); f() }
+            AvisoPermiso.concedido(ctx) -> { encender(); f() }
             AvisoPermiso.denegadoPermanente(ctx, g) -> AvisoPermiso.abrirAjustes(ctx)
             else -> { pedirActual(); AvisoPermiso.marcarPedido(g); luego = f; pedir.launch(AvisoPermiso.PERMISO) }
         }
@@ -79,6 +79,7 @@ fun SeccionAvisos(vm: Modelo) {
             Interruptor("Goles", "Con el autor y el minuto.", clases and 1 != 0) { g.ponerClase(1, clases and 1 == 0) }
             Interruptor("Penaltis", "Cuando lo pitan, y si lo fallan o lo anula el VAR.", clases and 2 != 0) { g.ponerClase(2, clases and 2 == 0) }
             Interruptor("Tarjetas rojas", null, clases and 4 != 0) { g.ponerClase(4, clases and 4 == 0) }
+            Interruptor("Lesiones", "Solo de tus equipos: si alguien sale lesionado del partido o si sale la noticia de una lesión.", clases and 32 != 0) { g.ponerClase(32, clases and 32 == 0) }
             Interruptor("Inicio y final", null, clases and 8 != 0) { g.ponerClase(8, clases and 8 == 0) }
             Interruptor("Pronóstico del día", "Unas horas antes del partido.", clases and 16 != 0) { g.ponerClase(16, clases and 16 == 0) }
             if (!libre) {
@@ -100,7 +101,7 @@ private fun pedirSinRestriccion(c: Context) {
 }
 
 @Composable
-private fun Interruptor(titulo: String, texto: String?, si: Boolean, alTocar: () -> Unit) {
+internal fun Interruptor(titulo: String, texto: String?, si: Boolean, alTocar: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).tocar(Role.Switch, alTocar).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) { Text(titulo, style = T.medio); if (texto != null) Text(texto, style = T.nota, color = C.suave) }
         Spacer(Modifier.width(12.dp)); Switch(si, { alTocar() }, colors = SwitchDefaults.colors(checkedTrackColor = C.acento, checkedThumbColor = C.sobreAcento, uncheckedTrackColor = C.hueco, uncheckedThumbColor = C.suave, uncheckedBorderColor = C.hueco))

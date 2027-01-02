@@ -121,4 +121,33 @@ class VivoTest {
         println("VIVO COL frecuencias=" + r.groupingBy { com.fuchibol.app.motor.signoDe(it.partido.gl!!, it.partido.gv!!) }.eachCount())
         println("VIVO tabla COL " + com.fuchibol.app.juego.tabla(e, "COL").filas.take(5).map { e.nombre(it.clave) + " " + it.pj })
     }
+
+    @Test fun saleLesionado() {
+        val x = real("401882700"); val a = reproducir(x).filter { it.clase == Clase.LESION }
+        val y = a.first { it.jugador == "Lamine Yamal" }; assertEquals("Se lesionó Lamine Yamal", y.titulo); assertEquals(x.sucesos.first { it.jugador == "Lamine Yamal" && it.tipo == Tipo.LESION }.lado, y.lado)
+        assertTrue(y.texto, y.texto.startsWith("Sale de Barcelona, ") && "Entra Karim Adeyemi" in y.texto); assertEquals(a.size, a.map { it.clave }.distinct().size)
+        // a quien solo atienden en la cancha y sigue jugando no se le da por lesionado
+        assertEquals(x.sucesos.count { it.tipo == Tipo.LESION }, a.size); assertEquals(2, a.size)
+        assertTrue(LectorFicha.leer(javaClass.getResource("/vivo/401882700.json")!!.readText()).jugadas.any { it.clave == Clave.CAMBIO && it.otro == "Lamine Yamal" && it.nota.isNotEmpty() })
+    }
+
+    @Test fun porQueAnularonElGol() {
+        fun motivos(id: String) = real(id).sucesos.filter { it.tipo == Tipo.ANULADO }.map { it.jugador to it.nota }
+        assertEquals(listOf("Justin Kluivert" to "Fuera de lugar de Justin Kluivert", "Amine Adli" to "Fuera de lugar de Amine Adli"), motivos("401879216"))
+        assertEquals(listOf("Iñaki Williams" to "Mano de Iñaki Williams"), motivos("401882774"))
+
+        // el gol sube al marcador, lo quitan y el relato cuenta el motivo un poco después
+        val x = real("401882774"); val s = x.sucesos.first { it.tipo == Tipo.ANULADO }; val l = s.lado
+        fun en(goles: Int, con: Boolean) = x.copy(estado = "in", detalle = "STATUS_FIRST_HALF", reloj = "18'", local = x.local.copy(goles = if (l == 0) goles else 0), visita = x.visita.copy(goles = if (l == 1) goles else 0), sucesos = if (con) listOf(s) else emptyList())
+        fun correr(vararg p: EnVivo): List<Aviso> { var m: Memoria? = Memoria("in"); return p.flatMap { y -> comparar(m, y).let { (n, a) -> m = Memoria.de(n.texto()); assertEquals(n, m); a } } }
+        val nombre = listOf(x.local, x.visita)[l].nombre
+        val tarde = correr(en(1, false), en(0, false), en(0, false), en(0, false), en(0, true), en(0, true), en(1, true))
+        assertEquals(listOf("¡Gol de $nombre!" to true, "Gol anulado a $nombre" to true, "Gol anulado a $nombre" to false, "¡Gol de $nombre!" to true), tarde.map { it.titulo to it.nuevo })
+        assertEquals(tarde[1].clave, tarde[2].clave); assertTrue(tarde[2].texto, tarde[2].texto.startsWith("Mano de Iñaki Williams\nLo había hecho Iñaki Williams, 17'\n"))
+        assertNotEquals("el gol que sí vale tiene que sonar", tarde[0].clave, tarde[3].clave)
+        // si el motivo ya estaba, sale de una vez
+        val junto = correr(en(1, false), en(0, true), en(0, true), en(0, true), en(0, true)); assertEquals(2, junto.size); assertTrue(junto[1].texto.startsWith("Mano de Iñaki Williams"))
+        // lo que guardó la versión anterior se sigue leyendo
+        assertNotNull(Memoria.de("""{"e":"in","g":[[],["x"]],"r":[],"p":[],"f":[],"b":0,"t":false}"""))
+    }
 }

@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fuchibol.app.R
 import com.fuchibol.app.datos.*
 import com.fuchibol.app.juego.*
+import com.fuchibol.app.vivo.Vivos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -41,6 +42,10 @@ fun Tablas(vm: Modelo) {
     val opciones = if (t?.completa == true) listOf("Posiciones", "Proyección", "Fuerza", "Partidos") else if (vm.liga == "COL") listOf("Posiciones", "Todo el año", "Fuerza", "Partidos") else listOf("Posiciones", "Fuerza", "Partidos")
     val vista = opciones.getOrElse(vm.vista) { opciones[0] }
     val cal = calendarioDe(e, vm.liga, null, vista == "Partidos" && !mundo && !esCopa)
+    val vivos = if (mundo || esCopa) emptyList() else parcialesDe(e, vm.liga)
+    // la proyección sigue saliendo de los partidos terminados; solo las posiciones cuentan los parciales
+    val con by produceState<Pair<Tabla, Movida>?>(null, t, vivos) { val base = t; value = if (base == null || vivos.isEmpty()) null else withContext(Dispatchers.Default) { tabla(e, vm.liga, vivos).let { it to movida(zonas(vm.liga, base.filas).values.toList(), zonas(vm.liga, it.filas).values.toList(), if (it.soloRegular) emptyList() else vivos) } } }
+    val conVivos = con
     val forma = remember(t) { t?.let { formas(it.jugados) }.orEmpty() }
     Column(Modifier.fillMaxSize()) {
         Cabecera("Competiciones", { BotonIcono(R.drawable.ic_buscar, "Buscar competición") { vm.ir(Ruta.BuscarTabla) } }) {
@@ -64,15 +69,19 @@ fun Tablas(vm: Modelo) {
             val viejo = x.hasta?.takeIf { LocalDate.now().toEpochDay() - it > 14 }
             when (vista) {
                 "Posiciones" -> {
-                    if (x.soloRegular) item { Nota("Así terminó la fase regular. La fase final no suma en esta tabla.") }
+                    val y = conVivos?.first ?: x; val viva = conVivos?.second ?: Movida()
+                    if (viva.parciales.isNotEmpty()) item(key = "vivo") { NotaViva(viva) }
+                    else if (x.soloRegular) item { Nota("Así terminó la fase regular. La fase final no suma en esta tabla.") }
                     else if (viejo != null) item { Nota("Resultados hasta el ${fechaLarga(viejo)}.") }
-                    val z = Puestos.liga(vm.liga, x.hasta); val grupos = x.filas.groupBy { Puestos.zonaDe(vm.liga, it.clave) }.toSortedMap()
-                    for ((g, fs) in grupos) posiciones(g, fs, z, fav, vm, forma)
+                    val z = Puestos.liga(vm.liga, y.hasta)
+                    for ((g, fs) in zonas(vm.liga, y.filas)) posiciones(g, fs, z, fav, vm, forma, viva)
                     if (z != null) item { Leyenda(z) }
                 }
-                "Todo el año" -> reclasificacion(e)?.let { (anio, filas) ->
+                "Todo el año" -> reclasificacion(e, vivos)?.let { (anio, filas) ->
+                    val viva = movida(listOfNotNull(reclasificacion(e)?.second), listOf(filas), vivos)
+                    if (viva.parciales.isNotEmpty()) item(key = "vivo") { NotaViva(viva) }
                     item { Nota("Reclasificación $anio: suma todos los partidos de liga del año, con sus fases finales. Sirve para repartir los cupos a la Libertadores y la Sudamericana entre quienes no salieron campeones.") }
-                    posiciones("", filas, null, fav, vm, formas(e.jugadosClubes.filter { it.comp == "COL" }.takeLast(500)))
+                    posiciones("", filas, null, fav, vm, formas(e.jugadosClubes.filter { it.comp == "COL" }.takeLast(500)), viva)
                 }
                 "Proyección" -> {
                     val (n, _, _) = cupos(vm.liga)
@@ -99,6 +108,27 @@ fun Tablas(vm: Modelo) {
 
 internal fun raya(p: Double) = if (p == 0.0) "–" else pct(p)
 
+/** Las filas de cada conferencia, o todas juntas donde no hay. */
+internal fun zonas(div: String, filas: List<Fila>) = filas.groupBy { Puestos.zonaDe(div, it.clave) }.toSortedMap()
+
+/** Los parciales de [div], al día mientras la pantalla esté a la vista. */
+@Composable
+internal fun parcialesDe(e: Estado, div: String): List<Parcial> {
+    val ctx = androidx.compose.ui.platform.LocalContext.current; val vivos by Vivos.ahora.collectAsStateWithLifecycle(); val ahora = relojVivo()
+    SeguirMarcadores(remember(e, div, ahora / 600) { div in Vivos.equivalencias(ctx).divisiones && hayCerca(e, div, ahora) })
+    return remember(e, div, vivos) { parciales(e, div, vivos, ahora) }
+}
+
+/** Avisa que la tabla cuenta partidos sin terminar, para que nadie la tome por definitiva. */
+@Composable
+internal fun NotaViva(v: Movida) {
+    val l = v.parciales.values.distinct(); val n = l.count { !it.terminado }
+    Row(Modifier.padding(MARGEN, 12.dp).semantics(true) { }) {
+        if (n > 0) { Box(Modifier.padding(top = 5.dp).size(7.dp).background(C.vivo, androidx.compose.foundation.shape.CircleShape)); Spacer(Modifier.width(8.dp)) }
+        Text(if (n == 0) "Incluye los partidos que acaban de terminar." else "Posiciones en vivo: ${if (n == 1) "cuentan el partido en juego como va" else "cuentan los $n partidos en juego como van"} y cambian con cada gol.", style = T.nota, color = C.suave)
+    }
+}
+
 @Composable
 internal fun Nota(t: String) = Text(t, style = T.nota, color = C.suave, modifier = Modifier.padding(MARGEN, 12.dp))
 
@@ -106,14 +136,20 @@ private val PUESTO = 30.dp
 
 /** El puesto, el escudo y el nombre, iguales en todas las tablas. La zona es una barra contra el borde: maciza si el cupo es directo, partida si pasa por una fase previa. */
 @Composable
-private fun RowScope.Inicio(n: String, clave: String?, mio: Boolean, movio: Int?) {
+private fun RowScope.Inicio(n: String, clave: String?, mio: Boolean, movio: Int?, vivo: Parcial? = null) {
     val e = LocalEstado.current; Spacer(Modifier.width(MARGEN - 6.dp))
     Box(Modifier.width(PUESTO), Alignment.Center) { Text(n, style = T.cifra(18, if (mio) FontWeight.Bold else FontWeight.Medium), color = if (mio) C.tinta else C.suave) }
     if (clave == null) { Spacer(Modifier.weight(1f)); return }
     Escudo(clave, 23.dp); Spacer(Modifier.width(9.dp))
-    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f)) { Row(verticalAlignment = Alignment.CenterVertically) {
         Nombre(e.nombre(clave), if (mio) T.fuerte.copy(fontWeight = FontWeight.Bold) else T.medio, C.tinta, Modifier.weight(1f, false), lineas = 1, minimo = 11, centro = false)
         if (movio != null && movio != 0) Text((if (movio > 0) "▲" else "▼") + kotlin.math.abs(movio), style = T.chico.copy(fontSize = 11.sp), color = if (movio > 0) C.bien else C.mal, maxLines = 1, modifier = Modifier.padding(start = 5.dp).semantics { contentDescription = if (movio > 0) "Subió $movio" else "Bajó ${-movio}" })
+    }
+        // como va su partido, con sus goles primero
+        if (vivo != null) Row(Modifier.padding(top = 1.dp, end = 4.dp).clearAndSetSemantics { contentDescription = "${if (vivo.terminado) "Terminó" else "Va"} ${vivo.marcador(clave)} contra ${e.nombre(vivo.rival(clave))}, ${vivo.minuto}" }, verticalAlignment = Alignment.CenterVertically) {
+            Text(vivo.marcador(clave), style = T.cifra(13, FontWeight.Bold), color = if (vivo.terminado) C.tinta else sobre(C.vivo), maxLines = 1, softWrap = false, modifier = Modifier.background(if (vivo.terminado) C.hueco else C.vivo, ESQUINA).padding(horizontal = 5.dp))
+            Text("vs. ${e.nombre(vivo.rival(clave))}", style = T.chico.copy(fontSize = 11.sp), color = C.suave, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 5.dp))
+        }
     }
 }
 
@@ -122,13 +158,14 @@ private fun Modifier.zona(t: Tramo?): Modifier { val c = t?.color() ?: return th
 
 /** Una fila de posiciones. Sin [f] es la cabecera. */
 @Composable
-internal fun FilaPuesto(n: Int, f: Fila?, completa: Boolean, forma: List<Char>, mio: Boolean = false, tramo: Tramo? = null, movio: Int? = null, alTocar: () -> Unit = {}) {
+internal fun FilaPuesto(n: Int, f: Fila?, completa: Boolean, forma: List<Char>, mio: Boolean = false, tramo: Tramo? = null, movio: Int? = null, vivo: Parcial? = null, alTocar: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().background(if (mio) C.hueco else androidx.compose.ui.graphics.Color.Transparent).zona(tramo).then(if (f == null) Modifier else Modifier.tocar(alTocar = alTocar)).padding(end = MARGEN).heightIn(min = if (f == null) 32.dp else 44.dp), verticalAlignment = Alignment.CenterVertically) {
-        Inicio(if (f == null) "" else "$n", f?.clave, mio, movio)
+        // la tabla completa deja poco para el nombre: sin flechas y, en pantallas angostas o con letra grande, sin los goles (queda la diferencia)
+        Inicio(if (f == null) "" else "$n", f?.clave, mio, movio.takeUnless { completa }, vivo); val conGoles = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp / it.fontScale } >= 330
         @Composable fun celda(t: String, x: String, ancho: Int, fuerte: Boolean = false) = Text(if (f == null) t else x, style = if (f == null) T.chico else if (fuerte) T.cifra(21) else T.cifra(18, FontWeight.Medium), color = if (f == null || !fuerte) C.suave else C.tinta, textAlign = TextAlign.End, maxLines = 1, softWrap = false, modifier = Modifier.width(ancho.dp))
         val dif = f?.let { if (it.dif > 0) "+${it.dif}" else "${it.dif}".replace('-', '−') }.orEmpty()
         celda("PJ", "${f?.pj}", 26)
-        if (completa) { celda("G", "${f?.g}", 24); celda("E", "${f?.e}", 24); celda("P", "${f?.p}", 24); celda("Goles", "${f?.gf}-${f?.gc}", 46) }
+        if (completa) { celda("G", "${f?.g}", 24); celda("E", "${f?.e}", 24); celda("P", "${f?.p}", 24); if (conGoles) celda("Goles", "${f?.gf}-${f?.gc}", 46) }
         celda("DG", dif, if (completa) 32 else 36)
         if (!completa) Box(Modifier.width(58.dp), Alignment.CenterEnd) { if (f == null) Text("Forma", style = T.chico, color = C.suave) else Pulso(forma) }
         celda("Pts", "${f?.pts}", 36, true)
@@ -255,12 +292,12 @@ fun PantallaEquipo(vm: Modelo, clave: String) {
             val u = js.takeLast(10); val gf = u.sumOf { if (it.local == clave) it.gl else it.gv }; val gc = u.sumOf { if (it.local == clave) it.gv else it.gl }
             Seccion("Últimos ${u.size}") {
                 Text("$gf ${if (gf == 1) "gol" else "goles"} a favor y $gc en contra.", style = T.cifra(22)); Spacer(Modifier.height(8.dp))
-                for (j in u.reversed()) { Linea(); ContraQuien(e, j, clave) }
+                for (j in u.reversed()) { Linea(); ContraQuien(e, j, clave) { vm.ir(Ruta.Partido(e.partidoDe(j).cruce(e))) } }
             }
         }
         if (prox.isNotEmpty()) { item { Titulo("Próximos partidos") }
             filas(prox, { "p" + e.clave(it.p) }) { _, r -> Text("${e.competencia(r.p.div)}, ${fechaLarga(r.p.dia)}", style = T.chico, color = C.suave, modifier = Modifier.padding(start = MARGEN, top = 10.dp)); FilaPartido(r) { vm.ir(Ruta.Partido(r.p.cruce(e))) } } }
-        item { if (js.size > 10) Seccion("Resultados anteriores") { js.dropLast(10).takeLast(15).reversed().forEachIndexed { i, j -> if (i > 0) Linea(); ContraQuien(e, j, clave) } } else if (js.isEmpty()) Vacio("Sin partidos registrados", "Los datos de la app no traen partidos de este equipo."); Spacer(Modifier.height(24.dp)) }
+        item { if (js.size > 10) Seccion("Resultados anteriores") { js.dropLast(10).takeLast(15).reversed().forEachIndexed { i, j -> if (i > 0) Linea(); ContraQuien(e, j, clave) { vm.ir(Ruta.Partido(e.partidoDe(j).cruce(e))) } } } else if (js.isEmpty()) Vacio("Sin partidos registrados", "Los datos de la app no traen partidos de este equipo."); Spacer(Modifier.height(24.dp)) }
     }
 }
 

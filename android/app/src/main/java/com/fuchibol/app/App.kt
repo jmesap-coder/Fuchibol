@@ -19,6 +19,7 @@ import com.fuchibol.app.polla.*
 import kotlinx.coroutines.*
 import com.fuchibol.app.vivo.EnVivo
 import com.fuchibol.app.vivo.Vivos
+import com.fuchibol.app.widget.Widgets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -46,24 +47,35 @@ class App : Application() {
     suspend fun sincronizarAmigos(forzar: Boolean = false) { val e = repo.estado.value ?: return; amigos?.sincronizar(e, repo.gustos.pronosticos.value.values, forzar) }
     private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    private var vigilia: Job? = null
+    /** Empieza a redibujar los widgets con cada cambio. Sin ninguno puesto no hace nada. */
+    @Synchronized fun vigilarWidgets() { if (vigilia == null && Widgets.hay(this)) vigilia = ambito.launch { Widgets.vigilar(this@App) } }
+
     override fun onCreate() {
         super.onCreate()
         getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(
             NotificationChannel(CANAL, "Partidos de tus equipos", NotificationManager.IMPORTANCE_DEFAULT),
-            NotificationChannel(CANAL_GOLES, "Goles, penaltis y rojas", NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) },
-            NotificationChannel(CANAL_SEGUIMIENTO, "Marcador mientras se juega", NotificationManager.IMPORTANCE_LOW)))
+            NotificationChannel(CANAL_GOLES, "Goles, penaltis, rojas y lesiones", NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) },
+            NotificationChannel(CANAL_SEGUIMIENTO, "Marcador mientras se juega", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(AvisoLesiones.CANAL, "Noticias de lesiones de tus equipos", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(AvisoVersion.CANAL, "Versiones nuevas de la app", NotificationManager.IMPORTANCE_DEFAULT)))
         // cualquier cambio de equipos, campanas o avisos rehace la lista de partidos por seguir
         ambito.launch {
             combine(repo.gustos.favoritos, repo.gustos.campanas, repo.gustos.avisos, repo.gustos.clases) { a, b, c, d -> listOf(a, b, c, d) }
-                .collectLatest { delay(1500); runCatching { Vivos.planear(this@App) } }
+                .collectLatest { delay(1500); runCatching { Vivos.planear(this@App) }; runCatching { AvisoLesiones.revisar(this@App) } }
         }
         amigos = proyecto?.let { Amigos(Nube(it), File(filesDir, "polla.json"), repo.gustos::guardar) }
         // un marcador recién puesto sube a los grupos sin esperar a que se abran
         if (amigos != null) ambito.launch { repo.gustos.pronosticos.drop(1).collectLatest { delay(1200); sincronizarAmigos(true) } }
+        vigilarWidgets()
         val red = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         runCatching {
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("actualizar", ExistingPeriodicWorkPolicy.UPDATE,
                 PeriodicWorkRequestBuilder<Actualizador>(8, TimeUnit.HOURS).setConstraints(red).setInitialDelay(4, TimeUnit.HOURS).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES).build())
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("version", ExistingPeriodicWorkPolicy.UPDATE,
+                PeriodicWorkRequestBuilder<RevisorVersion>(3, TimeUnit.HOURS).setConstraints(red).setInitialDelay(3, TimeUnit.HOURS).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES).build())
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("lesiones", ExistingPeriodicWorkPolicy.UPDATE,
+                PeriodicWorkRequestBuilder<RevisorLesiones>(30, TimeUnit.MINUTES).setConstraints(red).build())
         }
     }
 
@@ -77,8 +89,11 @@ class Gustos(c: Context) {
     val pronosticos = MutableStateFlow(deTexto(p.getString("pronosticos", "[]")!!).associateBy { it.clave })
     val tema = MutableStateFlow(p.getInt("tema", 0))
     val avisos = MutableStateFlow(p.getBoolean("avisos", false))
-    /** Qué se avisa: las cuatro clases en vivo y, con 16, el pronóstico del día. */
-    val clases = MutableStateFlow(p.getInt("clases", 31))
+    /** Qué se avisa: las clases en vivo (1, 2, 4, 8 y 32, las lesiones) y, con 16, el pronóstico del día. */
+    val clases = MutableStateFlow(p.getInt("clases", 63).let { v ->
+        // las lesiones llegaron en la 4.1: quien ya tenía elegido qué avisar las recibe encendidas, una sola vez
+        if (p.getBoolean("conLesiones", false)) v else (v or 32).also { n -> p.edit { putBoolean("conLesiones", true); putInt("clases", n) } }
+    })
     /** Partidos sueltos marcados con la campana: "local>visita>día". */
     val campanas = MutableStateFlow(p.getStringSet("campanas", emptySet())!!.toSet())
     var revisado: Long get() = p.getLong("revisado", 0); set(v) = p.edit { putLong("revisado", v) }
@@ -90,9 +105,14 @@ class Gustos(c: Context) {
     var modeloVisto: Long get() = p.getLong("modelo", 0); set(v) = p.edit { putLong("modelo", v) }
     /** Última vez que se preguntó si hay una versión nueva de la app. */
     var versionVista: Long get() = p.getLong("versionVista", 0); set(v) = p.edit { putLong("versionVista", v) }
+    /** Si se manda una notificación cuando sale una versión nueva, y la última que ya se avisó o se vio en la app. */
+    val avisosVersion = MutableStateFlow(p.getBoolean("avisosVersion", true))
+    fun ponerAvisosVersion(v: Boolean) { avisosVersion.value = v; p.edit { putBoolean("avisosVersion", v) } }
+    var versionAvisada: Int get() = p.getInt("versionAvisada", 0); set(v) = p.edit { putInt("versionAvisada", v) }
     /** La versión a la que se le dijo "Ahora no" y cuándo. */
     val versionPospuesta = MutableStateFlow(p.getInt("versionPospuesta", 0) to p.getLong("versionPospuestaEl", 0))
     fun posponerVersion(codigo: Int) { val t = System.currentTimeMillis(); versionPospuesta.value = codigo to t; p.edit { putInt("versionPospuesta", codigo); putLong("versionPospuestaEl", t) } }
+    fun traerVersion() { versionPospuesta.value = 0 to 0L; p.edit { putInt("versionPospuesta", 0) } }
     var avisados: Set<String> get() = p.getStringSet("avisados", emptySet())!!; set(v) = p.edit { putStringSet("avisados", v) }
     /** La activación inicial ya se mostró (aunque se saltara): no se vuelve a abrir sola. */
     val onboardingVisto = MutableStateFlow(p.getBoolean("onboardingVisto", false))

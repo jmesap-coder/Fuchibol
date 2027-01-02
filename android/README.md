@@ -96,6 +96,8 @@ python3 -I herramientas/publicar_version.py --apk app/build/outputs/apk/release/
 Deja un zip con `Fuchibol.apk` y `version.json` en la carpeta y da un enlace ya lleno: se descomprime, se arrastran ahí los dos archivos y se publica.
 Van en zip para que el computador no los renombre. Desde la 3.8, la app los encuentra aunque cambien de nombre.
 Desde ese momento les llega a todos los que tengan la app. La app mira la publicación marcada como "latest": si algún día se publica otra cosa en Releases, no debe quedar con esa marca.
+Además, `AvisoVersion.kt` pregunta cada tres horas aunque la app esté cerrada y manda una notificación, una sola vez por versión y no si la tarjeta ya se vio. Se apaga en Ajustes.
+Existe desde la 4.0: a quien tenga una anterior le sale la tarjeta al abrir la app.
 `VersionesTest` lo prueba con un GitHub de mentira.
 
 ## Alineaciones y cuotas
@@ -121,6 +123,22 @@ su marcador. `VigiaTest` lo prueba con un reloj simulado. `vivo/Vivo.kt` compara
 Cada partido tiene su propio grupo de notificaciones (`partido-<id>`): el marcador, que se actualiza en silencio, y sus avisos. El marcador del primer
 partido ocupa el aviso fijo que Android exige al servicio; cuando termina, el siguiente toma su lugar. Tocar un aviso abre ese partido.
 
+Un gol anulado dice por qué: la fuente solo cuenta que el VAR lo quitó, pero anota en el mismo momento la infracción de ese equipo (fuera de lugar, mano o falta), y de ahí
+lo saca `LectorVivo.motivo`. En 27 anulados reales se encontró en 25. Si llega después que el marcador, corrige el aviso sin sonar.
+
+## Lesiones
+
+Solo de los equipos favoritos, con un interruptor en Ajustes (`clases`, bit 32).
+
+- **En el partido:** se avisa cuando la fuente dice que el cambio fue por lesión, o si cambian a alguien menos de cuatro minutos después de atenderlo. A quien atienden y sigue jugando, no.
+- **Por fuera:** ESPN tiene un campo de lesiones, pero viene vacío en fútbol. `AvisoLesiones.kt` revisa cada media hora las noticias de ESPN en español de cada equipo y, cada hora, Google Noticias.
+  `vivo/Lesiones.kt` busca en los titulares a los jugadores del plantel y descarta regresos, tocayos y rumores. Avisa si lo afirma ESPN, si coinciden dos medios, o si uno nombra
+  al jugador completo y al equipo. Tocar el aviso abre la noticia.
+
+La primera revisión de un equipo solo toma nota de quién ya estaba lesionado. Cada lesión se avisa una vez; la siguiente del mismo jugador cuenta como nueva tras 21 días sin noticias.
+Si ya se avisó en el partido, solo se vuelve a avisar con lo publicado seis horas después, que suele ser el diagnóstico. Google responde 503 a quien pregunta mucho: en ese caso se descansa dos horas.
+`LesionesTest` usa titulares reales; con `FUCHIBOL_RED=1` muestra qué diría hoy ESPN para varios equipos.
+
 ## Finales
 
 `datos/Finales.kt` guarda los marcadores finales que se ven en ESPN y con ellos cierra los partidos, los pronósticos y las tablas sin esperar a las
@@ -133,6 +151,13 @@ siempre manda ella, y como el estado se rehace completo, nada se cuenta dos vece
 `ui/Ficha.kt` los muestra. Se piden al abrir un partido empezado, cada 15 segundos mientras se juega, y los terminados quedan guardados.
 En partidos de liga se busca primero el id en la lista del día. Las ligas menores traen menos estadísticas, o ninguna.
 `FichaRedTest` (con `FUCHIBOL_RED=1`, después de `RedTest`) comprueba partidos ya jugados de cada liga y copa.
+
+## Tabla en vivo
+
+Cada partido tiene una pestaña Tabla con las posiciones de su liga o de su grupo; en las eliminatorias de una copa es Llaves. Ahí y en Competiciones, junto a cada equipo que
+juega va su marcador parcial, con sus goles primero, y la tabla queda como si los partidos terminaran así: puntos, diferencia, orden y puestos que sube o baja.
+`juego/EnJuego.kt` saca los parciales de la última lectura de la fuente; `tabla` y `campana` los suman. La proyección y las probabilidades siguen saliendo solo de partidos terminados.
+`EnJuegoTest` comprueba que la tabla en vivo es la misma que queda al terminar.
 
 ## Aspecto
 
@@ -161,6 +186,30 @@ cd firebase && firebase emulators:start --only auth,firestore --project demo-fuc
 FUCHIBOL_FIREBASE=1 gradle :app:testDebugUnitTest --tests '*Polla*'
 ```
 
+## Widgets
+
+Hay dos para la pantalla de inicio: `WidgetPartidos` (el partido que importa de tus equipos, y los que siguen si hay espacio) y `WidgetPolla` (la tabla de un grupo; la flecha pasa al siguiente).
+Se ponen desde Ajustes o desde el selector del teléfono. Sus nombres de clase no pueden cambiar: Android borraría los que la gente ya puso.
+
+- `widget/Resumen.kt` decide qué se muestra y lo guarda en `widgets.json`, para poder dibujar sin abrir los modelos, que tarda segundos.
+- `widget/Dibujo.kt` elige la forma según el tamaño. Android no deja usar ahí la letra de la app: se usa la angosta del teléfono.
+- `widget/Widgets.kt` los mantiene al día. Con la app o el seguimiento en vivo despiertos, cada cambio se dibuja enseguida. Si no, una alarma suena en el próximo cambio y cada dos
+  minutos durante un partido; no despierta el teléfono, así que con la pantalla apagada no consulta nada. Dos horas después de un partido del grupo se vuelve a mirar la tabla.
+
+`WidgetsTest` los infla como lo hace la pantalla de inicio, en varios tamaños, y revisa que ningún texto se corte. Con `FUCHIBOL_RED=1` usa escudos reales. Las imágenes del selector
+(`w_vista_*.webp`) salen de su prueba `vistas`.
+
+## Partidos pasados
+
+Tocar un resultado en la ficha de un equipo, en Equipos o en "Entre ellos" abre ese partido. `Estado.partidoDe` lo encuentra o, si es anterior a lo que la app sigue, lo arma.
+Arriba va lo que decía el modelo antes de jugarse (`Estado.registroDe`) y debajo, el relato de la fuente. Hay dos clases de pronóstico:
+
+- Lo posterior al entrenamiento lo calcula el teléfono antes de incorporar cada resultado.
+- Lo anterior viene en `previos.tsv`: `herramientas/previos.py` lo reconstruye desde julio de 2024 con modelos ajustados solo con partidos previos. La app avisa que se calculó
+  después y no lo cuenta en los aciertos. En las copas nacionales empieza en julio de 2025. Hay que correrlo cada vez que se reentrene, después de los demás.
+
+Los de selecciones se buscan en ESPN por nombre y día. `PasadosTest` recorre el camino completo; con `FUCHIBOL_RED=1` usa partidos reales.
+
 ## Recuento de aciertos
 
 `juego/Aciertos.kt` cuenta los aciertos del modelo y los de la persona por mes, en total y por liga o torneo; `ui/Aciertos.kt` los muestra en Tu juego.
@@ -180,4 +229,4 @@ Sin ese archivo se firma con la clave de depuración. Para actualizar una app ya
 
 ## Créditos
 
-Letra Barlow (SIL OFL), íconos Material Symbols (Apache 2.0), banderas de flag-icons (MIT). Las probabilidades son estimaciones, no consejos de apuestas.
+Letra Archivo (SIL OFL), íconos Material Symbols (Apache 2.0), banderas de flag-icons (MIT). Las probabilidades son estimaciones, no consejos de apuestas.
