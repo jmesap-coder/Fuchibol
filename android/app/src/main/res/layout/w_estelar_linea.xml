@@ -2,12 +2,12 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tocar" android:layout_width="match_parent" android:layout_height="match_parent">
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="14dp" android:paddingEnd="14dp">
 <ImageView android:id="@+id/escudo_l" android:layout_width="28dp" android:layout_height="28dp" android:importantForAccessibility="no" android:scaleType="fitCenter" />
-<TextView android:id="@+id/nombre_l" style="@style/W.Medio" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="4dp"/>
+<TextView android:id="@+id/nombre_l" style="@style/W.Medio" android:textStyle="normal" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="8dp" android:layout_marginEnd="4dp"/>
 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical">
 <TextView android:id="@+id/grande" style="@style/W.Cifra" android:textSize="24sp"/>
 <TextView android:id="@+id/chico" style="@style/W.Texto" android:textSize="11sp"/>
 </LinearLayout>
-<TextView android:id="@+id/nombre_v" style="@style/W.Medio" android:layout_width="0dp" android:layout_weight="1" android:gravity="end" android:layout_marginStart="4dp" android:layout_marginEnd="8dp"/>
+<TextView android:id="@+id/nombre_v" style="@style/W.Medio" android:textStyle="normal" android:layout_width="0dp" android:layout_weight="1" android:gravity="end" android:layout_marginStart="4dp" android:layout_marginEnd="8dp"/>
 <ImageView android:id="@+id/escudo_v" android:layout_width="28dp" android:layout_height="28dp" android:importantForAccessibility="no" android:scaleType="fitCenter" />
 </LinearLayout>
 </FrameLayout>

@@ -132,7 +132,7 @@ class Reloj : BroadcastReceiver() {
 }
 
 abstract class WidgetBase : AppWidgetProvider() {
-    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = aparte { val r = Widgets.leer(c); Widgets.pintar(c, r); Widgets.buscarSiHaceFalta(c, r) }
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = aparte { (c.applicationContext as App).vigilarWidgets(); val r = Widgets.leer(c); Widgets.pintar(c, r); Widgets.buscarSiHaceFalta(c, r) }
     override fun onAppWidgetOptionsChanged(c: Context, m: AppWidgetManager, id: Int, o: Bundle) = aparte { Widgets.pintar(c) }
 }
 

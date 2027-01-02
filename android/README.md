@@ -136,7 +136,7 @@ En partidos de liga se busca primero el id en la lista del día. Las ligas menor
 
 ## Aspecto
 
-`ui/Tema.kt` define los colores (superficies neutras y el verde como único acento), la letra y los tamaños; `ui/Piezas.kt`, la cancha, las
+`ui/Tema.kt` define los colores, la letra (Source Serif 4, preparada con `herramientas/letras.py`) y los tamaños; `ui/Piezas.kt`, la cancha, las
 camisetas y los controles. El amarillo se reserva para tarjetas y advertencias.
 
 ## La polla con amigos
@@ -167,7 +167,7 @@ Hay dos para la pantalla de inicio: `WidgetPartidos` (el partido que importa de 
 Se ponen desde Ajustes o desde el selector del teléfono. Sus nombres de clase no pueden cambiar: Android borraría los que la gente ya puso.
 
 - `widget/Resumen.kt` decide qué se muestra y lo guarda en `widgets.json`, para poder dibujar sin abrir los modelos, que tarda segundos.
-- `widget/Dibujo.kt` elige la forma según el tamaño. Android no deja usar ahí la letra de la app: se usa la angosta del teléfono.
+- `widget/Dibujo.kt` elige la forma según el tamaño. Android no deja usar ahí la letra de la app: se usa la letra con serifa del teléfono, que se le parece.
 - `widget/Widgets.kt` los mantiene al día. Con la app o el seguimiento en vivo despiertos, cada cambio se dibuja enseguida. Si no, una alarma suena en el próximo cambio y cada dos
   minutos durante un partido; no despierta el teléfono, así que con la pantalla apagada no consulta nada. Dos horas después de un partido del grupo se vuelve a mirar la tabla.
 
@@ -193,4 +193,4 @@ Sin ese archivo se firma con la clave de depuración. Para actualizar una app ya
 
 ## Créditos
 
-Letra Barlow (SIL OFL), íconos Material Symbols (Apache 2.0), banderas de flag-icons (MIT). Las probabilidades son estimaciones, no consejos de apuestas.
+Letra Source Serif 4 (SIL OFL), íconos Material Symbols (Apache 2.0), banderas de flag-icons (MIT). Las probabilidades son estimaciones, no consejos de apuestas.

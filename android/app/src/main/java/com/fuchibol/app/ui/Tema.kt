@@ -20,7 +20,7 @@ import androidx.core.view.WindowCompat
 import com.fuchibol.app.R
 
 /**
- * Una hoja de resultados: papel blanco, tinta negra, filetes que separan y cifras grandes y angostas. El color lo ponen los equipos.
+ * Una hoja de resultados: papel blanco, tinta negra, letra con serifa, filetes que separan y cifras grandes. El color lo ponen los equipos.
  * El único color propio es el bermellón, y solo significa una cosa: se está jugando ahora.
  * No hay tarjetas: lo que importa va sobre la pizarra oscura ([Pizarra]) y el resto, directo sobre el papel.
  */
@@ -50,14 +50,15 @@ internal val TableroNoche = Noche.copy(fondo = Color(0xFF17191D), hoja = Color(0
 val LocalPaleta = staticCompositionLocalOf { Dia }
 val C: Paleta @Composable @ReadOnlyComposable get() = LocalPaleta.current
 
+/** Source Serif 4. Los archivos salen de herramientas/letras.py. */
 private val Letra = FontFamily(Font(R.font.texto_400, FontWeight.Normal), Font(R.font.texto_500, FontWeight.Medium), Font(R.font.texto_600, FontWeight.SemiBold), Font(R.font.texto_700, FontWeight.Bold))
-/** La misma letra, angosta: marcadores, porcentajes y títulos. Cabe una cifra grande donde la normal no entraría. */
-internal val Angosta = FontFamily(Font(R.font.cifra_500, FontWeight.Medium), Font(R.font.cifra_700, FontWeight.Bold))
+/** La misma letra en su corte para tamaños grandes, con más contraste: marcadores, porcentajes y títulos. */
+internal val Grande = FontFamily(Font(R.font.cifra_500, FontWeight.Medium), Font(R.font.cifra_700, FontWeight.Bold))
 
 object T {
-    /** Números y etiquetas. Desde 18 usa la letra angosta; las cifras son de ancho fijo para que las columnas queden alineadas. */
+    /** Números y etiquetas. Desde 18 usa el corte grande; las cifras son de ancho fijo para que las columnas queden alineadas. */
     fun cifra(tam: Int, peso: FontWeight = FontWeight.SemiBold) =
-        if (tam >= 18) TextStyle(fontFamily = Angosta, fontWeight = if (peso >= FontWeight.SemiBold) FontWeight.Bold else FontWeight.Medium, fontSize = tam.sp, lineHeight = (tam * if (tam > 30) 1.02f else 1.12f).sp, fontFeatureSettings = "tnum")
+        if (tam >= 18) TextStyle(fontFamily = Grande, fontWeight = if (peso >= FontWeight.SemiBold) FontWeight.Bold else FontWeight.Medium, fontSize = tam.sp, lineHeight = (tam * if (tam > 30) 1.02f else 1.12f).sp, fontFeatureSettings = "tnum")
         else c(tam.toFloat(), peso, tam * 1.25f)
     private fun c(tam: Float, peso: FontWeight, alto: Float) = TextStyle(fontFamily = Letra, fontWeight = peso, fontSize = tam.sp, lineHeight = alto.sp, fontFeatureSettings = "tnum")
     val pantalla = cifra(34)

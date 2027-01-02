@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.util.LruCache
 import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -130,7 +131,9 @@ internal class Dibujo(private val c: Context, private val ahora: Long = System.c
         hoja(R.id.dia, x.fecha(hoy)) { it.suave }; hoja(R.id.hora, m ?: x.hora() ?: "Sin hora") { if (x.estado == "in") it.vivo else it.tinta }
         for ((i, k) in listOf(x.local, x.visita).withIndex()) {
             val perdio = x.estado == "post" && hay && (if (i == 0) x.gl < x.gv else x.gv < x.gl); val tono: (Paleta) -> Tinta = { if (perdio) it.suave else it.tinta }
-            hoja(if (i == 0) R.id.nombre_l else R.id.nombre_v, (if (corto) x.siglas else x.nombres)[i], tono); val g = if (i == 0) R.id.gol_l else R.id.gol_v; hoja(g, "${if (i == 0) x.gl else x.gv}") { if (x.estado == "in") it.vivo else tono(it) }; ver(g, hay)
+            hoja(if (i == 0) R.id.nombre_l else R.id.nombre_v, (if (corto) x.siglas else x.nombres)[i], tono)
+            if (corto) setTextViewTextSize(if (i == 0) R.id.nombre_l else R.id.nombre_v, TypedValue.COMPLEX_UNIT_SP, 12.5f)
+            val g = if (i == 0) R.id.gol_l else R.id.gol_v; hoja(g, "${if (i == 0) x.gl else x.gv}") { if (x.estado == "in") it.vivo else tono(it) }; ver(g, hay)
             val id = if (i == 0) R.id.escudo_l else R.id.escudo_v
             if (doble) setIcon(id, "setImageIcon", Icon.createWithBitmap(escudo(k, x.siglas[i], false, 18)), Icon.createWithBitmap(escudo(k, x.siglas[i], true, 18))) else setImageViewBitmap(id, escudo(k, x.siglas[i], noche, 18))
         }
@@ -154,7 +157,7 @@ internal class Dibujo(private val c: Context, private val ahora: Long = System.c
         val filas = if (caben < minOf(3, g.filas.size)) emptyList() else g.quepan(caben)
         val angosta = !ancho && filas.isEmpty(); val yo = g.filas.firstOrNull { it.yo }
         val cabeza = layout(if (angosta) R.layout.w_polla_chica else R.layout.w_polla).apply {
-            pizarra(R.id.arriba, g.nombre); pizarra(R.id.grande, yo?.let { "${it.puesto}.º" }.orEmpty()); ver(R.id.grande, yo != null && g.jugados > 0 && (ancho || (angosta && t.height >= 92 * letra)))
+            pizarra(R.id.arriba, g.nombre); if (!ancho) setTextViewTextSize(R.id.arriba, TypedValue.COMPLEX_UNIT_SP, 15f); pizarra(R.id.grande, yo?.let { "${it.puesto}.º" }.orEmpty()); ver(R.id.grande, yo != null && g.jugados > 0 && (ancho || (angosta && t.height >= 92 * letra)))
             pizarra(R.id.chico, yo?.let { if (it.puntos == 1) "1 punto" else "${it.puntos} puntos" }.orEmpty()); ver(R.id.chico, g.jugados > 0 && t.height >= (if (angosta) 110 else 88) * letra); pizarra(R.id.dice, g.situacion()) { it.suave }; ver(R.id.dice, t.height >= (if (angosta) 135 else 50) * letra)
             ver(R.id.otro, r.grupos.size > 1); setInt(R.id.otro, "setColorFilter", Tablero.suave.toArgb()); setOnClickPendingIntent(R.id.otro, Widgets.alTocar(c, WidgetPolla.OTRO, widget))
             setOnClickPendingIntent(R.id.tocar, alGrupo(g.id)); setContentDescription(R.id.tocar, "${g.nombre}. " + (if (yo != null && g.jugados > 0) "Vas de ${yo.puesto}.º con ${yo.puntos} puntos. " else "") + g.situacion())
