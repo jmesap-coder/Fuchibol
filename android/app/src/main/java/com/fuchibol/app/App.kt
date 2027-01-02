@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.work.*
 import com.fuchibol.app.datos.*
 import com.fuchibol.app.juego.*
@@ -31,6 +32,10 @@ import java.util.concurrent.TimeUnit
 
 class App : Application() {
     val repo by lazy { Repositorio(this) }
+    /** Avisa de versiones nuevas de la app y las descarga. */
+    val versiones by lazy { Versiones(File(cacheDir, "version"), PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0)).toInt(), Build.VERSION.SDK_INT, baseVersiones) }
+    /** De dónde salen las versiones nuevas. Las pruebas ponen su propio servidor. */
+    var baseVersiones = Versiones.BASE
     /** El proyecto de Firebase de la polla; nulo si la app se armó sin google-services.json. */
     val proyecto by lazy { runCatching { assets.open("google-services.json").use { it.reader().readText() } }.getOrNull()?.let { Proyecto.leer(it, packageName, Google.cabeceras(this)) } }
     /** Los grupos de amigos. Nulo si no hay proyecto: esa parte no se muestra. */
@@ -82,6 +87,11 @@ class Gustos(c: Context) {
     var reintento: Long get() = p.getLong("reintento", 0); set(v) = p.edit { putLong("reintento", v) }
     /** Última vez que se preguntó si hay un modelo más nuevo. */
     var modeloVisto: Long get() = p.getLong("modelo", 0); set(v) = p.edit { putLong("modelo", v) }
+    /** Última vez que se preguntó si hay una versión nueva de la app. */
+    var versionVista: Long get() = p.getLong("versionVista", 0); set(v) = p.edit { putLong("versionVista", v) }
+    /** La versión a la que se le dijo "Ahora no" y cuándo. */
+    val versionPospuesta = MutableStateFlow(p.getInt("versionPospuesta", 0) to p.getLong("versionPospuestaEl", 0))
+    fun posponerVersion(codigo: Int) { val t = System.currentTimeMillis(); versionPospuesta.value = codigo to t; p.edit { putInt("versionPospuesta", codigo); putLong("versionPospuestaEl", t) } }
     var avisados: Set<String> get() = p.getStringSet("avisados", emptySet())!!; set(v) = p.edit { putStringSet("avisados", v) }
     /** La activación inicial ya se mostró (aunque se saltara): no se vuelve a abrir sola. */
     val onboardingVisto = MutableStateFlow(p.getBoolean("onboardingVisto", false))

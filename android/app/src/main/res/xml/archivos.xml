@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo único que se comparte con el instalador de Android: la versión nueva recién descargada. -->
+<paths><cache-path name="version" path="version/" /></paths>
