@@ -19,6 +19,7 @@ import com.fuchibol.app.polla.*
 import kotlinx.coroutines.*
 import com.fuchibol.app.vivo.EnVivo
 import com.fuchibol.app.vivo.Vivos
+import com.fuchibol.app.widget.Widgets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -46,6 +47,10 @@ class App : Application() {
     suspend fun sincronizarAmigos(forzar: Boolean = false) { val e = repo.estado.value ?: return; amigos?.sincronizar(e, repo.gustos.pronosticos.value.values, forzar) }
     private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    private var vigilia: Job? = null
+    /** Empieza a redibujar los widgets con cada cambio. Sin ninguno puesto no hace nada. */
+    @Synchronized fun vigilarWidgets() { if (vigilia == null && Widgets.hay(this)) vigilia = ambito.launch { Widgets.vigilar(this@App) } }
+
     override fun onCreate() {
         super.onCreate()
         getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(
@@ -60,6 +65,7 @@ class App : Application() {
         amigos = proyecto?.let { Amigos(Nube(it), File(filesDir, "polla.json"), repo.gustos::guardar) }
         // un marcador recién puesto sube a los grupos sin esperar a que se abran
         if (amigos != null) ambito.launch { repo.gustos.pronosticos.drop(1).collectLatest { delay(1200); sincronizarAmigos(true) } }
+        vigilarWidgets()
         val red = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         runCatching {
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("actualizar", ExistingPeriodicWorkPolicy.UPDATE,

@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<full-backup-content><exclude domain="file" path="polla.json" /><exclude domain="file" path="fotos_grupos" /></full-backup-content>
+<full-backup-content><exclude domain="file" path="polla.json" /><exclude domain="file" path="fotos_grupos" /><exclude domain="file" path="widgets.json" /></full-backup-content>
