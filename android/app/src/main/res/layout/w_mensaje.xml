@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tocar" android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp">
+<TextView android:id="@+id/grande" style="@style/W.Cifra" android:textSize="19sp" android:maxLines="2"/>
+<TextView android:id="@+id/chico" style="@style/W.Texto" android:textSize="13sp" android:maxLines="3" android:layout_marginTop="5dp"/>
+</LinearLayout>
+</FrameLayout>

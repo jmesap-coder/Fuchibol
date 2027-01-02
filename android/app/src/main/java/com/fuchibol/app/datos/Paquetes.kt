@@ -29,7 +29,7 @@ class Paquete(val version: Int, val bajado: Boolean, private val lector: (String
 class Paquetes(private val carpeta: File, private val base: String = BASE, private val clave: String = CLAVE, private val propio: (String) -> String) {
     private val deApp by lazy { Paquete(Json.parseToJsonElement(propio("paquete.json")).jsonObject.getValue("version").jsonPrimitive.int, false, propio) }
 
-    private fun de(version: Int): Paquete { val d = File(carpeta, "$version"); return Paquete(version, true) { File(d, it).readText() } }
+    private fun de(version: Int): Paquete { val d = File(carpeta, "$version"); return Paquete(version, true) { n -> File(d, n).let { f -> if (n == PREVIOS && !f.exists()) propio(n) else f.readText() } } }
     private fun bajados() = carpeta.listFiles().orEmpty().filter { it.isDirectory }.mapNotNull { it.name.toIntOrNull() }
 
     /** El más nuevo entre el de la app y el descargado. Una app recién actualizada puede traer uno mejor que el que se había bajado. */
@@ -98,6 +98,8 @@ class Paquetes(private val carpeta: File, private val base: String = BASE, priva
 
     companion object {
         const val ESQUEMA = 2
+        /** Los modelos publicados antes de la 3.9 no lo traen: en ese caso sirve el de la app. */
+        private const val PREVIOS = "previos.tsv"
         const val BASE = "https://raw.githubusercontent.com/jmesap-coder/fuchibol/main/modelo_app"
         const val CLAVE = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAWs5KVxt0f1rrTPJ9oLfzQ9SVohhLdqTL3iUjkpMQfY+cAsSc//DJk3FuiN19SAS0pH0MrnPTXuLvivTsR4Tew=="
         private const val MAXIMO = 12_000_000

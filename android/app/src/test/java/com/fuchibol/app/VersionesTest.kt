@@ -105,4 +105,29 @@ class VersionesTest {
         version = json(codigo = 1); val m = modelo(); m.ir(Ruta.Ajustes); regla.setContent { Tema(1) { Aplicacion(m) } }; asentar()
         regla.onNodeWithText("Buscar versión nueva").performScrollTo().performClick(); asentar(); regla.onNodeWithText("Es la última que hay.").assertExists()
     }
+
+    private val avisos get() = shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
+    private fun aviso() = avisos.getNotification(AvisoVersion.ETIQUETA, AvisoVersion.ID)
+    private fun permitir() = shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+
+    /** Con la app cerrada llega una sola notificación por versión, y al tocarla la tarjeta queda a la vista. */
+    @Test fun notificaUnaVezYAbreLaTarjeta() {
+        app.baseVersiones = github.base; app.apiVersiones = github.base + "/api"; val g = app.repo.gustos
+        version = json(codigo = 1); permitir(); assertTrue(runBlocking { AvisoVersion.revisar(app) }); assertNull("ya es la última", aviso())
+        version = json(); assertTrue(runBlocking { AvisoVersion.revisar(app) }); val n = aviso(); assertNotNull(n); assertEquals("Salió Fuchibol 9.9", n.extras.getString("android.title")); assertEquals(AvisoVersion.CANAL, n.channelId); assertTrue(n.extras.getCharSequence("android.bigText").toString().contains("Arreglos en la polla."))
+        assertTrue(shadowOf(n.contentIntent).savedIntent.getBooleanExtra(MainActivity.VERSION, false))
+        app.getSystemService(android.app.NotificationManager::class.java).cancelAll(); assertTrue(runBlocking { AvisoVersion.revisar(app) }); assertNull("no se repite", aviso())
+        version = json(codigo = 100); assertTrue(runBlocking { AvisoVersion.revisar(app) }); assertNotNull("otra más nueva sí", aviso())
+        // aunque se le hubiera dicho "Ahora no", tocar el aviso la trae de vuelta
+        g.posponerVersion(100); val m = modelo(); regla.setContent { Tema(1) { Aplicacion(m) } }; asentar(); regla.onNodeWithText("Hay una versión nueva").assertDoesNotExist()
+        m.abrirVersion(); asentar(); regla.onNodeWithText("Hay una versión nueva").assertIsDisplayed()
+    }
+
+    @Test fun noNotificaSinPermisoNiSiYaSeVio() {
+        app.baseVersiones = github.base; app.apiVersiones = github.base + "/api"; val g = app.repo.gustos; version = json()
+        runBlocking { AvisoVersion.revisar(app) }; assertNull("sin permiso", aviso()); assertEquals("queda pendiente para cuando lo dé", 0, g.versionAvisada)
+        permitir(); g.ponerAvisosVersion(false); runBlocking { AvisoVersion.revisar(app) }; assertNull("apagado en Ajustes", aviso()); g.ponerAvisosVersion(true)
+        val m = modelo(); regla.setContent { Tema(1) { Aplicacion(m) } }; asentar(); assertEquals(99, g.versionAvisada); runBlocking { AvisoVersion.revisar(app) }; assertNull("ya la vio en la app", aviso())
+        m.ir(Ruta.Ajustes); asentar(); regla.onNodeWithText("Avisarme cuando salga otra").performScrollTo().performClick(); asentar(); assertFalse(g.avisosVersion.value); foto("v5_interruptor")
+    }
 }

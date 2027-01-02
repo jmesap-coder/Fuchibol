@@ -31,11 +31,12 @@ import java.time.LocalDate
 @Composable
 fun PantallaPartido(vm: Modelo, c: Cruce) {
     val e = LocalEstado.current; val ctx = LocalContext.current
-    val p = c.partido?.let { e.buscar(it) }; val jugado = p?.jugado == true
+    val p = remember(e, c) { c.partido?.let { e.buscar(it) ?: c.dia?.let { d -> e.pasado(c.local, c.visita, d) } } }; val jugado = p?.jugado == true
     // Saltar a la lista de partidos de la fecha del detalle: solo si esa fecha existe en el calendario de Inicio.
     val fechaPartido = p?.fechaLocal(ZONA)?.takeIf { enRangoCalendario(it, LocalDate.now()) }
-    val registro = remember(e, c) { p?.let { x -> e.registros.firstOrNull { it.partido == x } } }
-    val r = remember(e, c) { predecir(e, c) }
+    val registro = remember(e, c) { p?.takeIf { it.jugado }?.let(e::registroDe) }
+    // lo que diría hoy solo importa si falta por jugarse
+    val r = remember(e, c) { if (jugado) null else predecir(e, c) }
     // relato y estadísticas, de partidos que ya empezaron; alineaciones y cuotas, desde una semana antes. Solo en ligas que la fuente cubre
     val ahora = System.currentTimeMillis() / 1000; val empezo = p != null && !p.aplazado && (jugado || (p.inicio?.let { it < ahora } ?: (p.dia < ahora / 86400)))
     val cubierto = remember(p) { p != null && Vivos.hayFicha(ctx, p) }; var intento by remember { mutableIntStateOf(0) }; var pestana by rememberSaveable(c.partido) { mutableStateOf("") }
@@ -43,18 +44,20 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
     val (carga, ficha) = cargarFicha(p, (empezo || cerca) && cubierto, intento)
     val vivo = enVivo(p); SeguirMarcadores(p != null && !jugado && p.inicio != null && kotlin.math.abs(p.inicio - System.currentTimeMillis() / 1000) < 4 * 3600)
     // De un partido ya jugado se muestra lo que el modelo decía antes de empezar, no lo que diría hoy.
-    val pred = if (jugado) registro?.p else r.p
+    val pred = if (jugado) registro?.p else r?.p
     val titulo = if (c.deCopa(e)) e.torneos[c.div]?.let { t -> t.nombre + (p?.copa?.let { " · " + nombreEtapa(it.etapa) } ?: "") } ?: "Partido amistoso" else if (c.div != null) e.nombreLiga(e.ligas.getValue(c.div)) else e.selecciones.torneos.firstOrNull { it.first == c.torneo }?.second ?: c.torneo
+    // la tabla del torneo en que se juega. En las eliminatorias de una copa, la ronda
+    val conTabla = remember(e, p, c) { if (p != null) c.div != null && enTabla(e, p) else c.div in e.ligas }; val llaves = conTabla && p?.copa != null && !deTabla(p); val posiciones = (if (llaves) "Llaves" else "Tabla").takeIf { conTabla }
     val conFicha = p != null && cubierto && (empezo || vivo != null)
-    val hayCuotas = ficha?.cuotas != null
-    val pestanas = if (conFicha) listOfNotNull("Resumen", "Estadísticas", "Alineaciones", "Pronóstico", "Equipos", "Cuotas".takeIf { hayCuotas }) else listOfNotNull("Pronóstico", "Equipos", "Alineaciones".takeIf { cerca && cubierto }, "Cuotas".takeIf { hayCuotas })
+    val hayCuotas = ficha?.cuotas != null && pred != null
+    val pestanas = if (conFicha) listOfNotNull("Resumen", posiciones, "Estadísticas", "Alineaciones", "Pronóstico", "Equipos", "Cuotas".takeIf { hayCuotas }) else listOfNotNull("Pronóstico", posiciones, "Equipos", "Alineaciones".takeIf { cerca && cubierto }, "Cuotas".takeIf { hayCuotas })
     val ver = pestana.takeIf { it in pestanas } ?: pestanas.firstOrNull() ?: "Pronóstico"
     ConColores(c.local, c.visita) { Column(Modifier.fillMaxSize()) {
         Pizarra(arriba = true) { ConColores(c.local, c.visita) { Column(Modifier.statusBarsPadding()) {
             BarraArriba(titulo, vm::volver) {
                 if (fechaPartido != null) BotonIcono(R.drawable.ic_calendario, "Ver los partidos de esa fecha") { vm.abrirDia(fechaPartido) }
                 if (p != null && !jugado) Campana(vm, p)
-                if (!jugado) BotonIcono(R.drawable.ic_compartir, "Compartir") {
+                if (r != null) BotonIcono(R.drawable.ic_compartir, "Compartir") {
                     val q = pct3(r.p); val m = r.marcador
                     val t = "${e.nombre(c.local)} vs. ${e.nombre(c.visita)}\n\nGana ${e.nombre(c.local)}: ${q[0]}%\nEmpate: ${q[1]}%\nGana ${e.nombre(c.visita)}: ${q[2]}%\n\nMarcador más probable según Fuchibol: ${m.local}-${m.visita}"
                     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null))
@@ -63,13 +66,13 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
             Row(Modifier.padding(8.dp, 6.dp, 8.dp, 12.dp)) {
                 Lado(c.local, Modifier.weight(1f).clip(ESQUINA).tocar { vm.ir(Ruta.Equipo(c.local)) }.padding(vertical = 6.dp), 76)
                 Column(Modifier.widthIn(min = 112.dp, max = 140.dp).padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val f = p?.let { fechaCorta(it.fechaLocal(ZONA).toEpochDay().toInt()) }; val hora = p?.hora(ZONA); val m = r.marcador
+                    val f = p?.let { fechaCorta(it.fechaLocal(ZONA).toEpochDay().toInt()) }; val hora = p?.hora(ZONA); val m = r?.marcador
                     when {
-                        vivo != null -> { Tablero("${vivo.local.goles}", "${vivo.visita.goles}", 62); Spacer(Modifier.height(4.dp)); Ahora(vivo.minuto, vivo.terminado, 15); Text("Pronóstico ${m.local}-${m.visita}", style = T.chico, color = C.suave) }
+                        vivo != null -> { Tablero("${vivo.local.goles}", "${vivo.visita.goles}", 62); Spacer(Modifier.height(4.dp)); Ahora(vivo.minuto, vivo.terminado, 15); if (m != null) Text("Pronóstico ${m.local}-${m.visita}", style = T.chico, color = C.suave) }
                         jugado -> { Tablero("${p.gl}", "${p.gv}", 62); Spacer(Modifier.height(4.dp)); Text("Final", style = T.cifra(14)); Text(f!!, style = T.chico, color = C.suave) }
                         // lo que aún no se juega nunca se ve como un marcador: arriba la hora y, aparte, el pronóstico
-                        p != null -> { Text(hora ?: f!!, style = T.cifra(if (hora != null) 46 else 26)); if (hora != null) Text(f!!, style = T.chico, color = C.suave) else Text("Hora por definir", style = T.chico, color = C.suave); Spacer(Modifier.height(8.dp)); Previsto(m) }
-                        else -> { Previsto(m, 46); Spacer(Modifier.height(4.dp)); Text(if ((c.div == null || c.deCopa(e)) && c.sede == 0) "Cancha neutral" else "En casa de ${if (c.div == null && c.sede == -1) e.nombre(c.visita) else e.nombre(c.local)}", style = T.chico, color = C.suave, textAlign = TextAlign.Center) }
+                        p != null -> { Text(hora ?: f!!, style = T.cifra(if (hora != null) 46 else 26)); if (hora != null) Text(f!!, style = T.chico, color = C.suave) else Text("Hora por definir", style = T.chico, color = C.suave); Spacer(Modifier.height(8.dp)); Previsto(m!!) }
+                        else -> { Previsto(m!!, 46); Spacer(Modifier.height(4.dp)); Text(if ((c.div == null || c.deCopa(e)) && c.sede == 0) "Cancha neutral" else "En casa de ${if (c.div == null && c.sede == -1) e.nombre(c.visita) else e.nombre(c.local)}", style = T.chico, color = C.suave, textAlign = TextAlign.Center) }
                     }
                 }
                 Lado(c.visita, Modifier.weight(1f).clip(ESQUINA).tocar { vm.ir(Ruta.Equipo(c.visita)) }.padding(vertical = 6.dp), 76)
@@ -78,13 +81,16 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
         } } }
         Column(Modifier.fillMaxSize().verticalScroll(remember(ver) { ScrollState(0) }).navigationBarsPadding()) {
             when {
-                ver == "Pronóstico" -> Pronosticado(vm, e, c, p, r, pred, registro, ficha) { pestana = it }
-                ver == "Equipos" -> FrenteAFrente(vm, e, c)
+                ver == "Pronóstico" -> if (jugado) ComoLeFue(vm, e, p!!, registro) { pestana = it } else Pronosticado(vm, e, c, p, r!!, ficha) { pestana = it }
+                ver == "Equipos" -> FrenteAFrente(vm, e, c, p?.takeIf { jugado }?.dia)
+                ver == posiciones -> TablaDelPartido(vm, e, c, p)
                 p == null -> {}
+                // lo primero que se ve de un partido pasado: qué decía el modelo y, debajo, qué pasó. No espera a la red
+                ver == "Resumen" && jugado -> { ComoLeFue(vm, e, p, registro); if (ficha == null) SinFicha(carga) { intento++ } else LoImportante(e, p, ficha) }
                 ficha == null -> SinFicha(carga) { intento++ }
                 ver == "Resumen" -> LoImportante(e, p, ficha)
                 ver == "Estadísticas" -> Estadisticas(e, p, ficha)
-                ver == "Cuotas" -> ModeloYCuotas(e, p, ficha, pred ?: r.p) { pestana = "Alineaciones" }
+                ver == "Cuotas" -> ModeloYCuotas(e, p, ficha, pred!!) { pestana = "Alineaciones" }
                 else -> Alineaciones(vm, e, p, ficha)
             }
             Spacer(Modifier.height(32.dp))
@@ -92,25 +98,45 @@ fun PantallaPartido(vm: Modelo, c: Cruce) {
     } }
 }
 
+/**
+ * De un partido ya jugado: lo que decía el modelo antes de empezar, si acertó y lo que puso la persona.
+ * Con [ver] es la pestaña Pronóstico, que además trae a los grupos; sin él, abre el resumen.
+ */
+@Composable
+private fun ComoLeFue(vm: Modelo, e: Estado, p: Partido, g: Registro?, ver: ((String) -> Unit)? = null) {
+    val guardados by vm.repo.gustos.pronosticos.collectAsStateWithLifecycle(); val mio = guardados[e.clave(p)]
+    p.copa?.takeIf { it.alargue != null }?.let { k ->
+        val (x, y) = k.alargue!!; Hoja { Text(k.penales?.let { (a, b) -> "Terminó $x-$y y ganó ${e.nombre(if (a > b) p.local else p.visita)} en los penales, ${maxOf(a, b)}-${minOf(a, b)}." } ?: "Terminó $x-$y en el alargue.", style = T.fuerte); Text("El marcador de arriba es el de los 90 minutos, que es lo que se pronostica.", style = T.nota, color = C.suave) }
+    }
+    Seccion("Cómo le fue al pronóstico") {
+        if (g == null) Text("La app no tiene un pronóstico de antes de este partido.", color = C.suave)
+        else {
+            val signo = signoDe(p.gl!!, p.gv!!); val dio = pct3(g.p)[signo]; val m = "${g.marcador.local}-${g.marcador.visita}"
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Acierto(g.acierto, 26.dp); Spacer(Modifier.width(10.dp))
+                Text(if (g.exacto) "El modelo acertó el marcador exacto." else if (g.acierto) "El modelo acertó el resultado. Decía $m." else "El modelo falló. Decía $m.", style = T.fuerte)
+            }
+            Spacer(Modifier.height(14.dp)); Bloques(p.local, p.visita, g.p, alto = 40.dp); Spacer(Modifier.height(12.dp))
+            Text("Le daba $dio% " + when (signo) { 0 -> "al triunfo de ${e.nombre(p.local)}"; 1 -> "al empate"; else -> "al triunfo de ${e.nombre(p.visita)}" } + ", que fue lo que pasó.")
+            Spacer(Modifier.height(4.dp))
+            Text(if (g.despues) "Este pronóstico se calculó después, solo con partidos anteriores a este. No es uno que la app haya mostrado ese día." else "Calculado solo con los resultados anteriores al partido.", style = T.nota, color = C.suave)
+        }
+        if (mio != null) { Spacer(Modifier.height(12.dp)); Linea(); Spacer(Modifier.height(12.dp)); val n = puntos(mio.gl, mio.gv, p); Text("Tú pusiste ${mio.gl}-${mio.gv}: " + when (n) { 3 -> "marcador exacto, 3 puntos."; 1 -> "acertaste el resultado, 1 punto."; else -> "0 puntos." }, style = T.fuerte) }
+    }
+    if (ver != null) EnTusGrupos(vm, e, p)
+}
+
 /** Lo que calcula el modelo, de lo más gordo a lo más fino. */
 @Composable
-private fun Pronosticado(vm: Modelo, e: Estado, c: Cruce, p: Partido?, r: Prediccion, pred: DoubleArray?, registro: Registro?, ficha: com.fuchibol.app.vivo.Ficha?, ver: (String) -> Unit) {
-    val jugado = p?.jugado == true
-    p?.copa?.takeIf { jugado && it.alargue != null }?.let { k ->
-        val (x, y) = k.alargue!!; Hoja { Text(k.penales?.let { (a, b) -> "Terminó $x-$y y ganó ${e.nombre(if (a > b) c.local else c.visita)} en los penales, ${maxOf(a, b)}-${minOf(a, b)}." } ?: "Terminó $x-$y en el alargue.", style = T.fuerte); Text("El marcador de arriba es el de los 90 minutos, que es lo que se pronostica.", style = T.nota, color = C.suave) }
+private fun Pronosticado(vm: Modelo, e: Estado, c: Cruce, p: Partido?, r: Prediccion, ficha: com.fuchibol.app.vivo.Ficha?, ver: (String) -> Unit) {
+    Hoja(Modifier.padding(top = 4.dp)) {
+        Bloques(c.local, c.visita, r.p, alto = 40.dp); Spacer(Modifier.height(16.dp))
+        Text(titular(e, r), style = T.cifra(22))
+        aviso(e, c, r)?.let { Spacer(Modifier.height(8.dp)); Row { Icono(R.drawable.ic_aviso, null, color = C.amarilla, tam = 18.dp); Spacer(Modifier.width(8.dp)); Text(it, style = T.nota, color = C.suave) } }
+        Spacer(Modifier.height(4.dp)); Text("Es una estimación, no una garantía." + (alcance(e, c)?.takeIf { aviso(e, c, r) == null }?.let { " $it" } ?: ""), style = T.nota, color = C.suave)
     }
-    if (pred != null) Hoja(Modifier.padding(top = 4.dp)) {
-        Bloques(c.local, c.visita, pred, alto = 40.dp); Spacer(Modifier.height(16.dp))
-        if (jugado) Row(verticalAlignment = Alignment.CenterVertically) { Acierto(registro!!.acierto, 26.dp); Spacer(Modifier.width(10.dp)); Text(if (registro.exacto) "El modelo acertó el marcador exacto." else if (registro.acierto) "El modelo acertó el resultado. Decía ${registro.marcador.local}-${registro.marcador.visita}." else "El modelo falló. Decía ${registro.marcador.local}-${registro.marcador.visita}.", style = T.fuerte) }
-        else {
-            Text(titular(e, r), style = T.cifra(22))
-            aviso(e, c, r)?.let { Spacer(Modifier.height(8.dp)); Row { Icono(R.drawable.ic_aviso, null, color = C.amarilla, tam = 18.dp); Spacer(Modifier.width(8.dp)); Text(it, style = T.nota, color = C.suave) } }
-            Spacer(Modifier.height(4.dp)); Text("Es una estimación, no una garantía." + (alcance(e, c)?.takeIf { aviso(e, c, r) == null }?.let { " $it" } ?: ""), style = T.nota, color = C.suave)
-        }
-    } else if (jugado) Hoja { Text("El modelo no tenía pronóstico para este partido: se jugó antes de su entrenamiento.", color = C.suave) }
     if (ficha?.hayOnces == true) Hoja { BotonLinea("Ver quién falta en cada once", Modifier.fillMaxWidth()) { ver("Alineaciones") } }
     if (p != null) EnTusGrupos(vm, e, p)
-    if (jugado) return
     Seccion("Marcador pronosticado") { Marcadores(e, r) }
     if (p != null) TuMarcador(vm, e, p, r)
     Seccion("Goles") {
@@ -127,10 +153,12 @@ private fun Pronosticado(vm: Modelo, e: Estado, c: Cruce, p: Partido?, r: Predic
     Hoja { Boton("Simular este partido", Modifier.fillMaxWidth()) { vm.ir(Ruta.Jugar(c)) } }
 }
 
-/** Cómo vienen los dos: promedios de sus últimos partidos, resultados y cruces entre ellos. */
+/** Cómo vienen los dos: promedios de sus últimos partidos, resultados y cruces entre ellos. Con [antes], solo lo jugado hasta ese día. */
 @Composable
-private fun FrenteAFrente(vm: Modelo, e: Estado, c: Cruce) {
-    val n = 20; val u = remember(e, c) { listOf(c.local, c.visita).map { k -> e.jugados(k).sortedBy { it.dia }.takeLast(n) } }; val (a, b) = u
+private fun FrenteAFrente(vm: Modelo, e: Estado, c: Cruce, antes: Int? = null) {
+    // de un partido pasado se muestra cómo llegaban ese día, no cómo están hoy
+    fun jugados(k: String) = e.jugados(k).filter { antes == null || it.dia < antes }
+    val n = 20; val u = remember(e, c) { listOf(c.local, c.visita).map { k -> jugados(k).sortedBy { it.dia }.takeLast(n) } }; val (a, b) = u
     if (a.size >= 5 && b.size >= 5) Seccion("Promedios", if (a.size == n && b.size == n) "Últimos $n partidos" else "Últimos ${a.size} y ${b.size} partidos") {
         Bandos(c.local, c.visita); Spacer(Modifier.height(6.dp))
         fun de(k: String, l: List<Jugado>, f: (Int, Int) -> Double) = l.sumOf { if (it.local == k) f(it.gl, it.gv) else f(it.gv, it.gl) } / l.size
@@ -143,8 +171,8 @@ private fun FrenteAFrente(vm: Modelo, e: Estado, c: Cruce) {
         fila("Partidos ganados", parte = true) { g, r -> if (g > r) 1.0 else 0.0 }
         fila("Sin recibir gol", parte = true) { _, r -> if (r == 0) 1.0 else 0.0 }; fila("Sin marcar", true, true) { g, _ -> if (g == 0) 1.0 else 0.0 }
     }
-    Seccion("Últimos partidos") { for ((i, k) in listOf(c.local, c.visita).withIndex()) { if (i > 0) Spacer(Modifier.height(18.dp)); Forma(vm, e, k) } }
-    val h = remember(e, c) { e.jugados(c.local).filter { it.local == c.visita || it.visita == c.visita }.sortedByDescending { it.dia } }
+    Seccion("Últimos partidos", if (antes != null) "Antes de este partido" else null) { for ((i, k) in listOf(c.local, c.visita).withIndex()) { if (i > 0) Spacer(Modifier.height(18.dp)); Forma(vm, e, k, antes) } }
+    val h = remember(e, c) { jugados(c.local).filter { it.local == c.visita || it.visita == c.visita }.sortedByDescending { it.dia } }
     Seccion("Entre ellos", if (h.size > 6) "Los 6 más recientes de ${h.size}" else null) {
         if (h.isEmpty()) { Text("No hay partidos entre ellos en los datos de la app.", color = C.suave); return@Seccion }
         val g = h.count { letra(it, c.local) == 'G' }; val x = h.count { letra(it, c.local) == 'E' }; val q = h.size - g - x
@@ -152,7 +180,7 @@ private fun FrenteAFrente(vm: Modelo, e: Estado, c: Cruce) {
             for ((i, y) in listOf(Triple(g, "Ganó ${e.nombre(c.local)}", Alignment.Start), Triple(x, if (x == 1) "Empate" else "Empates", Alignment.CenterHorizontally), Triple(q, "Ganó ${e.nombre(c.visita)}", Alignment.End)).withIndex())
                 Column(Modifier.weight(if (i == 1) .7f else 1f).semantics(true) { }, horizontalAlignment = y.third) { Text("${y.first}", style = T.cifra(30)); Nombre(y.second, T.chico, C.suave, lineas = 1, minimo = 10, centro = false) }
         }
-        h.take(6).forEach { j -> Linea(); Resultado(e, j) }
+        h.take(6).forEach { j -> Linea(); Resultado(e, j) { vm.ir(Ruta.Partido(e.partidoDe(j).cruce(e))) } }
     }
 }
 
@@ -221,20 +249,20 @@ private fun Inclina(f: Factor) {
 fun letra(j: Jugado, clave: String): Char { val s = signoDe(j.gl, j.gv); return if (s == 1) 'E' else if ((s == 0) == (j.local == clave)) 'G' else 'P' }
 
 @Composable
-private fun Forma(vm: Modelo, e: Estado, clave: String) {
-    val u = remember(e, clave) { e.jugados(clave).sortedBy { it.dia }.takeLast(10) }
+private fun Forma(vm: Modelo, e: Estado, clave: String, antes: Int?) {
+    val u = remember(e, clave, antes) { e.jugados(clave).filter { antes == null || it.dia < antes }.sortedBy { it.dia }.takeLast(10) }
     Row(Modifier.fillMaxWidth().tocar { vm.ir(Ruta.Equipo(clave)) }.padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Escudo(clave, 28.dp); Spacer(Modifier.width(10.dp)); Text(e.nombre(clave), style = T.cifra(19), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)); Pulso(u.map { letra(it, clave) }, cuantos = 10)
     }
     if (u.isEmpty()) Text("Sin partidos recientes.", style = T.nota, color = C.suave)
-    for (j in u.takeLast(5).reversed()) { Linea(); ContraQuien(e, j, clave) }
+    for (j in u.takeLast(5).reversed()) { Linea(); ContraQuien(e, j, clave) { vm.ir(Ruta.Partido(e.partidoDe(j).cruce(e))) } }
 }
 
-/** Un resultado contado desde un equipo: contra quién, dónde y cómo le fue. */
+/** Un resultado contado desde un equipo: contra quién, dónde y cómo le fue. Al tocarlo se abre el partido. */
 @Composable
-fun ContraQuien(e: Estado, j: Jugado, clave: String) {
+fun ContraQuien(e: Estado, j: Jugado, clave: String, abrir: () -> Unit) {
     val casa = j.local == clave; val rival = if (casa) j.visita else j.local; val x = letra(j, clave)
-    Row(Modifier.fillMaxWidth().semantics(true) { }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Abrir el partido", role = Role.Button, onClick = abrir).heightIn(min = 48.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(fechaCorta(j.dia).substringBeforeLast(' '), style = T.chico, color = C.suave, modifier = Modifier.width(54.dp)); Escudo(rival, 20.dp); Spacer(Modifier.width(9.dp))
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) { Text(e.nombre(rival), style = T.medio, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false)); Spacer(Modifier.width(7.dp)); Text(if (casa) "en casa" else "fuera", style = T.chico, color = C.suave, maxLines = 1) }
         Spacer(Modifier.weight(.01f)); Text(if (casa) "${j.gl}-${j.gv}" else "${j.gv}-${j.gl}", style = T.cifra(20), modifier = Modifier.padding(horizontal = 10.dp)); Ficha(x, 20.dp)
@@ -242,8 +270,8 @@ fun ContraQuien(e: Estado, j: Jugado, clave: String) {
 }
 
 @Composable
-fun Resultado(e: Estado, j: Jugado, foco: String? = null) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+fun Resultado(e: Estado, j: Jugado, foco: String? = null, abrir: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Abrir el partido", role = Role.Button, onClick = abrir).heightIn(min = 48.dp).padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(fechaCorta(j.dia), style = T.chico, color = C.suave, modifier = Modifier.width(66.dp))
         Text(e.nombre(j.local), style = if (foco == j.local || (foco == null && j.gl > j.gv)) T.fuerte else T.normal, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
         Text("${j.gl}-${j.gv}", style = T.cifra(20), modifier = Modifier.padding(horizontal = 10.dp))

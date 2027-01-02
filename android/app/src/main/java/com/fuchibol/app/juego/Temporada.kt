@@ -31,19 +31,27 @@ fun cupos(div: String): Triple<String, Int, Int> {
 internal fun orden(div: String): Comparator<Fila> =
     if (div == "BRA") compareBy({ -it.pts }, { -it.g }, { -it.dif }, { -it.gf }) else compareBy({ -it.pts }, { -it.dif }, { -it.gf })
 
-fun tabla(e: Estado, div: String): Tabla {
-    val l = e.ligas.getValue(div); val u = l.ultima ?: return Tabla(emptyList(), emptyList(), null, false)
-    val dias = e.jugadosClubes.filter { it.comp == div && u - it.dia < 370 }
-    val desde = if (l.torneosCortos) {
-        var ini = u
-        for (d in dias.map { it.dia }.distinct().sortedDescending()) { if (ini - d > 25) break; ini = d }
-        ini
-    } else l.temporada(u).let { LocalDate.of(it, if (l.calendario) 1 else 7, 1).toEpochDay().toInt() }
+/** Primer día del torneo que se jugaba el día [u]. En los torneos cortos, el que sigue al último receso. */
+internal fun inicioTorneo(e: Estado, div: String, u: Int, dias: List<Int> = e.jugadosClubes.filter { it.comp == div && u - it.dia in 0 until 370 }.map { it.dia }): Int {
+    val l = e.ligas.getValue(div)
+    if (!l.torneosCortos) return LocalDate.of(l.temporada(u), if (l.calendario) 1 else 7, 1).toEpochDay().toInt()
+    var ini = u
+    for (d in dias.distinct().sortedDescending()) { if (ini - d > 25) break; ini = d }
+    return ini
+}
+
+/** La tabla del último torneo. Con [vivos] queda como si los partidos en juego terminaran como van. */
+fun tabla(e: Estado, div: String, vivos: List<Parcial> = emptyList()): Tabla {
+    val l = e.ligas.getValue(div); val u = (listOfNotNull(l.ultima) + vivos.map { it.partido.dia }).maxOrNull() ?: return Tabla(emptyList(), emptyList(), null, false)
+    val dias = e.jugadosClubes.filter { it.comp == div && u - it.dia < 370 } + vivos.map { it.jugado() }; val enJuego = vivos.map { it.partido }.toSet()
+    val desde = inicioTorneo(e, div, u, dias.map { it.dia })
     val m = LinkedHashMap<String, Fila>()
     val calendario = e.partidos.filter { it.div == div && it.dia >= desde && l.temporada(it.dia) == l.temporada(u) }
     // si ya se jugó la fase final, lo que hay en el calendario es del torneo siguiente
-    val (js, cortada) = faseRegular(dias.filter { it.dia >= desde }.sortedBy { it.dia })
-    val pendientes = if (cortada) emptyList() else calendario.filter { !it.jugado }
+    val (js, cortada) = faseRegular(dias.filter { it.dia >= desde }.sortedBy { it.dia },
+        // en los torneos cortos, lo que está más lejos puede ser ya del torneo siguiente
+        calendario.filter { !it.jugado && it !in enJuego && (!l.torneosCortos || it.dia - u <= 7) })
+    val pendientes = if (cortada) emptyList() else calendario.filter { !it.jugado && it !in enJuego }
     for (p in pendientes) { m.getOrPut(p.local) { Fila(p.local) }; m.getOrPut(p.visita) { Fila(p.visita) } }
     for (j in js) {
         m.getOrPut(j.local) { Fila(j.local) }.sumar(j.gl, j.gv); m.getOrPut(j.visita) { Fila(j.visita) }.sumar(j.gv, j.gl)
@@ -54,9 +62,9 @@ fun tabla(e: Estado, div: String): Tabla {
 }
 
 /** Reclasificación de la liga colombiana: todos los partidos de liga del año, con sus fases finales. */
-fun reclasificacion(e: Estado): Pair<Int, List<Fila>>? {
-    val anio = LocalDate.ofEpochDay((e.ligas.getValue("COL").ultima ?: return null).toLong()).year; val m = HashMap<String, Fila>()
-    for (j in e.jugadosClubes) if (j.comp == "COL" && LocalDate.ofEpochDay(j.dia.toLong()).year == anio) { m.getOrPut(j.local) { Fila(j.local) }.sumar(j.gl, j.gv); m.getOrPut(j.visita) { Fila(j.visita) }.sumar(j.gv, j.gl) }
+fun reclasificacion(e: Estado, vivos: List<Parcial> = emptyList()): Pair<Int, List<Fila>>? {
+    val anio = LocalDate.ofEpochDay(((listOfNotNull(e.ligas.getValue("COL").ultima) + vivos.map { it.partido.dia }).maxOrNull() ?: return null).toLong()).year; val m = HashMap<String, Fila>()
+    for (j in e.jugadosClubes + vivos.map { it.jugado() }) if (j.comp == "COL" && LocalDate.ofEpochDay(j.dia.toLong()).year == anio) { m.getOrPut(j.local) { Fila(j.local) }.sumar(j.gl, j.gv); m.getOrPut(j.visita) { Fila(j.visita) }.sumar(j.gv, j.gl) }
     return anio to m.values.sortedWith(orden("COL").thenBy { e.nombre(it.clave) })
 }
 
@@ -64,7 +72,7 @@ fun reclasificacion(e: Estado): Pair<Int, List<Fila>>? {
  * Deja por fuera lo que no suma en la tabla: repechajes contra equipos de otra división y fases finales (liguilla, cuadrangulares,
  * playoffs). La fase regular termina el último día en que todos llevan los mismos partidos, si después muchos ya no juegan más.
  */
-private fun faseRegular(js: List<Jugado>): Pair<List<Jugado>, Boolean> {
+private fun faseRegular(js: List<Jugado>, porJugar: List<Partido>): Pair<List<Jugado>, Boolean> {
     val total = HashMap<String, Int>(); for (j in js) { total.merge(j.local, 1, Int::plus); total.merge(j.visita, 1, Int::plus) }
     val max = total.values.maxOrNull() ?: return js to false
     val ajenos = if (max >= 12) total.filter { it.value <= max / 4 }.keys else emptySet()
@@ -75,7 +83,8 @@ private fun faseRegular(js: List<Jugado>): Pair<List<Jugado>, Boolean> {
         if ((i == l.lastIndex || l[i + 1].dia != j.dia) && pj.size == n && pj.values.min() == pj.values.max() && pj.values.max() >= 12) corte = i
     }
     if (corte < 0 || corte == l.lastIndex) return l to false
-    val siguen = l.drop(corte + 1).flatMap { listOf(it.local, it.visita) }.toSet().size
+    // si los demás también tienen partidos por jugar, es una fecha que apenas empieza y no una fase final
+    val siguen = (l.drop(corte + 1).flatMap { listOf(it.local, it.visita) } + porJugar.flatMap { listOf(it.local, it.visita) }.filter { it in pj }).toSet().size
     return if (siguen <= n * .7) l.take(corte + 1) to true else l to false
 }
 

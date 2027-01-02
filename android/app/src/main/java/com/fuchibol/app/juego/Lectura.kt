@@ -18,7 +18,7 @@ data class Cruce(val local: String, val visita: String, val div: String? = null,
     fun deCopa(e: Estado) = div == Torneo.AMISTOSO || div in e.torneos
 }
 
-fun Partido.cruce(e: Estado) = Cruce(local, visita, div, dia, sede = if (copa != null && Torneo.neutral(div, copa.etapa)) 0 else 1, partido = e.clave(this))
+fun Partido.cruce(e: Estado) = if (e.esSeleccion(local)) Cruce(local, visita, dia = dia, torneo = div, partido = e.clave(this)) else Cruce(local, visita, div, dia, sede = if (copa != null && Torneo.neutral(div, copa.etapa)) 0 else 1, partido = e.clave(this))
 
 fun predecir(e: Estado, c: Cruce, hoy: LocalDate = LocalDate.now()): Prediccion {
     val h = hoy.toEpochDay().toInt()

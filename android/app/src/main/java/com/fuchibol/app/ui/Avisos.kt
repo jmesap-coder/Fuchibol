@@ -32,20 +32,20 @@ import kotlinx.coroutines.delay
  * Si ya está denegado de forma permanente no se vuelve a lanzar la solicitud: se abren los ajustes.
  */
 @Composable
-private fun conPermiso(vm: Modelo, alPedir: () -> Unit = {}, alResultar: () -> Unit = {}): (() -> Unit) -> Unit {
+internal fun conPermiso(vm: Modelo, alPedir: () -> Unit = {}, alResultar: () -> Unit = {}, encender: () -> Unit = { vm.repo.gustos.ponerAvisos(true) }): (() -> Unit) -> Unit {
     val ctx = LocalContext.current; val g = vm.repo.gustos; var luego by remember { mutableStateOf<(() -> Unit)?>(null) }
     val pedirActual by rememberUpdatedState(alPedir)
     val resultarActual by rememberUpdatedState(alResultar)
     // Un contrato estable evita que el launcher se vuelva a registrar en cada recomposición.
     val contratoPermiso = remember { ActivityResultContracts.RequestPermission() }
     val pedir = rememberLauncherForActivityResult(contratoPermiso) { si ->
-        if (si) { g.ponerAvisos(true); luego?.invoke() }
+        if (si) { encender(); luego?.invoke() }
         luego = null
         resultarActual()
     }
     return { f ->
         when {
-            AvisoPermiso.concedido(ctx) -> { g.ponerAvisos(true); f() }
+            AvisoPermiso.concedido(ctx) -> { encender(); f() }
             AvisoPermiso.denegadoPermanente(ctx, g) -> AvisoPermiso.abrirAjustes(ctx)
             else -> { pedirActual(); AvisoPermiso.marcarPedido(g); luego = f; pedir.launch(AvisoPermiso.PERMISO) }
         }
@@ -100,7 +100,7 @@ private fun pedirSinRestriccion(c: Context) {
 }
 
 @Composable
-private fun Interruptor(titulo: String, texto: String?, si: Boolean, alTocar: () -> Unit) {
+internal fun Interruptor(titulo: String, texto: String?, si: Boolean, alTocar: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).tocar(Role.Switch, alTocar).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) { Text(titulo, style = T.medio); if (texto != null) Text(texto, style = T.nota, color = C.suave) }
         Spacer(Modifier.width(12.dp)); Switch(si, { alTocar() }, colors = SwitchDefaults.colors(checkedTrackColor = C.acento, checkedThumbColor = C.sobreAcento, uncheckedTrackColor = C.hueco, uncheckedThumbColor = C.suave, uncheckedBorderColor = C.hueco))
